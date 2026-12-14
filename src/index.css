@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-sans: "Plus Jakarta Sans", "Hind Siliguri", "Noto Sans Devanagari", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    --studio-canvas: #070520;
+    --studio-surface: #110e35;
+    --studio-surface-elevated: #181447;
+    --studio-border: rgba(129, 140, 248, 0.22);
+    --studio-accent: #6366f1;
+    --studio-accent-bright: #818cf8;
+    --studio-ink: #f8fafc;
+    --studio-muted: #94a3b8;
+  }
+
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--studio-canvas);
+    color: var(--studio-ink);
+    color-scheme: dark;
+  }
+
+  select option {
+    background-color: #110e35;
+    color: #f8fafc;
+  }
+}
+
+.studio-backdrop {
+  background-color: #070520;
+  background-image:
+    radial-gradient(ellipse 70% 55% at 15% 0%, rgba(99, 102, 241, 0.16), transparent 65%),
+    radial-gradient(ellipse 60% 50% at 85% 100%, rgba(124, 58, 237, 0.14), transparent 65%);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Crisp dark scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(11, 9, 42, 0.4);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(129, 140, 248, 0.3);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(129, 140, 248, 0.5);
+}
+
+@keyframes robotBobIdle {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-2.5px); }
+}
+
+@keyframes robotBobSpeak {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  25% { transform: translateY(-3px) rotate(-2deg); }
+  75% { transform: translateY(-2px) rotate(2deg); }
+}
+
+@keyframes robotBlink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.18); }
+}
+
+@keyframes robotTalkMouth {
+  0%, 100% { transform: scaleY(0.55); }
+  50% { transform: scaleY(1.15); }
+}
+
+.robot-bob-idle {
+  animation: robotBobIdle 2.8s ease-in-out infinite;
+}
+
+.robot-bob-speaking {
+  animation: robotBobSpeak 0.65s ease-in-out infinite;
+}
+
+.robot-eyes-blink {
+  transform-origin: 40px 46px;
+  animation: robotBlink 4.2s ease-in-out infinite;
+}
+
+.robot-mouth-talk {
+  transform-origin: 40px 54.5px;
+  animation: robotTalkMouth 0.28s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

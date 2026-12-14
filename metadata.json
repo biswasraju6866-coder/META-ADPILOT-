@@ -1,0 +1,8 @@
+{
+  "name": "AdPilot — Meta Ads Guided Agent",
+  "description": "Step-by-step AI guided Meta Ads Manager simulator and campaign generator for beginners, with tailored targeting, ad copy, creative blueprints, and one-click copy-paste instructions.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
