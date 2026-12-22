@@ -1,5 +1,5 @@
 {
-  "name": "meta-adpilot",
+  "name": "adpilot-pro-studio",
   "private": true,
   "version": "1.0.7",
   "type": "module",
@@ -42,8 +42,8 @@
     "vite": "^8.3.0"
   },
   "build": {
-    "appId": "com.adpilot.meta",
-    "productName": "Meta AdPilot",
+    "appId": "com.adpilotpro.studioworkspace.desktop",
+    "productName": "AdPilot Pro Studio",
     "asar": false,
     "files": [
       "dist/**/*",
@@ -60,11 +60,16 @@
         "portable"
       ]
     },
+    "portable": {
+      "artifactName": "${productName} ${version}.${ext}"
+    },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "createStartMenuShortcut": true
+      "createStartMenuShortcut": true,
+      "shortcutName": "AdPilot Pro Studio",
+      "artifactName": "${productName} Setup ${version}.${ext}"
     }
   }
 }

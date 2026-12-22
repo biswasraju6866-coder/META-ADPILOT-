@@ -1,4 +1,4 @@
-const { app, BrowserWindow, dialog, ipcMain, safeStorage, shell } = require('electron');
+const { app, BrowserWindow, Menu, dialog, ipcMain, safeStorage, shell } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const net = require('node:net');
@@ -11,6 +11,11 @@ let metaPageToken = '';
 let port;
 let serverModule;
 let isQuitting = false;
+
+// Give this build its own isolated Windows userData folder so its encrypted
+// API keys, drafts, and local cache NEVER collide with any other AdPilot app.
+app.setName('AdPilot Pro Studio');
+app.setPath('userData', path.join(app.getPath('appData'), 'AdPilotProStudio'));
 
 // Force Chromium's software compositor on machines where the GPU utility process
 // cannot load its driver/runtime. The UI itself is still rendered normally.
@@ -105,22 +110,85 @@ async function waitForBackend() {
   throw new Error('The local API service did not start in time.');
 }
 
+function buildAppMenu() {
+  const menu = Menu.buildFromTemplate([
+    {
+      label: 'File',
+      submenu: [
+        {
+          label: 'Update API Keys (Reset & Restart)',
+          click: () => {
+            try {
+              fs.rmSync(secretFile('gemini-key-pool-v1.enc'), { force: true });
+            } catch {
+              // ignore
+            }
+            app.relaunch();
+            app.exit(0);
+          },
+        },
+        {
+          label: 'Open App Data Folder',
+          click: () => {
+            void shell.openPath(app.getPath('userData'));
+          },
+        },
+        { type: 'separator' },
+        { role: 'quit' },
+      ],
+    },
+    { role: 'editMenu' },
+    {
+      label: 'View',
+      submenu: [
+        { role: 'reload' },
+        { role: 'forceReload' },
+        { role: 'toggleDevTools' },
+        { type: 'separator' },
+        { role: 'resetZoom' },
+        { role: 'zoomIn' },
+        { role: 'zoomOut' },
+        { type: 'separator' },
+        { role: 'togglefullscreen' },
+      ],
+    },
+    { role: 'windowMenu' },
+  ]);
+  Menu.setApplicationMenu(menu);
+}
+
+function buildFallbackErrorPage(title, message) {
+  const esc = (v) =>
+    String(v || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  return `data:text/html;charset=utf-8,${encodeURIComponent(`<!doctype html><html><meta charset="utf-8"><title>${esc(title)}</title>
+  <body style="margin:0;background:#070520;color:#f8fafc;font:14px 'Segoe UI',sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px;box-sizing:border-box;">
+    <div style="max-width:600px;width:100%;background:#120f3a;border:1px solid #f87171;border-radius:14px;padding:24px;">
+      <h1 style="margin:0 0 8px;font-size:18px;color:#fca5a5;">${esc(title)}</h1>
+      <p style="margin:0 0 12px;color:#cbd5e1;line-height:1.6;">${esc(message)}</p>
+      <p style="margin:0;color:#94a3b8;font-size:12px;">Use View → Reload to retry, or press Ctrl+Shift+I to inspect details.</p>
+    </div>
+  </body></html>`)}`;
+}
+
 function createSetupWindow() {
   const win = new BrowserWindow({
     width: 560,
     height: 510,
     resizable: false,
-    title: 'Set up Meta AdPilot',
+    title: 'Set up AdPilot Pro Studio',
     backgroundColor: '#070520',
     webPreferences: { contextIsolation: true, nodeIntegration: false, preload: path.join(__dirname, 'preload.cjs') },
   });
-  const html = `<!doctype html><html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Set up Meta AdPilot</title>
+  const html = `<!doctype html><html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Set up AdPilot Pro Studio</title>
   <style>*{box-sizing:border-box}body{margin:0;background:#070520;color:#f1f5f9;font:15px 'Segoe UI',sans-serif;padding:40px}h1{font-size:27px;margin:0 0 12px}p{color:#b8bfd2;line-height:1.65}label{display:block;margin:25px 0 8px;font-weight:600}input{width:100%;padding:14px;border:1px solid #403d67;border-radius:10px;background:#12102f;color:white;font:inherit;outline:none}input:focus{border-color:#818cf8}button{margin-top:18px;width:100%;padding:14px;border:0;border-radius:10px;background:#6366f1;color:white;font:600 15px 'Segoe UI';cursor:pointer}small{display:block;color:#919ab2;line-height:1.6;margin-top:16px}#error{color:#fca5a5;min-height:20px}</style>
   <style>textarea{width:100%;min-height:92px;padding:14px;border:1px solid #403d67;border-radius:10px;background:#12102f;color:white;font:inherit;outline:none;resize:vertical;-webkit-text-security:disc}textarea:focus{border-color:#818cf8}</style>
-  <h1>Welcome to Meta AdPilot</h1><p>Your campaign workspace is ready. Add one or more Gemini API keys to enable AI campaign planning, copy suggestions, and voice features. Keys are stored encrypted in your Windows user profile.</p>
-  <form id="form"><label for="keys">Gemini API keys (one per line)</label><textarea id="keys" required autocomplete="off" placeholder="Paste one or more API keys" autofocus></textarea><label for="meta">Meta Page access token (optional)</label><input id="meta" type="password" autocomplete="off" placeholder="For Meta Page conversation audit"><div id="error"></div><button>Save and open AdPilot</button></form>
+  <h1>Welcome to AdPilot Pro Studio</h1><p>Your isolated campaign workspace is ready. Add one or more Gemini API keys to enable AI campaign planning, copy suggestions, and voice features. Keys are stored encrypted in your Windows user profile (AdPilotProStudio).</p>
+  <form id="form"><label for="keys">Gemini API keys (one per line)</label><textarea id="keys" required autocomplete="off" placeholder="Paste one or more API keys" autofocus></textarea><label for="meta">Meta Page access token (optional)</label><input id="meta" type="password" autocomplete="off" placeholder="For Meta Page conversation audit"><div id="error"></div><button>Save and open AdPilot Pro Studio</button></form>
   <small>Create Gemini keys in Google AI Studio. AI requests go to Google Gemini. The optional Meta token enables connected Page conversation features. Values are encrypted with Windows secure storage.</small>
-  <script>document.querySelector('#form').addEventListener('submit',async e=>{e.preventDefault();const b=document.querySelector('button'),err=document.querySelector('#error');b.disabled=true;b.textContent='Starting…';try{await window.adpilot.saveSecrets({geminiKeys:document.querySelector('#keys').value,pageToken:document.querySelector('#meta').value})}catch(x){err.textContent=x.message;b.disabled=false;b.textContent='Save and open AdPilot'}})</script></html>`;
+  <script>document.querySelector('#form').addEventListener('submit',async e=>{e.preventDefault();const b=document.querySelector('button'),err=document.querySelector('#error');b.disabled=true;b.textContent='Starting…';try{await window.adpilot.saveSecrets({geminiKeys:document.querySelector('#keys').value,pageToken:document.querySelector('#meta').value})}catch(x){err.textContent=x.message;b.disabled=false;b.textContent='Save and open AdPilot Pro Studio'}})</script></html>`;
   win.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`);
   return win;
 }
@@ -131,13 +199,32 @@ function createMainWindow() {
     height: 950,
     minWidth: 1100,
     minHeight: 720,
-    title: 'Meta AdPilot',
+    title: 'AdPilot Pro Studio',
     backgroundColor: '#070520',
     webPreferences: { contextIsolation: true, nodeIntegration: false },
   });
+  mainWindow.webContents.on('did-fail-load', (_event, errorCode, errorDescription) => {
+    if (errorCode === -3) return; // Aborted navigation
+    console.error('AdPilot Pro Studio page failed to load:', errorCode, errorDescription);
+    mainWindow?.loadURL(
+      buildFallbackErrorPage(
+        'AdPilot Pro Studio failed to load',
+        `Error ${errorCode}: ${errorDescription}`
+      )
+    );
+  });
+  mainWindow.webContents.on('render-process-gone', (_event, details) => {
+    console.error('AdPilot Pro Studio renderer exited:', details);
+    mainWindow?.loadURL(
+      buildFallbackErrorPage(
+        'AdPilot Pro Studio encountered a display crash',
+        `Reason: ${details?.reason || 'unknown'}`
+      )
+    );
+  });
   mainWindow.loadURL(`http://127.0.0.1:${port}`).catch((error) => {
-    console.error('Meta AdPilot window failed to load:', error);
-    dialog.showErrorBox('Meta AdPilot could not open the workspace', error.message);
+    console.error('AdPilot Pro Studio window failed to load:', error);
+    dialog.showErrorBox('AdPilot Pro Studio could not open the workspace', error.message);
   });
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     if (url.startsWith('https://')) shell.openExternal(url);
@@ -146,17 +233,18 @@ function createMainWindow() {
 }
 
 async function launch() {
-    apiKey = readSecret('gemini-key.enc');
-    apiKeys = apiKey ? [apiKey] : [];
-    if (apiKey) {
-      for (let i = 1; i < 20; i += 1) {
-        const backup = readSecret(`gemini-key-${i}.enc`);
-        if (backup) apiKeys.push(backup);
-      }
+  buildAppMenu();
+  apiKey = readSecret('gemini-key.enc');
+  apiKeys = apiKey ? [apiKey] : [];
+  if (apiKey) {
+    for (let i = 1; i < 20; i += 1) {
+      const backup = readSecret(`gemini-key-${i}.enc`);
+      if (backup) apiKeys.push(backup);
     }
-    metaPageToken = readSecret('meta-page-token.enc');
-    const keyPoolConfigured = readSecret('gemini-key-pool-v1.enc') === 'configured';
-  console.info('AdPilot saved AI key available:', Boolean(apiKey));
+  }
+  metaPageToken = readSecret('meta-page-token.enc');
+  const keyPoolConfigured = readSecret('gemini-key-pool-v1.enc') === 'configured';
+  console.info('AdPilot Pro Studio saved AI key available:', Boolean(apiKey));
   if (!apiKey || !keyPoolConfigured) {
     const setup = createSetupWindow();
     ipcMain.handle('save-key', async (_event, value) => {
@@ -170,9 +258,9 @@ async function launch() {
     return;
   }
   port = await choosePort();
-  console.info('Starting the local AdsPilot service on port', port);
+  console.info('Starting the local AdPilot Pro Studio service on port', port);
   await startBackend();
-  console.info('Local AdPilot service is ready. Opening the workspace.');
+  console.info('Local AdPilot Pro Studio service is ready. Opening the workspace.');
   createMainWindow();
 }
 

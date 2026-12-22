@@ -10,6 +10,7 @@ import type { GenerateContentParameters, GenerateContentResponse, LiveServerMess
 import type { BusinessProfile, CampaignPlan, GuideLanguage, StageId } from './src/types/campaign.ts';
 import type { LeadIntelligenceSnapshot } from './src/types/leadIntelligence.ts';
 import type { AdsReportSnapshotForChat } from './src/types/metaSuite.ts';
+import { normalizeCampaignPlan } from './src/utils/normalizePlan.ts';
 import {
   getAdCopyLanguageInstruction,
   getLanguageMeta,
@@ -948,7 +949,7 @@ ${strategyBrief}`;
         return;
       }
 
-      const parsed = JSON.parse(rawText) as CampaignPlan;
+      const parsed = normalizeCampaignPlan(JSON.parse(rawText), business);
       parsed.objectiveStep.recommendedObjective = normalizeObjective(parsed.objectiveStep.recommendedObjective);
       parsed.objectiveStep.buyingType =
         parsed.objectiveStep.buyingType === 'Reservation' ? 'Reservation' : 'Auction';
@@ -1527,8 +1528,23 @@ CRITICAL RULES:
   }
 
   const PORT = Number(process.env.PORT) || 3000;
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`AdPilot server listening on http://0.0.0.0:${PORT}`);
+  const HOST = process.env.HOST || '0.0.0.0';
+  httpServer = app.listen(PORT, HOST, () => {
+    console.log(`AdPilot Pro Studio server listening on http://${HOST}:${PORT}`);
+  });
+}
+
+let httpServer: ReturnType<express.Express['listen']> | null = null;
+
+export function stopServer(): Promise<void> {
+  return new Promise((resolve) => {
+    if (!httpServer) {
+      resolve();
+      return;
+    }
+    const target = httpServer;
+    httpServer = null;
+    target.close(() => resolve());
   });
 }
 
