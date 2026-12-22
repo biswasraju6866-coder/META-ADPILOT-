@@ -23,7 +23,7 @@ export function CopyActionButton({
   labelOverride,
 }: CopyActionButtonProps) {
   const [justCopied, setJustCopied] = useState(false);
-  const t = UI_COPY[guideLanguage];
+  const t = UI_COPY[guideLanguage] ?? UI_COPY.en;
 
   const handleCopy = async () => {
     if (!value) return;

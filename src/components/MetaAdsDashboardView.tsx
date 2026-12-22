@@ -46,16 +46,16 @@ export function MetaAdsDashboardView({
   const [searchQuery, setSearchQuery] = useState('');
   const [campaignEnabled, setCampaignEnabled] = useState(true);
 
-  const t = UI_COPY[guideLanguage];
+  const t = UI_COPY[guideLanguage] ?? UI_COPY.en;
   const L = (bn: string, hi: string, en: string) => tr(guideLanguage, bn, hi, en);
 
   const rows = savedCampaigns.filter((rec) => {
     if (!searchQuery.trim()) return true;
     const q = searchQuery.toLowerCase();
     return (
-      rec.plan.campaignStep.campaignName.toLowerCase().includes(q) ||
-      rec.business.companyName.toLowerCase().includes(q) ||
-      rec.plan.objectiveStep.recommendedObjective.toLowerCase().includes(q)
+      (rec?.plan?.campaignStep?.campaignName || '').toLowerCase().includes(q) ||
+      (rec?.business?.companyName || '').toLowerCase().includes(q) ||
+      (rec?.plan?.objectiveStep?.recommendedObjective || '').toLowerCase().includes(q)
     );
   });
 
@@ -67,7 +67,7 @@ export function MetaAdsDashboardView({
           <h2 className="text-base font-bold text-[#F8FAFC]">Campaigns</h2>
           <div className="flex items-center gap-2 rounded-md border border-[#818CF8]/25 bg-[#161242] px-2.5 py-1 text-xs font-medium text-[#E2E8F0]">
             <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#6366F1] text-[10px] font-bold text-white">
-              {business.companyName.slice(0, 1).toUpperCase()}
+              {(business.companyName || 'A').slice(0, 1).toUpperCase()}
             </span>
             <span className="max-w-[180px] truncate">{business.facebookPageName || business.companyName}</span>
             <span className="font-mono-num text-[11px] text-[#94A3B8]">(Ad Account)</span>

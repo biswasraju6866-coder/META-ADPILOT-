@@ -87,7 +87,7 @@ export function AgentCopilotSidebar({
     }
   }, [activeTabOverride, tabSignal]);
 
-  const t = UI_COPY[guideLanguage];
+  const t = UI_COPY[guideLanguage] ?? UI_COPY.en;
   const L = (bn: string, hi: string, en: string) => tr(guideLanguage, bn, hi, en);
 
   const startVoiceForTarget = (target: 'refine' | 'chat', holdMode: boolean) => {

@@ -49,6 +49,7 @@ import { LanguageSelector } from './LanguageSelector';
 import { FOREIGN_LANGUAGES, INDIAN_LANGUAGES, SUPPORTED_LANGUAGES } from '../data/languages';
 import { appendVoiceText, useVoiceTyping } from '../hooks/useVoiceTyping';
 import { safeParseJsonResponse } from '../utils/safeFetchJson';
+import { normalizeStrategySelection } from '../utils/normalizePlan';
 
 interface BusinessIntakeFormProps {
   initialProfile: BusinessProfile;
@@ -107,7 +108,7 @@ export function BusinessIntakeForm({
     setForm(initialProfile);
   }, [initialProfile]);
 
-  const strategy: StrategySelection = form.strategySelection ?? DEFAULT_STRATEGY_SELECTION;
+  const strategy: StrategySelection = normalizeStrategySelection(form.strategySelection);
   const isAiAutoMode = strategy.mode !== 'manual';
 
   const updateField = <K extends keyof BusinessProfile>(key: K, value: BusinessProfile[K]) => {
@@ -118,12 +119,15 @@ export function BusinessIntakeForm({
   };
 
   const updateStrategy = (patch: Partial<StrategySelection>, markManual = true) => {
-    const current = formRef.current.strategySelection ?? DEFAULT_STRATEGY_SELECTION;
-    updateField('strategySelection', {
-      ...current,
-      ...patch,
-      mode: markManual ? 'manual' : (patch.mode ?? current.mode ?? 'ai_auto'),
-    });
+    const current = normalizeStrategySelection(formRef.current.strategySelection);
+    updateField(
+      'strategySelection',
+      normalizeStrategySelection({
+        ...current,
+        ...patch,
+        mode: markManual ? 'manual' : (patch.mode ?? current.mode ?? 'ai_auto'),
+      })
+    );
   };
 
   const handleAiRecommendStrategy = async () => {
@@ -153,7 +157,7 @@ export function BusinessIntakeForm({
       if (!parsed.ok || !parsed.data?.recommendation) {
         throw new Error(parsed.error || 'Could not recommend strategy right now.');
       }
-      updateField('strategySelection', parsed.data.recommendation);
+      updateField('strategySelection', normalizeStrategySelection(parsed.data.recommendation));
     } catch (err) {
       setStrategyRecError(
         err instanceof Error ? err.message : 'Could not recommend strategy right now.'

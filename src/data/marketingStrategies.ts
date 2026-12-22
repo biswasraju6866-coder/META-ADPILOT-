@@ -328,8 +328,10 @@ export function summarizeStrategyForPrompt(
 
   const content = CONTENT_STRATEGIES.find((c) => c.id === s.contentStrategy) ?? CONTENT_STRATEGIES[0];
   const budget = BUDGET_STRATEGIES.find((b) => b.id === s.budgetStrategy) ?? BUDGET_STRATEGIES[0];
-  const ratios = ASPECT_RATIO_OPTIONS.filter((r) => s.aspectRatios.includes(r.id));
-  const retargeting = RETARGETING_LAYERS.filter((r) => s.retargetingLayers.includes(r.id));
+  const safeRatios = Array.isArray(s.aspectRatios) ? s.aspectRatios : [];
+  const safeRetargeting = Array.isArray(s.retargetingLayers) ? s.retargetingLayers : [];
+  const ratios = ASPECT_RATIO_OPTIONS.filter((r) => safeRatios.includes(r.id));
+  const retargeting = RETARGETING_LAYERS.filter((r) => safeRetargeting.includes(r.id));
 
   return [
     `Strategy Mode: ${s.mode === 'manual' ? 'Manually Selected by User' : 'AI Auto-Recommended for this Business'}`,

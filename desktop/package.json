@@ -1,0 +1,70 @@
+{
+  "name": "adpilot-desktop",
+  "productName": "AdPilot",
+  "version": "1.0.0",
+  "description": "AdPilot — Meta Ads Guided Agent (Full Desktop Edition with Embedded Backend & Multi-Key Failover)",
+  "main": "main.cjs",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist:portable": "electron-builder --win portable",
+    "dist:setup": "electron-builder --win nsis",
+    "dist:all": "electron-builder --win portable nsis"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.adpilot.metaads.desktop",
+    "productName": "AdPilot",
+    "copyright": "AdPilot",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.cjs",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "app-dist",
+        "to": "app-dist",
+        "filter": ["**/*"]
+      },
+      {
+        "from": "dist-server",
+        "to": "dist-server",
+        "filter": ["**/*"]
+      },
+      {
+        "from": "../.env.example",
+        "to": ".env.example"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        },
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ],
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "artifactName": "AdPilot-Portable-${version}.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "AdPilot",
+      "artifactName": "AdPilot-Setup-${version}.exe"
+    }
+  }
+}

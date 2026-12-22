@@ -57,6 +57,11 @@ import { InteractiveFullPublishSimulator } from './components/InteractiveFullPub
 import { buildDefaultCustomAudienceSteps } from './components/CampaignAndAudiencePrepCard';
 import type { ExtractedReportBusiness } from './types/nextCampaign';
 import { safeParseJsonResponse } from './utils/safeFetchJson';
+import {
+  normalizeBusinessProfile,
+  normalizeCampaignPlan,
+  normalizeSavedCampaignRecord,
+} from './utils/normalizePlan';
 
 const STORAGE_KEY = 'adpilot_saved_campaigns_v1';
 const LAST_ACTIVE_KEY = 'adpilot_last_active_campaign_id_v1';
@@ -121,7 +126,12 @@ const TOTAL_CORE_COPY_FIELDS = 12;
 function readInitialSavedCampaigns(): SavedCampaignRecord[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as SavedCampaignRecord[]) : [];
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .map((item) => normalizeSavedCampaignRecord(item, DEFAULT_PROFILE))
+      .filter((item): item is SavedCampaignRecord => item !== null);
   } catch {
     return [];
   }
@@ -225,7 +235,7 @@ export default function App() {
   const [fullSimStage, setFullSimStage] = useState<'campaign' | 'adset' | 'ad' | null>(null);
   const [completedAudiences, setCompletedAudiences] = useState<string[]>([]);
 
-  const t = UI_COPY[guideLanguage];
+  const t = UI_COPY[guideLanguage] ?? UI_COPY.en;
 
   const leadIntelligenceSnapshot = useMemo(() => {
     const filtered = filterConversations(intelConversations, intelFilters);
@@ -335,19 +345,20 @@ export default function App() {
         throw new Error(parsed.error || 'Could not generate campaign plan. Please try again.');
       }
 
-      const generatedPlan = parsed.data.plan;
+      const safeProfile = normalizeBusinessProfile(profile, DEFAULT_PROFILE);
+      const generatedPlan = normalizeCampaignPlan(parsed.data.plan, safeProfile);
       const newId = `cmp_${Date.now()}`;
       const newRecord: SavedCampaignRecord = {
         id: newId,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
-        business: profile,
+        business: safeProfile,
         plan: generatedPlan,
         copiedFieldIds: [],
         checkedPublishItems: [],
       };
 
-      setBusiness(profile);
+      setBusiness(safeProfile);
       setPlan(generatedPlan);
       setActiveRecordId(newId);
       setCopiedFieldIds([]);
@@ -492,11 +503,13 @@ export default function App() {
 
       const updatedSection = parsed.data.updatedSection;
       handleUpdatePlan((prev) => {
-        if (step === 'campaign')
-          return { ...prev, campaignStep: updatedSection as CampaignPlan['campaignStep'] };
-        if (step === 'adset')
-          return { ...prev, adSetStep: updatedSection as CampaignPlan['adSetStep'] };
-        return { ...prev, adStep: updatedSection as CampaignPlan['adStep'] };
+        const merged =
+          step === 'campaign'
+            ? { ...prev, campaignStep: { ...prev.campaignStep, ...(updatedSection as Partial<CampaignPlan['campaignStep']>) } }
+            : step === 'adset'
+              ? { ...prev, adSetStep: { ...prev.adSetStep, ...(updatedSection as Partial<CampaignPlan['adSetStep']>) } }
+              : { ...prev, adStep: { ...prev.adStep, ...(updatedSection as Partial<CampaignPlan['adStep']>) } };
+        return normalizeCampaignPlan(merged, business);
       });
     } catch (err) {
       setRefineError(err instanceof Error ? err.message : 'Refinement failed.');
@@ -605,20 +618,21 @@ export default function App() {
         }
       : { ...business, guideLanguage };
 
+    const safePlan = normalizeCampaignPlan(generatedPlan, nextBusiness);
     const newId = `cmp_${Date.now()}`;
     const newRecord: SavedCampaignRecord = {
       id: newId,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       business: nextBusiness,
-      plan: generatedPlan,
+      plan: safePlan,
       copiedFieldIds: [],
       checkedPublishItems: [],
     };
     setSavedCampaigns((prev) => [newRecord, ...prev.slice(0, 9)]);
     setActiveRecordId(newId);
     setBusiness(nextBusiness);
-    setPlan(generatedPlan);
+    setPlan(safePlan);
     setCopiedFieldIds([]);
     setCheckedPublishItems([]);
     setCompletedAudiences([]);

@@ -41,11 +41,11 @@ export function ObjectiveModalView({
     plan.objectiveStep.buyingType
   );
 
-  const t = UI_COPY[guideLanguage];
+  const t = UI_COPY[guideLanguage] ?? UI_COPY.en;
   const L = (bn: string, hi: string, en: string) => tr(guideLanguage, bn, hi, en);
 
   const currentMeta = META_OBJECTIVES.find((o) => o.id === selectedObjective) ?? META_OBJECTIVES[3];
-  const SelectedIcon = OBJECTIVE_ICONS[selectedObjective];
+  const SelectedIcon = OBJECTIVE_ICONS[selectedObjective] ?? OBJECTIVE_ICONS.Leads;
   const isRecommendedSelected = selectedObjective === recommended;
 
   return (
