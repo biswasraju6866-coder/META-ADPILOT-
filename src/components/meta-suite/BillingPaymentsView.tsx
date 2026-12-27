@@ -340,10 +340,10 @@ export function BillingPaymentsView({
   return (
     <div className="space-y-6">
       {/* Section 1: Region Selector & Local Payment Method Guide */}
-      <section data-voice-zone="suite-billing-region" className="rounded-xl border border-[#818CF8]/22 bg-[#110E35]/90 p-5">
-        <div className="flex flex-col justify-between gap-3 border-b border-[#818CF8]/18 pb-4 sm:flex-row sm:items-center">
+      <section data-voice-zone="suite-billing-region" className="rounded-xl border border-[#38BDF8]/22 bg-[#0E3B82]/90 p-5">
+        <div className="flex flex-col justify-between gap-3 border-b border-[#38BDF8]/18 pb-4 sm:flex-row sm:items-center">
           <div>
-            <p className="text-xs font-medium text-[#A5B4FC]">
+            <p className="text-xs font-medium text-[#7DD3FC]">
               {L(
                 'Meta Billing & Payments · পেমেন্ট, ট্যাক্স ও বাজেট সুরক্ষা গাইড',
                 'Meta Billing & Payments · पेमेंट, टैक्स और बजट सुरक्षा गाइड',
@@ -363,7 +363,7 @@ export function BillingPaymentsView({
             href="https://business.facebook.com/billing_hub/accounts"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-md border border-[#818CF8]/30 bg-[#181447] px-3 py-1.5 text-xs font-semibold text-[#C7D2FE] hover:border-[#818CF8] hover:bg-[#231D63] hover:text-white whitespace-nowrap shrink-0 self-start sm:self-auto"
+            className="inline-flex items-center gap-1.5 rounded-md border border-[#38BDF8]/30 bg-[#124899] px-3 py-1.5 text-xs font-semibold text-[#BAE6FD] hover:border-[#38BDF8] hover:bg-[#185AC0] hover:text-white whitespace-nowrap shrink-0 self-start sm:self-auto"
           >
             <span>{L('Meta Billing খুলুন', 'Meta Billing खोलें', 'Open Meta Billing')}</span>
             <ArrowUpRight className="h-3.5 w-3.5" />
@@ -388,8 +388,8 @@ export function BillingPaymentsView({
                   }}
                   className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
                     region === code
-                      ? 'bg-[#6366F1] text-white'
-                      : 'border border-[#818CF8]/22 bg-[#0D0A2E] text-[#CBD5E1] hover:bg-[#1B174D]'
+                      ? 'bg-[#0EA5E9] text-white'
+                      : 'border border-[#38BDF8]/22 bg-[#0B3C96] text-[#CBD5E1] hover:bg-[#1D6CE0]'
                   }`}
                 >
                   {L(g.labelBn, g.labelHi, g.labelEn)}
@@ -401,7 +401,7 @@ export function BillingPaymentsView({
 
         {/* Regional Advice Cards */}
         <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <div className="rounded-lg bg-[#0B092A] p-4">
+          <div className="rounded-lg bg-[#0B3C96] p-4">
             <div className="flex items-center gap-2 text-xs font-bold text-[#6EE7B7]">
               <CreditCard className="h-4 w-4 shrink-0" />
               <span>{L(regionGuide.methodsTitleBn, regionGuide.methodsTitleHi, regionGuide.methodsTitleEn)}</span>
@@ -409,14 +409,14 @@ export function BillingPaymentsView({
             <p className="mt-2 text-xs leading-relaxed text-[#E2E8F0]">
               {L(regionGuide.bestMethodBn, regionGuide.bestMethodHi, regionGuide.bestMethodEn)}
             </p>
-            <ul className="mt-3 space-y-1.5 border-t border-[#818CF8]/15 pt-2.5 text-xs text-[#CBD5E1]">
+            <ul className="mt-3 space-y-1.5 border-t border-[#38BDF8]/15 pt-2.5 text-xs text-[#CBD5E1]">
               {prepList.map((line, i) => (
                 <li key={i}>• {line}</li>
               ))}
             </ul>
           </div>
 
-          <div className="rounded-lg bg-[#0B092A] p-4">
+          <div className="rounded-lg bg-[#0B3C96] p-4">
             <div className="flex items-center gap-2 text-xs font-bold text-[#FCD34D]">
               <Receipt className="h-4 w-4 shrink-0" />
               <span>{L('ট্যাক্স, GST / VAT ও ইনভয়েস নিয়ম', 'टैक्स, GST / VAT व इनवॉइस नियम', 'Tax (GST / VAT) & Invoice Rules')}</span>
@@ -424,7 +424,7 @@ export function BillingPaymentsView({
             <p className="mt-2 text-xs leading-relaxed text-[#E2E8F0]">
               {L(regionGuide.taxNoteBn, regionGuide.taxNoteHi, regionGuide.taxNoteEn)}
             </p>
-            <div className="mt-3 flex items-center gap-1.5 text-[11px] text-[#A5B4FC]">
+            <div className="mt-3 flex items-center gap-1.5 text-[11px] text-[#7DD3FC]">
               <Compass className="h-3.5 w-3.5 shrink-0" />
               <span>All tools (☰) → Billing & payments → Payment settings → Business info</span>
             </div>
@@ -433,10 +433,10 @@ export function BillingPaymentsView({
       </section>
 
       {/* Section 2: Live Monthly Funding, Tax & Safe Account Spending Limit Calculator */}
-      <section data-voice-zone="suite-billing-calculator" className="rounded-xl border border-[#818CF8]/22 bg-[#110E35]/90 p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#818CF8]/18 pb-4">
+      <section data-voice-zone="suite-billing-calculator" className="rounded-xl border border-[#38BDF8]/22 bg-[#0E3B82]/90 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#38BDF8]/18 pb-4">
           <div className="flex items-center gap-2">
-            <Calculator className="h-4.5 w-4.5 text-[#A5B4FC]" />
+            <Calculator className="h-4.5 w-4.5 text-[#7DD3FC]" />
             <div>
               <h3 className="text-base font-bold text-[#F8FAFC]">
                 {L(
@@ -466,7 +466,7 @@ export function BillingPaymentsView({
               min="0"
               value={calcDailyBudget}
               onChange={(e) => setCalcDailyBudget(Number(e.target.value) || 0)}
-              className="font-mono mt-1 rounded-md border border-[#818CF8]/28 bg-[#0B092A] px-3 py-2 text-sm font-semibold text-[#F8FAFC]"
+              className="font-mono mt-1 rounded-md border border-[#38BDF8]/28 bg-[#0B3C96] px-3 py-2 text-sm font-semibold text-[#F8FAFC]"
             />
           </label>
 
@@ -478,7 +478,7 @@ export function BillingPaymentsView({
               max="365"
               value={calcDays}
               onChange={(e) => setCalcDays(Math.max(1, Number(e.target.value) || 1))}
-              className="font-mono mt-1 rounded-md border border-[#818CF8]/28 bg-[#0B092A] px-3 py-2 text-sm font-semibold text-[#F8FAFC]"
+              className="font-mono mt-1 rounded-md border border-[#38BDF8]/28 bg-[#0B3C96] px-3 py-2 text-sm font-semibold text-[#F8FAFC]"
             />
           </label>
 
@@ -497,13 +497,13 @@ export function BillingPaymentsView({
               value={customTax}
               onChange={(e) => setCustomTax(e.target.value)}
               placeholder={`${estimate.taxPercent}`}
-              className="font-mono mt-1 rounded-md border border-[#818CF8]/28 bg-[#0B092A] px-3 py-2 text-sm font-semibold text-[#F8FAFC] placeholder:text-[#64748B]"
+              className="font-mono mt-1 rounded-md border border-[#38BDF8]/28 bg-[#0B3C96] px-3 py-2 text-sm font-semibold text-[#F8FAFC] placeholder:text-[#64748B]"
             />
           </label>
         </div>
 
         <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <div className="rounded-lg bg-[#0D0A2E] p-3.5">
+          <div className="rounded-lg bg-[#0B3C96] p-3.5">
             <div className="text-[11px] text-[#94A3B8]">
               {L('অ্যাড স্পেন্ড সাবটোটাল', 'ऐड स्पेंड सबटोटल', 'Ad Spend Subtotal')}
             </div>
@@ -517,7 +517,7 @@ export function BillingPaymentsView({
             </div>
           </div>
 
-          <div className="rounded-lg bg-[#0D0A2E] p-3.5">
+          <div className="rounded-lg bg-[#0B3C96] p-3.5">
             <div className="text-[11px] text-[#94A3B8]">
               {L(`আনুমানিক ট্যাক্স (${estimate.taxPercent}%)`, `अनुमानित टैक्स (${estimate.taxPercent}%)`, `Estimated Tax (${estimate.taxPercent}%)`)}
             </div>
@@ -528,7 +528,7 @@ export function BillingPaymentsView({
             <div className="mt-0.5 text-[11px] text-[#94A3B8]">GST / VAT buffer</div>
           </div>
 
-          <div className="rounded-lg bg-[#0D0A2E] p-3.5">
+          <div className="rounded-lg bg-[#0B3C96] p-3.5">
             <div className="text-[11px] text-[#94A3B8]">
               {L('মোট ফান্ডিং / কার্ড ব্যালেন্স দরকার', 'कुल फंड / बैलेंस ज़रूरी', 'Total Funding Needed')}
             </div>
@@ -542,9 +542,9 @@ export function BillingPaymentsView({
             </div>
           </div>
 
-          <div className="rounded-lg border border-[#6366F1]/40 bg-[#17134A] p-3.5">
+          <div className="rounded-lg border border-[#0EA5E9]/40 bg-[#124899] p-3.5">
             <div className="flex items-center justify-between gap-1">
-              <span className="text-[11px] font-semibold text-[#C7D2FE]">
+              <span className="text-[11px] font-semibold text-[#BAE6FD]">
                 {L('সেফ Account Spending Limit', 'सेफ़ Account Spending Limit', 'Safe Account Spending Limit')}
               </span>
               <CopyActionButton
@@ -560,7 +560,7 @@ export function BillingPaymentsView({
               {sym}
               {Math.round(estimate.recommendedSpendingLimit).toLocaleString()}
             </div>
-            <div className="mt-0.5 text-[11px] text-[#A5B4FC]">
+            <div className="mt-0.5 text-[11px] text-[#7DD3FC]">
               {L('Meta-তে পেস্ট করুন (১০% সেফটি)', 'Meta में पेस्ट करें (10% बफ़र)', 'Paste in Meta (+10% safety margin)')}
             </div>
           </div>
@@ -568,8 +568,8 @@ export function BillingPaymentsView({
       </section>
 
       {/* Section 3: 5-Step Click-by-Click Billing Checklist */}
-      <section data-voice-zone="suite-billing-steps" className="rounded-xl border border-[#818CF8]/22 bg-[#110E35]/90 p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#818CF8]/18 pb-4">
+      <section data-voice-zone="suite-billing-steps" className="rounded-xl border border-[#38BDF8]/22 bg-[#0E3B82]/90 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#38BDF8]/18 pb-4">
           <h3 className="text-base font-bold text-[#F8FAFC]">
             {L(
               'Billing & Payments সেটআপের ৫টি ধাপ (টিক দিয়ে এগোন)',
@@ -593,8 +593,8 @@ export function BillingPaymentsView({
                 onClick={() => onToggleComplete(step.id)}
                 className={`flex w-full items-start gap-3 rounded-lg border p-3.5 text-left transition-colors ${
                   done
-                    ? 'border-[#34D399]/40 bg-[#0F1E2B]'
-                    : 'border-[#818CF8]/18 bg-[#0D0A2E]/85 hover:border-[#818CF8]/40'
+                    ? 'border-[#34D399]/40 bg-[#0E3B82]'
+                    : 'border-[#38BDF8]/18 bg-[#0B3C96]/85 hover:border-[#38BDF8]/40'
                 }`}
               >
                 <span
@@ -621,8 +621,8 @@ export function BillingPaymentsView({
       </section>
 
       {/* Section 4: Payment Error Troubleshooting Accordion */}
-      <section data-voice-zone="suite-billing-errors" className="rounded-xl border border-[#818CF8]/22 bg-[#110E35]/90 p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#818CF8]/18 pb-4">
+      <section data-voice-zone="suite-billing-errors" className="rounded-xl border border-[#38BDF8]/22 bg-[#0E3B82]/90 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#38BDF8]/18 pb-4">
           <div className="flex items-center gap-2">
             <ShieldAlert className="h-4.5 w-4.5 text-[#FCD34D]" />
             <h3 className="text-base font-bold text-[#F8FAFC]">
@@ -645,14 +645,14 @@ export function BillingPaymentsView({
                 )
               )
             }
-            className="inline-flex items-center gap-1.5 rounded-md border border-[#818CF8]/35 bg-[#1B174D] px-3 py-1.5 text-xs font-semibold text-[#E0E7FF] hover:bg-[#262068] whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 rounded-md border border-[#38BDF8]/35 bg-[#124899] px-3 py-1.5 text-xs font-semibold text-[#E0F7FA] hover:bg-[#1D6CE0] whitespace-nowrap shrink-0"
           >
             <Sparkles className="h-3.5 w-3.5" />
             <span>{L('বিলিং নিয়ে কোচকে জিজ্ঞাসা করুন', 'बिलिंग पर कोच से पूछें', 'Ask Coach About Billing')}</span>
           </button>
         </div>
 
-        <div className="mt-4 divide-y divide-[#818CF8]/18">
+        <div className="mt-4 divide-y divide-[#38BDF8]/18">
           {TROUBLESHOOT_ITEMS.map((item) => {
             const isOpen = openFaqId === item.id;
             return (
@@ -661,7 +661,7 @@ export function BillingPaymentsView({
                   type="button"
                   aria-expanded={isOpen}
                   onClick={() => setOpenFaqId(isOpen ? null : item.id)}
-                  className="flex w-full items-center justify-between gap-3 text-left text-xs font-semibold text-[#F8FAFC] hover:text-[#A5B4FC]"
+                  className="flex w-full items-center justify-between gap-3 text-left text-xs font-semibold text-[#F8FAFC] hover:text-[#7DD3FC]"
                 >
                   <span className="flex items-center gap-2">
                     <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[#FCD34D]" />

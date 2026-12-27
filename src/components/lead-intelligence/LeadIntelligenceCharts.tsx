@@ -48,7 +48,7 @@ export function LeadIntelligenceCharts({
     count: number;
   }> = [
     { key: 'HIGH_INTENT', color: '#10B981', count: metrics.categoryCounts.HIGH_INTENT },
-    { key: 'MEDIUM_INTENT', color: '#6366F1', count: metrics.categoryCounts.MEDIUM_INTENT },
+    { key: 'MEDIUM_INTENT', color: '#0EA5E9', count: metrics.categoryCounts.MEDIUM_INTENT },
     { key: 'LOW_INTENT', color: '#64748B', count: metrics.categoryCounts.LOW_INTENT },
     { key: 'PRICE_MISMATCH', color: '#F59E0B', count: metrics.categoryCounts.PRICE_MISMATCH },
     { key: 'DELIVERY_DROPOFF', color: '#FB7185', count: metrics.categoryCounts.DELIVERY_DROPOFF },
@@ -60,12 +60,12 @@ export function LeadIntelligenceCharts({
     {
       label: L('মোট মেসেজ (Total Messages)', 'कुल मैसेज (Total Messages)', 'Total Messages'),
       value: metrics.totalMessages,
-      color: '#6366F1',
+      color: '#0EA5E9',
     },
     {
       label: L('দাম ও বিস্তারিত জিজ্ঞাসা (Inquiries)', 'कीमत व जानकारी (Inquiries)', 'Price & Product Inquiries'),
       value: Math.min(metrics.totalMessages, metrics.priceInquiries + metrics.productDetailInquiries),
-      color: '#818CF8',
+      color: '#38BDF8',
     },
     {
       label: L('কোয়ালিফাইড লিড (High-Intent)', 'क्वालिफाइड लीड्स (High-Intent)', 'Qualified High-Intent Leads'),
@@ -100,7 +100,7 @@ export function LeadIntelligenceCharts({
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
       {/* 1. Lead Quality Distribution */}
-      <section className="rounded-xl border border-[#818CF8]/22 bg-[#110E35]/88 p-5">
+      <section className="rounded-xl border border-[#38BDF8]/22 bg-[#0E3B82]/88 p-5">
         <div className="flex items-baseline justify-between gap-2">
           <h3 className="text-sm font-bold text-[#F8FAFC]">
             {L('১. লিড কোয়ালিটি ডিস্ট্রিবিউশন', '1. लीड क्वालिटी डिस्ट्रीब्यूशन', '1. Lead Quality Distribution')}
@@ -133,7 +133,7 @@ export function LeadIntelligenceCharts({
                       {row.count} · {pct.toFixed(1)}%
                     </span>
                   </div>
-                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#090722]">
+                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#0B3C96]">
                     <div
                       className="h-full rounded-full transition-all duration-300"
                       style={{ width: `${Math.max(row.count > 0 ? 3 : 0, pct)}%`, backgroundColor: row.color }}
@@ -147,7 +147,7 @@ export function LeadIntelligenceCharts({
       </section>
 
       {/* 2. Message-to-Sale Funnel */}
-      <section className="rounded-xl border border-[#818CF8]/22 bg-[#110E35]/88 p-5">
+      <section className="rounded-xl border border-[#38BDF8]/22 bg-[#0E3B82]/88 p-5">
         <div className="flex items-baseline justify-between gap-2">
           <h3 className="text-sm font-bold text-[#F8FAFC]">
             {L('২. মেসেজ-টু-সেল ফানেল', '2. मैसेज-टू-सेल फ़नल', '2. Message-to-Sale Funnel')}
@@ -179,7 +179,7 @@ export function LeadIntelligenceCharts({
                       {st.value.toLocaleString()} ({pct.toFixed(1)}%)
                     </span>
                   </div>
-                  <div className="h-3 w-full overflow-hidden rounded-md bg-[#090722]">
+                  <div className="h-3 w-full overflow-hidden rounded-md bg-[#0B3C96]">
                     <div
                       className="h-full rounded-md transition-all duration-300"
                       style={{ width: `${Math.max(st.value > 0 ? 4 : 0, pct)}%`, backgroundColor: st.color }}
@@ -193,7 +193,7 @@ export function LeadIntelligenceCharts({
       </section>
 
       {/* 3. Conversation Drop-off Analysis */}
-      <section className="rounded-xl border border-[#818CF8]/22 bg-[#110E35]/88 p-5 lg:col-span-2">
+      <section className="rounded-xl border border-[#38BDF8]/22 bg-[#0E3B82]/88 p-5 lg:col-span-2">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h3 className="text-sm font-bold text-[#F8FAFC]">
             {L('৩. কনভার্সেশন ড্রপ-অফ অ্যানালাইসিস', '3. कन्वर्सेशन ड्रॉप-ऑफ़ एनालिसिस', '3. Conversation Drop-off Analysis')}
@@ -218,7 +218,7 @@ export function LeadIntelligenceCharts({
           <div className="mt-4 overflow-x-auto">
             <table className="w-full min-w-[680px] border-collapse text-left text-xs">
               <thead>
-                <tr className="border-b border-[#818CF8]/20 text-[11px] font-semibold text-[#94A3B8]">
+                <tr className="border-b border-[#38BDF8]/20 text-[11px] font-semibold text-[#94A3B8]">
                   <th className="py-2 pr-3">{L('ড্রপ-অফ ধাপ', 'ड्रॉप-ऑफ़ स्टेज', 'Drop-off Stage')}</th>
                   <th className="px-3 py-2 text-right">{L('কাস্টমার', 'ग्राहक', 'Customers')}</th>
                   <th className="px-3 py-2 text-right">{L('শতাংশ', 'प्रतिशत', '% of Chats')}</th>
@@ -226,9 +226,9 @@ export function LeadIntelligenceCharts({
                   <th className="py-2 pl-3">{L('করণীয় পদক্ষেপ', 'सुझाया गया कदम', 'Recommended Action')}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#818CF8]/12">
+              <tbody className="divide-y divide-[#38BDF8]/12">
                 {dropOffReport.rows.map((row, idx) => (
-                  <tr key={row.stage} className="align-top hover:bg-[#181447]/45">
+                  <tr key={row.stage} className="align-top hover:bg-[#1D6CE0]/45">
                     <td className="py-2.5 pr-3 font-semibold text-[#F8FAFC]">
                       <div>{row.label}</div>
                       {idx === 0 && (
@@ -244,7 +244,7 @@ export function LeadIntelligenceCharts({
                       {row.percentage}%
                     </td>
                     <td className="px-3 py-2.5 text-[#CBD5E1]">{row.possibleReason}</td>
-                    <td className="py-2.5 pl-3 text-[#A5B4FC]">{row.recommendedAction}</td>
+                    <td className="py-2.5 pl-3 text-[#7DD3FC]">{row.recommendedAction}</td>
                   </tr>
                 ))}
               </tbody>
@@ -254,7 +254,7 @@ export function LeadIntelligenceCharts({
       </section>
 
       {/* 4. Campaign-wise Lead Quality */}
-      <section className="rounded-xl border border-[#818CF8]/22 bg-[#110E35]/88 p-5">
+      <section className="rounded-xl border border-[#38BDF8]/22 bg-[#0E3B82]/88 p-5">
         <div className="flex items-baseline justify-between gap-2">
           <h3 className="text-sm font-bold text-[#F8FAFC]">
             {L('৪. ক্যাম্পেইন-ভিত্তিক লিড কোয়ালিটি', '4. कैंपेन-वार लीड क्वालिटी', '4. Campaign-wise Lead Quality')}
@@ -286,9 +286,9 @@ export function LeadIntelligenceCharts({
                       {c.qualifiedRate}% qual · {c.confirmedOrders}/{c.totalMessages} orders
                     </span>
                   </div>
-                  <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-[#090722]">
+                  <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-[#0B3C96]">
                     <div style={{ width: `${hiPct}%` }} className="bg-[#10B981]" title={`High-Intent: ${c.highIntent}`} />
-                    <div style={{ width: `${medPct}%` }} className="bg-[#6366F1]" title={`Medium-Intent: ${c.mediumIntent}`} />
+                    <div style={{ width: `${medPct}%` }} className="bg-[#0EA5E9]" title={`Medium-Intent: ${c.mediumIntent}`} />
                     <div style={{ width: `${lowPct}%` }} className="bg-[#F59E0B]/75" title={`Low/Mismatch: ${c.lowIntentAndMismatch}`} />
                   </div>
                 </div>
@@ -306,7 +306,7 @@ export function LeadIntelligenceCharts({
       </section>
 
       {/* 5. Cost Per Acquisition Trend */}
-      <section className="rounded-xl border border-[#818CF8]/22 bg-[#110E35]/88 p-5">
+      <section className="rounded-xl border border-[#38BDF8]/22 bg-[#0E3B82]/88 p-5">
         <div className="flex items-baseline justify-between gap-2">
           <h3 className="text-sm font-bold text-[#F8FAFC]">
             {L('৫. কস্ট পার অ্যাকুইজিশন (CAC) ট্রেন্ড', '5. कॉस्ट पर एक्विजिशन (CAC) ट्रेंड', '5. Cost Per Acquisition Trend')}
@@ -346,7 +346,7 @@ export function LeadIntelligenceCharts({
               {validCacPoints.length > 1 && (
                 <polyline
                   fill="none"
-                  stroke="#818CF8"
+                  stroke="#38BDF8"
                   strokeWidth="2.5"
                   points={validCacPoints
                     .map((pt, idx) => {
@@ -371,7 +371,7 @@ export function LeadIntelligenceCharts({
                       cy={y}
                       r="4.5"
                       fill={overBreakEven ? '#F87171' : '#34D399'}
-                      stroke="#0B092A"
+                      stroke="#0B3C96"
                       strokeWidth="1.5"
                     />
                     <text x={x} y={142} textAnchor="middle" fill="#94A3B8" fontSize="9">
@@ -386,7 +386,7 @@ export function LeadIntelligenceCharts({
       </section>
 
       {/* 6. Revenue vs Advertising Spend & Contribution Margin */}
-      <section className="rounded-xl border border-[#818CF8]/22 bg-[#110E35]/88 p-5 lg:col-span-2">
+      <section className="rounded-xl border border-[#38BDF8]/22 bg-[#0E3B82]/88 p-5 lg:col-span-2">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h3 className="text-sm font-bold text-[#F8FAFC]">
             {L(
@@ -436,7 +436,7 @@ export function LeadIntelligenceCharts({
               {
                 label: L('কন্ট্রিবিউশন প্রফিট', 'कॉन्ट्रिब्यूशन प्रॉफिट', 'Contribution Profit'),
                 value: metrics.contributionProfit,
-                color: '#818CF8',
+                color: '#38BDF8',
               },
               {
                 label: L('অ্যাডভার্টাইজিং স্পেন্ড', 'ऐड स्पेंड', 'Advertising Spend'),
@@ -451,12 +451,12 @@ export function LeadIntelligenceCharts({
             ].map((bar) => {
               const pct = Math.min(100, (Math.abs(bar.value) / revVsSpendMax) * 100);
               return (
-                <div key={bar.label} className="rounded-lg border border-[#818CF8]/18 bg-[#0B092A]/80 p-3">
+                <div key={bar.label} className="rounded-lg border border-[#38BDF8]/18 bg-[#0B3C96]/80 p-3">
                   <div className="text-[11px] text-[#94A3B8]">{bar.label}</div>
                   <div className="mt-1 font-mono text-base font-bold tabular-nums text-[#F8FAFC]">
                     {fmtMoney(bar.value, currency)}
                   </div>
-                  <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-[#161242]">
+                  <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-[#0E3B82]">
                     <div
                       className="h-full rounded-full"
                       style={{ width: `${Math.max(bar.value !== 0 ? 6 : 0, pct)}%`, backgroundColor: bar.color }}

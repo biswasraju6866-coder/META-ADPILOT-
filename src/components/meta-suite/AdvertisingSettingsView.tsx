@@ -277,10 +277,10 @@ export function AdvertisingSettingsView({
   return (
     <div className="space-y-6">
       {/* Header & Progress */}
-      <section data-voice-zone="suite-settings-header" className="rounded-xl border border-[#818CF8]/22 bg-[#110E35]/90 p-5">
-        <div className="flex flex-col justify-between gap-4 border-b border-[#818CF8]/18 pb-4 sm:flex-row sm:items-center">
+      <section data-voice-zone="suite-settings-header" className="rounded-xl border border-[#38BDF8]/22 bg-[#0E3B82]/90 p-5">
+        <div className="flex flex-col justify-between gap-4 border-b border-[#38BDF8]/18 pb-4 sm:flex-row sm:items-center">
           <div>
-            <p className="text-xs font-medium text-[#A5B4FC]">
+            <p className="text-xs font-medium text-[#7DD3FC]">
               {L(
                 'Meta Advertising Settings · সম্পূর্ণ অ্যাকাউন্ট কনফিগারেশন',
                 'Meta Advertising Settings · संपूर्ण अकाउंट कॉन्फ़िगरेशन',
@@ -316,7 +316,7 @@ export function AdvertisingSettingsView({
               href="https://adsmanager.facebook.com/adsmanager/manage/advertising_settings"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-md border border-[#818CF8]/30 bg-[#181447] px-3 py-1.5 text-xs font-semibold text-[#C7D2FE] hover:border-[#818CF8] hover:bg-[#231D63] hover:text-white whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#38BDF8]/30 bg-[#124899] px-3 py-1.5 text-xs font-semibold text-[#BAE6FD] hover:border-[#38BDF8] hover:bg-[#185AC0] hover:text-white whitespace-nowrap shrink-0"
             >
               <span>{L('Meta Settings খুলুন', 'Meta Settings खोलें', 'Open Meta Settings')}</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -342,8 +342,8 @@ export function AdvertisingSettingsView({
                 onClick={() => setFilterCat(tab.id)}
                 className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
                   filterCat === tab.id
-                    ? 'bg-[#6366F1] text-white'
-                    : 'border border-[#818CF8]/22 bg-[#0D0A2E] text-[#CBD5E1] hover:bg-[#1B174D]'
+                    ? 'bg-[#0EA5E9] text-white'
+                    : 'border border-[#38BDF8]/22 bg-[#0B3C96] text-[#CBD5E1] hover:bg-[#1D6CE0]'
                 }`}
               >
                 {tab.label}
@@ -362,7 +362,7 @@ export function AdvertisingSettingsView({
                 )
               )
             }
-            className="inline-flex items-center gap-1.5 rounded-md border border-[#818CF8]/35 bg-[#1B174D] px-3 py-1.5 text-xs font-semibold text-[#E0E7FF] hover:bg-[#262068] whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 rounded-md border border-[#38BDF8]/35 bg-[#124899] px-3 py-1.5 text-xs font-semibold text-[#E0F7FA] hover:bg-[#1D6CE0] whitespace-nowrap shrink-0"
           >
             <Sparkles className="h-3.5 w-3.5" />
             <span>{L('AI কোচকে জিজ্ঞাসা করুন', 'AI कोच से पूछें', 'Ask Coach About Settings')}</span>
@@ -389,13 +389,13 @@ export function AdvertisingSettingsView({
               key={item.id}
               className={`rounded-xl border p-5 transition-colors ${
                 isDone
-                  ? 'border-[#34D399]/35 bg-[#0F1A2B]/90'
-                  : 'border-[#818CF8]/22 bg-[#110E35]/90'
+                  ? 'border-[#34D399]/35 bg-[#0E3B82]/90'
+                  : 'border-[#38BDF8]/22 bg-[#0E3B82]/90'
               }`}
             >
               <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
                 <div className="flex items-start gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#181447] text-[#A5B4FC]">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#124899] text-[#7DD3FC]">
                     <Icon className="h-4.5 w-4.5" />
                   </div>
                   <div>
@@ -403,7 +403,7 @@ export function AdvertisingSettingsView({
                       {L(item.titleBn, item.titleHi, item.titleEn)}
                     </h3>
                     <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-[#94A3B8]">
-                      <span className="inline-flex items-center gap-1 text-[#A5B4FC]">
+                      <span className="inline-flex items-center gap-1 text-[#7DD3FC]">
                         <Compass className="h-3 w-3 shrink-0" />
                         <span>{item.metaPath}</span>
                       </span>
@@ -429,7 +429,7 @@ export function AdvertisingSettingsView({
                   className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 self-start ${
                     isDone
                       ? 'border-[#34D399]/50 bg-[#10B981]/20 text-[#6EE7B7]'
-                      : 'border-[#818CF8]/30 bg-[#181447] text-[#E0E7FF] hover:bg-[#231D63]'
+                      : 'border-[#38BDF8]/30 bg-[#124899] text-[#E0F7FA] hover:bg-[#185AC0]'
                   }`}
                 >
                   <Check className="h-3.5 w-3.5" />
@@ -445,10 +445,10 @@ export function AdvertisingSettingsView({
                 {L(item.whyBn, item.whyHi, item.whyEn)}
               </p>
 
-              <ol className="mt-3 space-y-2 border-t border-[#818CF8]/15 pt-3 text-xs leading-relaxed text-[#E2E8F0]">
+              <ol className="mt-3 space-y-2 border-t border-[#38BDF8]/15 pt-3 text-xs leading-relaxed text-[#E2E8F0]">
                 {steps.map((step, idx) => (
                   <li key={idx} className="flex items-start gap-2.5">
-                    <span className="font-mono flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#6366F1]/25 text-[11px] font-bold text-[#C7D2FE]">
+                    <span className="font-mono flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0EA5E9]/25 text-[11px] font-bold text-[#BAE6FD]">
                       {idx + 1}
                     </span>
                     <span>{step}</span>

@@ -379,11 +379,11 @@ export function ReachPlannerView({
       {/* Authentic Meta Reach Planner Toolbar (Matches Meta Business Suite Reach Planner) */}
       <section
         data-voice-zone="suite-reach-toolbar"
-        className="rounded-xl border border-[#818CF8]/25 bg-[#110E35]/95 p-4"
+        className="rounded-xl border border-[#38BDF8]/25 bg-[#0E3B82]/95 p-4"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-2 border-r border-[#818CF8]/20 pr-3">
+            <div className="flex items-center gap-2 border-r border-[#38BDF8]/20 pr-3">
               <Flame className="h-4 w-4 text-[#F59E0B]" />
               <span className="text-sm font-bold text-[#F8FAFC]">
                 {L(`সব প্ল্যান (${plans.length})`, `सभी प्लान (${plans.length})`, `All plans (${plans.length})`)}
@@ -395,9 +395,9 @@ export function ReachPlannerView({
                 type="button"
                 onClick={() => setColumnsOpen((prev) => !prev)}
                 aria-expanded={columnsOpen}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#818CF8]/25 bg-[#161245] px-3 py-1.5 text-xs font-medium text-[#CBD5E1] transition-colors hover:border-[#818CF8]/50 hover:text-white"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#38BDF8]/25 bg-[#124899] px-3 py-1.5 text-xs font-medium text-[#CBD5E1] transition-colors hover:border-[#38BDF8]/50 hover:text-white"
               >
-                <Columns3 className="h-3.5 w-3.5 text-[#A5B4FC]" />
+                <Columns3 className="h-3.5 w-3.5 text-[#7DD3FC]" />
                 <span>
                   {L(
                     `কলাম সম্পাদনা (${visibleColumns.length})`,
@@ -408,8 +408,8 @@ export function ReachPlannerView({
               </button>
 
               {columnsOpen && (
-                <div className="absolute left-0 top-10 z-30 w-60 rounded-xl border border-[#818CF8]/35 bg-[#0D0A2E] p-3 shadow-2xl">
-                  <div className="mb-2 flex items-center justify-between text-[11px] font-bold text-[#A5B4FC]">
+                <div className="absolute left-0 top-10 z-30 w-60 rounded-xl border border-[#38BDF8]/35 bg-[#0B3C96] p-3 shadow-2xl">
+                  <div className="mb-2 flex items-center justify-between text-[11px] font-bold text-[#7DD3FC]">
                     <span>{L('টেবিল কলাম (১০টি)', 'टेबल कॉलम (10)', 'Visible Columns (10)')}</span>
                     <button
                       type="button"
@@ -425,13 +425,13 @@ export function ReachPlannerView({
                       return (
                         <label
                           key={col.id}
-                          className="flex cursor-pointer items-center gap-2 rounded px-1.5 py-1 text-xs text-[#E2E8F0] hover:bg-[#1B174D]"
+                          className="flex cursor-pointer items-center gap-2 rounded px-1.5 py-1 text-xs text-[#E2E8F0] hover:bg-[#1D6CE0]"
                         >
                           <input
                             type="checkbox"
                             checked={checked}
                             onChange={() => toggleColumn(col.id)}
-                            className="h-3.5 w-3.5 accent-[#6366F1]"
+                            className="h-3.5 w-3.5 accent-[#0EA5E9]"
                           />
                           <span>{L(col.labelBn, col.labelHi, col.labelEn)}</span>
                         </label>
@@ -452,7 +452,7 @@ export function ReachPlannerView({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 aria-label="Search reach plans"
                 placeholder={L('প্ল্যান খুঁজুন...', 'प्लान खोजें...', 'Search plans...')}
-                className="w-44 rounded-lg border border-[#818CF8]/25 bg-[#0A0724] py-1.5 pl-8 pr-3 text-xs text-[#F8FAFC] placeholder:text-[#64748B] focus:border-[#818CF8] focus:outline-none sm:w-52"
+                className="w-44 rounded-lg border border-[#38BDF8]/25 bg-[#0B3C96] py-1.5 pl-8 pr-3 text-xs text-[#F8FAFC] placeholder:text-[#64748B] focus:border-[#38BDF8] focus:outline-none sm:w-52"
               />
             </div>
 
@@ -469,7 +469,7 @@ export function ReachPlannerView({
               href="https://business.facebook.com/latest/reach_planner/"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 rounded-lg border border-[#818CF8]/30 bg-[#181447] px-3 py-1.5 text-xs font-semibold text-[#C7D2FE] transition-colors hover:bg-[#241E66] hover:text-white whitespace-nowrap"
+              className="inline-flex items-center gap-1 rounded-lg border border-[#38BDF8]/30 bg-[#124899] px-3 py-1.5 text-xs font-semibold text-[#BAE6FD] transition-colors hover:bg-[#185AC0] hover:text-white whitespace-nowrap"
             >
               <span>{L('আসল Reach Planner', 'असली Reach Planner', 'Open Reach Planner')}</span>
               <ExternalLink className="h-3 w-3" />
@@ -489,9 +489,9 @@ export function ReachPlannerView({
       {plans.length === 0 && !builderOpen && (
         <section
           data-voice-zone="suite-reach-builder"
-          className="rounded-xl border border-[#818CF8]/25 bg-[#110E35]/90 px-6 py-10 text-center"
+          className="rounded-xl border border-[#38BDF8]/25 bg-[#0E3B82]/90 px-6 py-10 text-center"
         >
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#818CF8]/35 bg-[#1B174D] text-[#818CF8]">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#38BDF8]/35 bg-[#124899] text-[#38BDF8]">
             <Zap className="h-7 w-7 text-[#F59E0B]" />
           </div>
           <h2 className="mt-4 text-xl font-bold text-[#F8FAFC]">
@@ -527,7 +527,7 @@ export function ReachPlannerView({
             <button
               type="button"
               onClick={handleLoadDemoPlans}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#818CF8]/35 bg-[#1B174D] px-4 py-2 text-xs font-semibold text-[#E0E7FF] transition-colors hover:bg-[#262068]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#38BDF8]/35 bg-[#124899] px-4 py-2 text-xs font-semibold text-[#E0F7FA] transition-colors hover:bg-[#1D6CE0]"
             >
               <Sparkles className="h-3.5 w-3.5" />
               <span>
@@ -546,9 +546,9 @@ export function ReachPlannerView({
       {builderOpen && (
         <section
           data-voice-zone="suite-reach-builder"
-          className="rounded-xl border border-[#818CF8]/28 bg-[#110E35]/95 p-5"
+          className="rounded-xl border border-[#38BDF8]/28 bg-[#0E3B82]/95 p-5"
         >
-          <div className="flex flex-col justify-between gap-3 border-b border-[#818CF8]/18 pb-4 sm:flex-row sm:items-center">
+          <div className="flex flex-col justify-between gap-3 border-b border-[#38BDF8]/18 pb-4 sm:flex-row sm:items-center">
             <div>
               <div className="flex items-center gap-2 text-xs font-semibold text-[#FBBF24]">
                 <Flame className="h-3.5 w-3.5" />
@@ -573,7 +573,7 @@ export function ReachPlannerView({
               <button
                 type="button"
                 onClick={() => void handleCopyBookingSheet()}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#818CF8]/30 bg-[#181447] px-3 py-1.5 text-xs font-semibold text-[#E0E7FF] hover:bg-[#251F66]"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#38BDF8]/30 bg-[#124899] px-3 py-1.5 text-xs font-semibold text-[#E0F7FA] hover:bg-[#1D6CE0]"
               >
                 {copiedId === 'sheet_draft' ? (
                   <Check className="h-3.5 w-3.5 text-[#34D399]" />
@@ -600,7 +600,7 @@ export function ReachPlannerView({
 
           {/* 1-Click Super Burst Presets */}
           <div className="mt-4">
-            <p className="text-[11px] font-semibold text-[#A5B4FC]">
+            <p className="text-[11px] font-semibold text-[#7DD3FC]">
               {L(
                 'দ্রুত প্রিসেট বেছে নিন (১ ক্লিকে Super Burst সেটআপ):',
                 'क्विक प्रीसेट चुनें (1 क्लिक में Super Burst सेटअप):',
@@ -620,7 +620,7 @@ export function ReachPlannerView({
                     className={`rounded-lg border p-3 text-left transition-colors ${
                       isSelected
                         ? 'border-[#F59E0B]/70 bg-[#F59E0B]/12 text-white'
-                        : 'border-[#818CF8]/22 bg-[#0D0A2E]/90 text-[#CBD5E1] hover:border-[#818CF8]/50 hover:bg-[#171345]'
+                        : 'border-[#38BDF8]/22 bg-[#0B3C96]/90 text-[#CBD5E1] hover:border-[#38BDF8]/50 hover:bg-[#1D6CE0]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-1 text-xs font-bold text-[#F8FAFC]">
@@ -667,7 +667,7 @@ export function ReachPlannerView({
                   type="text"
                   value={draft.planName}
                   onChange={(e) => setDraft((prev) => ({ ...prev, planName: e.target.value }))}
-                  className="mt-1.5 w-full rounded-lg border border-[#818CF8]/28 bg-[#090722] px-3 py-2 text-xs text-[#F8FAFC] focus:border-[#818CF8] focus:outline-none"
+                  className="mt-1.5 w-full rounded-lg border border-[#38BDF8]/28 bg-[#0B3C96] px-3 py-2 text-xs text-[#F8FAFC] focus:border-[#38BDF8] focus:outline-none"
                 />
               </div>
 
@@ -688,7 +688,7 @@ export function ReachPlannerView({
                         buyingType: e.target.value as ReachBuyingType,
                       }))
                     }
-                    className="mt-1.5 w-full rounded-lg border border-[#818CF8]/28 bg-[#090722] px-2.5 py-2 text-xs text-[#F8FAFC] focus:border-[#818CF8] focus:outline-none"
+                    className="mt-1.5 w-full rounded-lg border border-[#38BDF8]/28 bg-[#0B3C96] px-2.5 py-2 text-xs text-[#F8FAFC] focus:border-[#38BDF8] focus:outline-none"
                   >
                     <option value="Auction">Auction (Leads / Sales)</option>
                     <option value="Reservation">Reservation (Fixed Reach)</option>
@@ -711,7 +711,7 @@ export function ReachPlannerView({
                         objective: e.target.value as MetaObjectiveId,
                       }))
                     }
-                    className="mt-1.5 w-full rounded-lg border border-[#818CF8]/28 bg-[#090722] px-2.5 py-2 text-xs text-[#F8FAFC] focus:border-[#818CF8] focus:outline-none"
+                    className="mt-1.5 w-full rounded-lg border border-[#38BDF8]/28 bg-[#0B3C96] px-2.5 py-2 text-xs text-[#F8FAFC] focus:border-[#38BDF8] focus:outline-none"
                   >
                     <option value="Leads">Leads</option>
                     <option value="Sales">Sales</option>
@@ -739,7 +739,7 @@ export function ReachPlannerView({
                         currency: e.target.value as CurrencyCode,
                       }))
                     }
-                    className="mt-1.5 w-full rounded-lg border border-[#818CF8]/28 bg-[#090722] px-2 py-2 text-xs text-[#F8FAFC] focus:border-[#818CF8] focus:outline-none"
+                    className="mt-1.5 w-full rounded-lg border border-[#38BDF8]/28 bg-[#0B3C96] px-2 py-2 text-xs text-[#F8FAFC] focus:border-[#38BDF8] focus:outline-none"
                   >
                     <option value="INR">INR (₹)</option>
                     <option value="BDT">BDT (৳)</option>
@@ -769,7 +769,7 @@ export function ReachPlannerView({
                         totalBudget: Math.max(50, Number(e.target.value) || 0),
                       }))
                     }
-                    className="mt-1.5 w-full rounded-lg border border-[#818CF8]/28 bg-[#090722] px-2.5 py-2 font-mono text-xs tabular-nums text-[#F8FAFC] focus:border-[#818CF8] focus:outline-none"
+                    className="mt-1.5 w-full rounded-lg border border-[#38BDF8]/28 bg-[#0B3C96] px-2.5 py-2 font-mono text-xs tabular-nums text-[#F8FAFC] focus:border-[#38BDF8] focus:outline-none"
                   />
                 </div>
 
@@ -792,7 +792,7 @@ export function ReachPlannerView({
                         durationDays: Math.min(60, Math.max(1, Number(e.target.value) || 1)),
                       }))
                     }
-                    className="mt-1.5 w-full rounded-lg border border-[#818CF8]/28 bg-[#090722] px-2.5 py-2 font-mono text-xs tabular-nums text-[#F8FAFC] focus:border-[#818CF8] focus:outline-none"
+                    className="mt-1.5 w-full rounded-lg border border-[#38BDF8]/28 bg-[#0B3C96] px-2.5 py-2 font-mono text-xs tabular-nums text-[#F8FAFC] focus:border-[#38BDF8] focus:outline-none"
                   />
                 </div>
               </div>
@@ -817,7 +817,7 @@ export function ReachPlannerView({
                         audienceSize: Math.max(10_000, Number(e.target.value) || 50_000),
                       }))
                     }
-                    className="mt-1.5 w-full rounded-lg border border-[#818CF8]/28 bg-[#090722] px-2.5 py-2 font-mono text-xs tabular-nums text-[#F8FAFC] focus:border-[#818CF8] focus:outline-none"
+                    className="mt-1.5 w-full rounded-lg border border-[#38BDF8]/28 bg-[#0B3C96] px-2.5 py-2 font-mono text-xs tabular-nums text-[#F8FAFC] focus:border-[#38BDF8] focus:outline-none"
                   />
                 </div>
 
@@ -844,7 +844,7 @@ export function ReachPlannerView({
                         ),
                       }))
                     }
-                    className="mt-1.5 w-full rounded-lg border border-[#818CF8]/28 bg-[#090722] px-2.5 py-2 font-mono text-xs tabular-nums text-[#F8FAFC] focus:border-[#818CF8] focus:outline-none"
+                    className="mt-1.5 w-full rounded-lg border border-[#38BDF8]/28 bg-[#0B3C96] px-2.5 py-2 font-mono text-xs tabular-nums text-[#F8FAFC] focus:border-[#38BDF8] focus:outline-none"
                   />
                 </div>
               </div>
@@ -870,8 +870,8 @@ export function ReachPlannerView({
                         onClick={() => togglePlacement(pl.id)}
                         className={`rounded-md border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
                           active
-                            ? 'border-[#6366F1] bg-[#6366F1]/25 text-white'
-                            : 'border-[#818CF8]/25 bg-[#0D0A2E] text-[#94A3B8] hover:text-white'
+                            ? 'border-[#0EA5E9] bg-[#0EA5E9]/25 text-white'
+                            : 'border-[#38BDF8]/25 bg-[#0B3C96] text-[#94A3B8] hover:text-white'
                         }`}
                       >
                         {pl.label}
@@ -885,19 +885,19 @@ export function ReachPlannerView({
             {/* Right Live Forecast KPIs + Daily Velocity Curve */}
             <div className="space-y-4 lg:col-span-7">
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <div className="rounded-xl border border-[#818CF8]/25 bg-[#0D0A2E] p-3">
+                <div className="rounded-xl border border-[#38BDF8]/25 bg-[#0B3C96] p-3">
                   <div className="text-[11px] text-[#94A3B8]">
                     {L('সম্ভাব্য রিচ (Reach)', 'अनुमानित रीच', 'Estimated Reach')}
                   </div>
                   <div className="mt-1 font-mono text-lg font-bold tabular-nums text-[#F8FAFC]">
                     {formatCompactCount(forecast.estimatedReach)}
                   </div>
-                  <div className="mt-0.5 text-[10px] text-[#A5B4FC]">
+                  <div className="mt-0.5 text-[10px] text-[#7DD3FC]">
                     {forecast.audiencePenetrationPct}% {L('অডিয়েন্স কভার', 'ऑडियंस कवर', 'of audience')}
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-[#818CF8]/25 bg-[#0D0A2E] p-3">
+                <div className="rounded-xl border border-[#38BDF8]/25 bg-[#0B3C96] p-3">
                   <div className="text-[11px] text-[#94A3B8]">
                     {L('মোট ইম্প্রেশন', 'कुल इम्प्रेशन', 'Impressions')}
                   </div>
@@ -910,7 +910,7 @@ export function ReachPlannerView({
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-[#818CF8]/25 bg-[#0D0A2E] p-3">
+                <div className="rounded-xl border border-[#38BDF8]/25 bg-[#0B3C96] p-3">
                   <div className="text-[11px] text-[#94A3B8]">
                     {L('গড় ফ্রিকোয়েন্সি', 'औसत फ्रीक्वेंसी', 'Avg. Frequency')}
                   </div>
@@ -934,7 +934,7 @@ export function ReachPlannerView({
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-[#F59E0B]/35 bg-[#1B1338] p-3">
+                <div className="rounded-xl border border-[#F59E0B]/35 bg-[#124899] p-3">
                   <div className="text-[11px] text-[#FDE68A]">
                     {L('Super Burst স্পিড', 'Super Burst स्पीड', 'Burst Velocity')}
                   </div>
@@ -950,7 +950,7 @@ export function ReachPlannerView({
               </div>
 
               {/* Cumulative Reach Acceleration Curve */}
-              <div className="rounded-xl border border-[#818CF8]/22 bg-[#0D0A2E] p-4">
+              <div className="rounded-xl border border-[#38BDF8]/22 bg-[#0B3C96] p-4">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-[#F8FAFC]">
                     <TrendingUp className="h-3.5 w-3.5 text-[#34D399]" />
@@ -962,7 +962,7 @@ export function ReachPlannerView({
                       )}
                     </span>
                   </div>
-                  <span className="font-mono text-[11px] tabular-nums text-[#A5B4FC]">
+                  <span className="font-mono text-[11px] tabular-nums text-[#7DD3FC]">
                     {draft.durationDays} {L('দিন', 'दिन', 'days')} · {sym}
                     {draft.totalBudget.toLocaleString()}
                   </span>
@@ -983,12 +983,12 @@ export function ReachPlannerView({
                         <span className="font-mono text-[9px] tabular-nums text-[#94A3B8]">
                           {formatCompactCount(pt.cumulativeReach)}
                         </span>
-                        <div className="flex h-20 w-full items-end rounded bg-[#171342] p-0.5">
+                        <div className="flex h-20 w-full items-end rounded bg-[#124899] p-0.5">
                           <div
                             className={`w-full rounded-sm transition-all duration-300 ${
                               draft.burstMode === 'super_burst'
-                                ? 'bg-gradient-to-t from-[#6366F1] to-[#F59E0B]'
-                                : 'bg-gradient-to-t from-[#4F46E5] to-[#34D399]'
+                                ? 'bg-gradient-to-t from-[#0EA5E9] to-[#F59E0B]'
+                                : 'bg-gradient-to-t from-[#2563EB] to-[#34D399]'
                             }`}
                             style={{ height: `${heightPct}%` }}
                           />
@@ -1034,7 +1034,7 @@ export function ReachPlannerView({
                       )
                     )
                   }
-                  className="shrink-0 rounded-md border border-white/20 bg-[#1B174D] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#6366F1]"
+                  className="shrink-0 rounded-md border border-white/20 bg-[#124899] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#0EA5E9]"
                 >
                   {L('AI পরামর্শ নিন', 'AI सलाह लें', 'Ask Coach')}
                 </button>
@@ -1047,9 +1047,9 @@ export function ReachPlannerView({
       {/* 3-Way Side-by-Side Scenario Comparison (Super Burst vs Balanced vs Evergreen) */}
       <section
         data-voice-zone="suite-reach-compare"
-        className="rounded-xl border border-[#818CF8]/22 bg-[#110E35]/90 p-5"
+        className="rounded-xl border border-[#38BDF8]/22 bg-[#0E3B82]/90 p-5"
       >
-        <div className="flex flex-col justify-between gap-2 border-b border-[#818CF8]/18 pb-3 sm:flex-row sm:items-center">
+        <div className="flex flex-col justify-between gap-2 border-b border-[#38BDF8]/18 pb-3 sm:flex-row sm:items-center">
           <div>
             <h2 className="text-base font-bold text-[#F8FAFC]">
               {L(
@@ -1071,7 +1071,7 @@ export function ReachPlannerView({
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[680px] border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-[#818CF8]/20 text-[11px] text-[#94A3B8]">
+              <tr className="border-b border-[#38BDF8]/20 text-[11px] text-[#94A3B8]">
                 <th className="py-2 pr-3 font-semibold">{L('সিনারিও', 'सिनेरियो', 'Scenario')}</th>
                 <th className="px-3 py-2 font-semibold">{L('দৈনিক স্পেন্ড', 'दैनिक खर्च', 'Daily Pace')}</th>
                 <th className="px-3 py-2 font-semibold">{L('সম্ভাব্য রিচ', 'अनुमानित रीच', 'Est. Reach')}</th>
@@ -1081,20 +1081,20 @@ export function ReachPlannerView({
                 <th className="py-2 pl-3 text-right font-semibold">{L('অ্যাকশন', 'एक्शन', 'Action')}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#818CF8]/14">
+            <tbody className="divide-y divide-[#38BDF8]/14">
               {scenarios.map((sc) => {
                 const isBurst = sc.mode === 'super_burst';
                 return (
                   <tr
                     key={sc.mode}
-                    className={isBurst ? 'bg-[#F59E0B]/8' : 'hover:bg-[#171345]/60'}
+                    className={isBurst ? 'bg-[#F59E0B]/8' : 'hover:bg-[#1D6CE0]/60'}
                   >
                     <td className="py-3 pr-3">
                       <div className="flex items-center gap-2 font-bold text-[#F8FAFC]">
                         {isBurst && <Flame className="h-3.5 w-3.5 text-[#FBBF24]" />}
                         <span>{L(sc.labelBn, sc.labelHi, sc.labelEn)}</span>
                       </div>
-                      <div className="mt-0.5 text-[11px] text-[#A5B4FC]">
+                      <div className="mt-0.5 text-[11px] text-[#7DD3FC]">
                         {sc.input.durationDays} {L('দিন', 'दिन', 'days')} ·{' '}
                         {sc.input.placements.join(', ')}
                       </div>
@@ -1130,7 +1130,7 @@ export function ReachPlannerView({
                         className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors ${
                           isBurst
                             ? 'bg-[#0A7B3E] text-white hover:bg-[#0D944B]'
-                            : 'border border-[#818CF8]/30 bg-[#1B174D] text-[#E0E7FF] hover:bg-[#6366F1]'
+                            : 'border border-[#38BDF8]/30 bg-[#124899] text-[#E0F7FA] hover:bg-[#0EA5E9]'
                         }`}
                       >
                         {L('ব্যবহার ও সেভ', 'चुनें और सेव', 'Use & Save')}
@@ -1146,8 +1146,8 @@ export function ReachPlannerView({
 
       {/* Saved Reach Plans Table (All plans) */}
       {plans.length > 0 && (
-        <section className="rounded-xl border border-[#818CF8]/22 bg-[#110E35]/90 p-5">
-          <div className="flex items-center justify-between gap-2 border-b border-[#818CF8]/18 pb-3">
+        <section className="rounded-xl border border-[#38BDF8]/22 bg-[#0E3B82]/90 p-5">
+          <div className="flex items-center justify-between gap-2 border-b border-[#38BDF8]/18 pb-3">
             <h2 className="text-base font-bold text-[#F8FAFC]">
               {L(
                 `সেভ করা রিচ প্ল্যানসমূহ (${filteredPlans.length})`,
@@ -1169,7 +1169,7 @@ export function ReachPlannerView({
             <div className="mt-3 overflow-x-auto">
               <table className="w-full min-w-[740px] border-collapse text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#818CF8]/20 text-[11px] text-[#94A3B8]">
+                  <tr className="border-b border-[#38BDF8]/20 text-[11px] text-[#94A3B8]">
                     {DEFAULT_REACH_PLANNER_COLUMNS.filter((c) =>
                       visibleColumns.includes(c.id)
                     ).map((col) => (
@@ -1177,16 +1177,16 @@ export function ReachPlannerView({
                         {L(col.labelBn, col.labelHi, col.labelEn)}
                       </th>
                     ))}
-                    <th className="sticky right-0 bg-[#110E35] border-l border-[#818CF8]/18 px-2.5 py-2 text-right font-semibold">
+                    <th className="sticky right-0 bg-[#0E3B82] border-l border-[#38BDF8]/18 px-2.5 py-2 text-right font-semibold">
                       {L('অ্যাকশন', 'एक्शन', 'Actions')}
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#818CF8]/14">
+                <tbody className="divide-y divide-[#38BDF8]/14">
                   {filteredPlans.map((item) => {
                     const itemSym = getCurrencySymbol(item.input.currency);
                     return (
-                      <tr key={item.id} className="hover:bg-[#171345]/70">
+                      <tr key={item.id} className="hover:bg-[#1D6CE0]/70">
                         {visibleColumns.includes('planName') && (
                           <td className="px-2.5 py-2.5 font-semibold text-[#F8FAFC]">
                             {item.input.planName}
@@ -1199,7 +1199,7 @@ export function ReachPlannerView({
                                 item.input.burstMode === 'super_burst'
                                   ? 'bg-[#F59E0B]/20 text-[#FCD34D]'
                                   : item.input.burstMode === 'balanced'
-                                    ? 'bg-[#6366F1]/25 text-[#C7D2FE]'
+                                    ? 'bg-[#0EA5E9]/25 text-[#BAE6FD]'
                                     : 'bg-[#10B981]/20 text-[#6EE7B7]'
                               }`}
                             >
@@ -1249,14 +1249,14 @@ export function ReachPlannerView({
                             {item.forecast.estimatedCpm.toFixed(1)}
                           </td>
                         )}
-                        <td className="sticky right-0 bg-[#110E35] border-l border-[#818CF8]/18 px-2.5 py-2.5 text-right whitespace-nowrap">
+                        <td className="sticky right-0 bg-[#0E3B82] border-l border-[#38BDF8]/18 px-2.5 py-2.5 text-right whitespace-nowrap">
                           <div className="inline-flex items-center gap-1.5">
                             <button
                               type="button"
                               onClick={() => void handleCopyBookingSheet(item)}
                               aria-label={`Copy ${item.input.planName}`}
                               title={L('প্ল্যান কপি করুন', 'प्लान कॉपी करें', 'Copy plan sheet')}
-                              className="rounded border border-[#818CF8]/30 bg-[#1B174D] p-1.5 text-[#C7D2FE] hover:bg-[#6366F1] hover:text-white"
+                              className="rounded border border-[#38BDF8]/30 bg-[#124899] p-1.5 text-[#BAE6FD] hover:bg-[#0EA5E9] hover:text-white"
                             >
                               {copiedId === `sheet_${item.id}` ? (
                                 <Check className="h-3.5 w-3.5 text-[#34D399]" />
@@ -1288,11 +1288,11 @@ export function ReachPlannerView({
       {/* Step-by-Step Walkthrough for Real Meta Business Suite Reach Planner */}
       <section
         data-voice-zone="suite-reach-steps"
-        className="rounded-xl border border-[#818CF8]/22 bg-[#110E35]/90 p-5"
+        className="rounded-xl border border-[#38BDF8]/22 bg-[#0E3B82]/90 p-5"
       >
-        <div className="flex flex-col justify-between gap-2 border-b border-[#818CF8]/18 pb-4 sm:flex-row sm:items-center">
+        <div className="flex flex-col justify-between gap-2 border-b border-[#38BDF8]/18 pb-4 sm:flex-row sm:items-center">
           <div>
-            <p className="text-xs font-semibold text-[#A5B4FC]">
+            <p className="text-xs font-semibold text-[#7DD3FC]">
               {L(
                 'আসল Meta Business Suite → Reach Planner ধাপে ধাপে গাইড',
                 'असली Meta Business Suite → Reach Planner चरणबद्ध गाइड',
@@ -1321,8 +1321,8 @@ export function ReachPlannerView({
                 key={step.id}
                 className={`flex items-start justify-between gap-3 rounded-lg border p-3.5 transition-colors ${
                   done
-                    ? 'border-[#34D399]/35 bg-[#0F1E2E]/90'
-                    : 'border-[#818CF8]/18 bg-[#0D0A2E]/90'
+                    ? 'border-[#34D399]/35 bg-[#0E3B82]/90'
+                    : 'border-[#38BDF8]/18 bg-[#0B3C96]/90'
                 }`}
               >
                 <div className="flex items-start gap-3">
@@ -1330,7 +1330,7 @@ export function ReachPlannerView({
                     className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md font-mono text-xs font-bold ${
                       done
                         ? 'bg-[#10B981]/25 text-[#6EE7B7]'
-                        : 'bg-[#6366F1]/25 text-[#C7D2FE]'
+                        : 'bg-[#0EA5E9]/25 text-[#BAE6FD]'
                     }`}
                   >
                     {idx + 1}
@@ -1351,7 +1351,7 @@ export function ReachPlannerView({
                   className={`shrink-0 rounded-md border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
                     done
                       ? 'border-[#34D399]/50 bg-[#10B981]/20 text-[#6EE7B7]'
-                      : 'border-[#818CF8]/30 bg-[#1B174D] text-[#E0E7FF] hover:bg-[#6366F1]'
+                      : 'border-[#38BDF8]/30 bg-[#124899] text-[#E0F7FA] hover:bg-[#0EA5E9]'
                   }`}
                 >
                   {done ? L('সম্পন্ন ✓', 'पूरा ✓', 'Done ✓') : L('টিক দিন', 'मार्क करें', 'Mark Done')}

@@ -5,7 +5,7 @@ import type {
   MetaObjectiveId,
   SavedCampaignRecord,
   StepGuidance,
-} from '../types/campaign';
+} from '../types/campaign.ts';
 import {
   DEFAULT_STRATEGY_SELECTION,
   type AdAspectRatioId,
@@ -13,7 +13,7 @@ import {
   type ContentStrategyId,
   type RetargetingLayerId,
   type StrategySelection,
-} from '../data/marketingStrategies';
+} from '../data/marketingStrategies.ts';
 
 const VALID_OBJECTIVES: MetaObjectiveId[] = [
   'Awareness',
@@ -402,5 +402,26 @@ export function normalizeSavedCampaignRecord(
       ? obj.checkedPublishItems.filter((n): n is number => typeof n === 'number')
       : [],
     customCreativeImage: typeof obj.customCreativeImage === 'string' ? obj.customCreativeImage : undefined,
+    publishedAt: typeof obj.publishedAt === 'string' ? obj.publishedAt : undefined,
+    parentCampaignId: typeof obj.parentCampaignId === 'string' ? obj.parentCampaignId : undefined,
+    postPublishTracker:
+      obj.postPublishTracker &&
+      typeof obj.postPublishTracker === 'object' &&
+      typeof (obj.postPublishTracker as Record<string, unknown>).publishedAt === 'string'
+        ? {
+            publishedAt: String((obj.postPublishTracker as Record<string, unknown>).publishedAt),
+            lastActiveDay:
+              typeof (obj.postPublishTracker as Record<string, unknown>).lastActiveDay === 'number'
+                ? Number((obj.postPublishTracker as Record<string, unknown>).lastActiveDay)
+                : undefined,
+            checkIns: Array.isArray((obj.postPublishTracker as Record<string, unknown>).checkIns)
+              ? ((obj.postPublishTracker as Record<string, unknown>).checkIns as SavedCampaignRecord['postPublishTracker'] extends infer T
+                  ? T extends { checkIns: infer C }
+                    ? C
+                    : never
+                  : never)
+              : [],
+          }
+        : undefined,
   };
 }

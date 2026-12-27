@@ -177,11 +177,11 @@ export function CampaignAndAudiencePrepCard({
   return (
     <div className="space-y-4">
       {showCampaign && (
-        <section className="rounded-xl border border-[#818CF8]/35 bg-[#0D0A2E]/92 p-4 sm:p-5">
+        <section className="rounded-xl border border-[#38BDF8]/35 bg-[#124899]/82 p-4 sm:p-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <div className="flex items-center gap-2">
-                <ListChecks className="h-4 w-4 text-[#818CF8]" />
+                <ListChecks className="h-4 w-4 text-[#38BDF8]" />
                 <h3 className="text-sm font-bold text-[#F8FAFC]">
                   {L(
                     'রিয়েল Meta Ads-এর মতো ক্যাম্পেইন বানানোর লাইভ গাইড',
@@ -237,7 +237,7 @@ export function CampaignAndAudiencePrepCard({
       )}
 
       {showAudience && (
-        <section className="rounded-xl border border-[#34D399]/38 bg-[#0D0A2E]/92 p-4 sm:p-5">
+        <section className="rounded-xl border border-[#34D399]/38 bg-[#124899]/82 p-4 sm:p-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <div className="flex items-center gap-2">
@@ -279,7 +279,7 @@ export function CampaignAndAudiencePrepCard({
                 <button
                   type="button"
                   onClick={() => onOpenSetupGuides('audiences')}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#818CF8]/35 bg-[#161242] px-3 py-2 text-xs font-semibold text-[#C7D2FE] hover:bg-[#6366F1] hover:text-white"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#38BDF8]/35 bg-[#0E3B82] px-3 py-2 text-xs font-semibold text-[#BAE6FD] hover:bg-[#0EA5E9] hover:text-white"
                 >
                   <BookOpen className="h-3.5 w-3.5" />
                   <span>{L('গাইড', 'गाइड', 'Cheat Sheet')}</span>
@@ -298,13 +298,13 @@ export function CampaignAndAudiencePrepCard({
               const badgeClass = isExclusion
                 ? 'border-[#F87171]/40 bg-[#EF4444]/15 text-[#FCA5A5]'
                 : isLookalike
-                  ? 'border-[#818CF8]/40 bg-[#6366F1]/20 text-[#C7D2FE]'
+                  ? 'border-[#38BDF8]/40 bg-[#0EA5E9]/20 text-[#BAE6FD]'
                   : 'border-[#34D399]/40 bg-[#10B981]/15 text-[#6EE7B7]';
 
               return (
                 <div
                   key={`${aud.audienceName}-${idx}`}
-                  className="flex flex-col justify-between rounded-lg border border-[#818CF8]/24 bg-[#110E35] p-3"
+                  className="flex flex-col justify-between rounded-lg border border-[#38BDF8]/24 bg-[#0B3C96]/85 p-3"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-1.5">
@@ -344,7 +344,7 @@ export function CampaignAndAudiencePrepCard({
                       type="button"
                       onClick={() => copyText(id, aud.audienceName)}
                       aria-label="Copy audience name"
-                      className="inline-flex items-center justify-center rounded-md border border-[#818CF8]/35 bg-[#161242] p-1.5 text-[#E0E7FF] hover:bg-[#6366F1] hover:text-white"
+                      className="inline-flex items-center justify-center rounded-md border border-[#38BDF8]/35 bg-[#0E3B82] p-1.5 text-[#E0F7FA] hover:bg-[#0EA5E9] hover:text-white"
                     >
                       {copiedId === id ? (
                         <Check className="h-3.5 w-3.5 text-[#6EE7B7]" />
@@ -361,7 +361,7 @@ export function CampaignAndAudiencePrepCard({
       )}
 
       {showRules && (
-        <section className="rounded-xl border border-[#F59E0B]/30 bg-[#0D0A2E]/92 p-4 sm:p-5">
+        <section className="rounded-xl border border-[#F59E0B]/30 bg-[#124899]/82 p-4 sm:p-5">
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 text-[#FBBF24]" />
             <h3 className="text-sm font-bold text-[#F8FAFC]">
@@ -376,7 +376,7 @@ export function CampaignAndAudiencePrepCard({
             {automatedRules.map((rule, idx) => (
               <div
                 key={`${rule.ruleName}-${idx}`}
-                className="rounded-lg border border-[#F59E0B]/25 bg-[#110E35] p-3 text-xs"
+                className="rounded-lg border border-[#F59E0B]/25 bg-[#0B3C96]/85 p-3 text-xs"
               >
                 <div className="font-bold text-[#FDE68A]">{rule.ruleName}</div>
                 <div className="mt-0.5 text-[10.5px] text-[#94A3B8]">

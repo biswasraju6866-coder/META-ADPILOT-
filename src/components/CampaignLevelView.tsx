@@ -42,7 +42,7 @@ export function CampaignLevelView({
         {/* Card 1: Campaign name */}
         <section
           data-voice-zone="campaign-name"
-          className="rounded-xl border border-[#818CF8]/22 bg-[#110E35]/88 p-4 backdrop-blur-md sm:p-5"
+          className="rounded-xl border border-[#818CF8]/22 bg-[#0E3B82]/88 p-4 backdrop-blur-md sm:p-5"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
@@ -62,7 +62,7 @@ export function CampaignLevelView({
             type="text"
             value={c.campaignName}
             onChange={(e) => onUpdateCampaignName(e.target.value)}
-            className="mt-3 w-full rounded-lg border border-[#818CF8]/30 bg-[#0B092A] px-3 py-2 text-sm text-[#F8FAFC] focus:border-[#818CF8] focus:outline-none focus:ring-2 focus:ring-[#6366F1]/25"
+            className="mt-3 w-full rounded-lg border border-[#818CF8]/30 bg-[#0B3C96] px-3 py-2 text-sm text-[#F8FAFC] focus:border-[#818CF8] focus:outline-none focus:ring-2 focus:ring-[#6366F1]/25"
           />
           <p className="mt-2 text-xs text-[#94A3B8]">
             {L(
@@ -76,7 +76,7 @@ export function CampaignLevelView({
         {/* Card 2: Campaign details */}
         <section
           data-voice-zone="campaign-details"
-          className="rounded-xl border border-[#818CF8]/22 bg-[#110E35]/88 p-4 backdrop-blur-md sm:p-5"
+          className="rounded-xl border border-[#818CF8]/22 bg-[#0E3B82]/88 p-4 backdrop-blur-md sm:p-5"
         >
           <div className="flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4 text-[#34D399]" />
@@ -131,7 +131,7 @@ export function CampaignLevelView({
         {/* Card 3: Budget */}
         <section
           data-voice-zone="campaign-budget"
-          className="rounded-xl border border-[#818CF8]/22 bg-[#110E35]/88 p-4 backdrop-blur-md sm:p-5"
+          className="rounded-xl border border-[#818CF8]/22 bg-[#0E3B82]/88 p-4 backdrop-blur-md sm:p-5"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
@@ -148,7 +148,7 @@ export function CampaignLevelView({
           </div>
 
           <div className="mt-4 space-y-4">
-            <div className="flex items-center justify-between gap-4 rounded-lg border border-[#818CF8]/20 bg-[#161242]/80 px-3.5 py-3">
+            <div className="flex items-center justify-between gap-4 rounded-lg border border-[#818CF8]/20 bg-[#124899]/80 px-3.5 py-3">
               <div>
                 <div className="text-xs font-semibold text-[#F8FAFC]">
                   Advantage+ campaign budget (CBO)
@@ -186,12 +186,12 @@ export function CampaignLevelView({
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="rounded-lg border border-[#818CF8]/18 bg-[#161242]/65 p-3">
+              <div className="rounded-lg border border-[#818CF8]/18 bg-[#124899]/65 p-3">
                 <div className="text-[11px] font-semibold text-[#94A3B8]">Budget strategy</div>
                 <div className="mt-1 text-xs font-semibold text-[#F8FAFC]">{c.budgetStrategy}</div>
               </div>
 
-              <div className="rounded-lg border border-[#818CF8]/18 bg-[#161242]/65 p-3">
+              <div className="rounded-lg border border-[#818CF8]/18 bg-[#124899]/65 p-3">
                 <div className="text-[11px] font-semibold text-[#94A3B8]">Recommended daily amount</div>
                 <div className="font-mono-num mt-1 text-sm font-bold text-[#A5B4FC]">
                   {c.recommendedDailyBudget}
@@ -235,7 +235,7 @@ export function CampaignLevelView({
 
       {/* Right Column Summary Card */}
       <div className="space-y-4 lg:col-span-4">
-        <div className="rounded-xl border border-[#818CF8]/22 bg-[#110E35]/88 p-4 backdrop-blur-md">
+        <div className="rounded-xl border border-[#818CF8]/22 bg-[#0E3B82]/88 p-4 backdrop-blur-md">
           <h4 className="text-xs font-bold text-[#F8FAFC]">
             {L('ক্যাম্পেইন লেভেল সারাংশ', 'कैंपेन लेवल सारांश', 'Campaign Level Summary')}
           </h4>

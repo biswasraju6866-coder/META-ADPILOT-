@@ -41,6 +41,7 @@ export type StageId =
   | 'publish';
 
 import type { StrategySelection } from '../data/marketingStrategies';
+import type { LearnedStrategyRule } from './strategyBrain';
 
 export interface BusinessProfile {
   companyName: string;
@@ -57,6 +58,7 @@ export interface BusinessProfile {
   additionalAdLanguages?: GuideLanguage[];
   guideLanguage: GuideLanguage;
   strategySelection?: StrategySelection;
+  learnedStrategies?: LearnedStrategyRule[];
 }
 
 export interface StepGuidance {
@@ -96,8 +98,10 @@ export type ValueRuleCriteriaType =
   | ''
   | 'Age'
   | 'Gender'
-  | 'Location'
+  | 'Device platform'
   | 'Mobile operating system'
+  | 'Location'
+  | 'Audience labels'
   | 'Placement'
   | 'Device operating system'
   | 'Mobile placement';
@@ -201,6 +205,8 @@ export interface CampaignPreparationGuide {
   billingPreLaunchChecks?: string[];
 }
 
+import type { PostPublishTrackerState } from './postPublish.ts';
+
 export interface SavedCampaignRecord {
   id: string;
   createdAt: string;
@@ -210,6 +216,17 @@ export interface SavedCampaignRecord {
   copiedFieldIds: string[];
   checkedPublishItems: number[];
   customCreativeImage?: string;
+  publishedAt?: string;
+  parentCampaignId?: string;
+  postPublishTracker?: PostPublishTrackerState;
+}
+
+export interface SavedBusinessRecord {
+  id: string;
+  label?: string;
+  createdAt: string;
+  updatedAt: string;
+  profile: BusinessProfile;
 }
 
 export interface ChatMessage {

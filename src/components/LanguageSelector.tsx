@@ -17,11 +17,11 @@ export function LanguageSelector({
 }: LanguageSelectorProps) {
   return (
     <div
-      className={`inline-flex items-center gap-1.5 rounded-lg border border-[#818CF8]/30 bg-[#110E35]/95 transition-colors focus-within:border-[#818CF8] ${
+      className={`inline-flex items-center gap-1.5 rounded-lg border border-white/[0.18] bg-[#0B3C96]/88 transition-colors focus-within:border-[#5EEAD4] ${
         compact ? 'px-2 py-1' : 'px-2.5 py-1.5'
       }`}
     >
-      <Globe className={`${compact ? 'h-3.5 w-3.5' : 'h-4 w-4'} shrink-0 text-[#A5B4FC]`} />
+      <Globe className={`${compact ? 'h-3.5 w-3.5' : 'h-4 w-4'} shrink-0 text-[#7DD3FC]`} />
       <select
         value={value}
         onChange={(e) => onChange(e.target.value as GuideLanguage)}
@@ -30,16 +30,16 @@ export function LanguageSelector({
           compact ? 'text-[11px] pr-1' : 'text-xs pr-1.5'
         }`}
       >
-        <optgroup label="International / Foreign Languages" className="bg-[#0B092A] text-[#F8FAFC]">
+        <optgroup label="International / Foreign Languages" className="bg-[#0B3C96] text-[#F8FAFC]">
           {FOREIGN_LANGUAGES.map((lang) => (
-            <option key={lang.id} value={lang.id} className="bg-[#0B092A] text-[#F8FAFC]">
+            <option key={lang.id} value={lang.id} className="bg-[#0B3C96] text-[#F8FAFC]">
               {lang.id === 'en' ? 'English (Default)' : `${lang.nativeLabel} (${lang.englishName})`}
             </option>
           ))}
         </optgroup>
-        <optgroup label="Indian & South Asian Languages" className="bg-[#0B092A] text-[#F8FAFC]">
+        <optgroup label="Indian & South Asian Languages" className="bg-[#0B3C96] text-[#F8FAFC]">
           {INDIAN_LANGUAGES.map((lang) => (
-            <option key={lang.id} value={lang.id} className="bg-[#0B092A] text-[#F8FAFC]">
+            <option key={lang.id} value={lang.id} className="bg-[#0B3C96] text-[#F8FAFC]">
               {lang.nativeLabel} ({lang.englishName})
             </option>
           ))}

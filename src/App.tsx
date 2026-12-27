@@ -2,10 +2,13 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   Activity,
   BookOpen,
+  CalendarClock,
   Check,
   FolderKanban,
   HelpCircle,
+  LayoutDashboard,
   LayoutGrid,
+  PanelRightOpen,
   Plus,
   Rocket,
   SquarePlay,
@@ -17,6 +20,7 @@ import type {
   ChatMessage,
   GuideLanguage,
   MetaObjectiveId,
+  SavedBusinessRecord,
   SavedCampaignRecord,
   StageId,
 } from './types/campaign';
@@ -29,6 +33,11 @@ import type {
 import { BUSINESS_PRESETS, UI_COPY, tr } from './data/presets';
 import { DEFAULT_GUIDE_LANGUAGE } from './data/languages';
 import { DEFAULT_STRATEGY_SELECTION } from './data/marketingStrategies';
+import {
+  loadLearnedStrategies,
+  matchLearnedStrategiesToBusiness,
+  saveLearnedStrategies,
+} from './types/strategyBrain';
 import {
   buildLeadIntelligenceSnapshot,
   computeFunnelAndProfitability,
@@ -54,6 +63,8 @@ import {
   type SimulatorMode,
 } from './components/InteractiveMetaAudienceSimulator';
 import { InteractiveFullPublishSimulator } from './components/InteractiveFullPublishSimulator';
+import { MetaAdsExactSimulator } from './components/MetaAdsExactSimulator';
+import { BusinessSuiteReplicaWorkspace } from './components/BusinessSuiteReplicaWorkspace';
 import { buildDefaultCustomAudienceSteps } from './components/CampaignAndAudiencePrepCard';
 import type { ExtractedReportBusiness } from './types/nextCampaign';
 import { safeParseJsonResponse } from './utils/safeFetchJson';
@@ -62,9 +73,17 @@ import {
   normalizeCampaignPlan,
   normalizeSavedCampaignRecord,
 } from './utils/normalizePlan';
+import {
+  PostPublishBottomBar,
+  PostPublishTrackerWorkspace,
+} from './components/PostPublishTrackerWorkspace';
+import type { DailyCheckInRecord } from './types/postPublish';
+import { computeElapsedDays } from './utils/postPublishRequirements';
 
 const STORAGE_KEY = 'adpilot_saved_campaigns_v1';
 const LAST_ACTIVE_KEY = 'adpilot_last_active_campaign_id_v1';
+const SAVED_BUSINESSES_KEY = 'adpilot_saved_businesses_v1';
+const LAST_ACTIVE_BUSINESS_KEY = 'adpilot_last_active_business_id_v1';
 const INTEL_CONV_KEY = 'adpilot_lead_intel_conversations_v1';
 const INTEL_ECON_KEY = 'adpilot_lead_intel_economics_v1';
 const INTEL_CREATIVE_KEY = 'adpilot_lead_intel_creative_v1';
@@ -139,9 +158,39 @@ function readInitialSavedCampaigns(): SavedCampaignRecord[] {
 
 export default function App() {
   const [guideLanguage, setGuideLanguage] = useState<GuideLanguage>(DEFAULT_GUIDE_LANGUAGE);
-  const [activeWorkspace, setActiveWorkspace] = useState<'campaign' | 'intelligence'>('campaign');
+  const [activeWorkspace, setActiveWorkspace] = useState<
+    'campaign' | 'intelligence' | 'tracker' | 'business_suite'
+  >('campaign');
 
   const [savedCampaigns, setSavedCampaigns] = useState<SavedCampaignRecord[]>(readInitialSavedCampaigns);
+
+  const [savedBusinesses, setSavedBusinesses] = useState<SavedBusinessRecord[]>(() => {
+    try {
+      const raw = localStorage.getItem(SAVED_BUSINESSES_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return [];
+      return parsed
+        .filter((item) => item && typeof item === 'object' && item.profile)
+        .map((item) => ({
+          id: typeof item.id === 'string' && item.id ? item.id : `biz_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          label: typeof item.label === 'string' && item.label.trim() ? item.label.trim() : undefined,
+          createdAt: typeof item.createdAt === 'string' ? item.createdAt : new Date().toISOString(),
+          updatedAt: typeof item.updatedAt === 'string' ? item.updatedAt : new Date().toISOString(),
+          profile: normalizeBusinessProfile(item.profile, DEFAULT_PROFILE),
+        }));
+    } catch {
+      return [];
+    }
+  });
+
+  const [activeBusinessId, setActiveBusinessId] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem(LAST_ACTIVE_BUSINESS_KEY);
+    } catch {
+      return null;
+    }
+  });
 
   const initialActiveRecord = useMemo(() => {
     try {
@@ -224,6 +273,20 @@ export default function App() {
   const [chatError, setChatError] = useState<string | null>(null);
 
   const [mobileCoachOpen, setMobileCoachOpen] = useState(false);
+  const [coachCollapsed, setCoachCollapsed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('adpilot_coach_collapsed_v1') === 'true';
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem('adpilot_coach_collapsed_v1', String(coachCollapsed));
+    } catch {
+      // ignore storage errors
+    }
+  }, [coachCollapsed]);
   const [setupGuidesTab, setSetupGuidesTab] = useState<SetupGuideTab | null>(null);
   const [nextCampaignModalOpen, setNextCampaignModalOpen] = useState(false);
   const [nextCampaignInitialReport, setNextCampaignInitialReport] = useState('');
@@ -282,6 +345,103 @@ export default function App() {
 
   useEffect(() => {
     try {
+      localStorage.setItem(SAVED_BUSINESSES_KEY, JSON.stringify(savedBusinesses));
+    } catch {
+      // ignore
+    }
+  }, [savedBusinesses]);
+
+  useEffect(() => {
+    try {
+      if (activeBusinessId) localStorage.setItem(LAST_ACTIVE_BUSINESS_KEY, activeBusinessId);
+      else localStorage.removeItem(LAST_ACTIVE_BUSINESS_KEY);
+    } catch {
+      // ignore
+    }
+  }, [activeBusinessId]);
+
+  const handleSaveBusiness = (
+    profileInput: BusinessProfile,
+    options?: { id?: string; label?: string }
+  ): SavedBusinessRecord => {
+    const now = new Date().toISOString();
+    const normalized = normalizeBusinessProfile(profileInput, DEFAULT_PROFILE);
+    const existingIdx = options?.id
+      ? savedBusinesses.findIndex((b) => b.id === options.id)
+      : -1;
+
+    if (existingIdx >= 0) {
+      const updated: SavedBusinessRecord = {
+        ...savedBusinesses[existingIdx],
+        label: options?.label,
+        updatedAt: now,
+        profile: normalized,
+      };
+      setSavedBusinesses((prev) =>
+        prev.map((item) => (item.id === updated.id ? updated : item))
+      );
+      setActiveBusinessId(updated.id);
+      if (activeBusinessId === updated.id) {
+        setBusiness(normalized);
+      }
+      return updated;
+    }
+
+    const created: SavedBusinessRecord = {
+      id: `biz_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      label: options?.label,
+      createdAt: now,
+      updatedAt: now,
+      profile: normalized,
+    };
+    setSavedBusinesses((prev) => [created, ...prev]);
+    setActiveBusinessId(created.id);
+    setBusiness(normalized);
+    return created;
+  };
+
+  const handleLoadSavedBusiness = (rec: SavedBusinessRecord) => {
+    const nextProfile: BusinessProfile = {
+      ...normalizeBusinessProfile(rec.profile, DEFAULT_PROFILE),
+      guideLanguage,
+    };
+    setActiveBusinessId(rec.id);
+    setBusiness(nextProfile);
+  };
+
+  const handleDeleteSavedBusiness = (id: string) => {
+    setSavedBusinesses((prev) => prev.filter((item) => item.id !== id));
+    if (activeBusinessId === id) {
+      setActiveBusinessId(null);
+    }
+  };
+
+  const handleImportSavedBusinesses = (rawList: SavedBusinessRecord[]): number => {
+    const now = new Date().toISOString();
+    const valid: SavedBusinessRecord[] = rawList
+      .filter(
+        (item) =>
+          item &&
+          typeof item === 'object' &&
+          item.profile &&
+          typeof item.profile.companyName === 'string' &&
+          item.profile.companyName.trim().length > 0
+      )
+      .map((item) => ({
+        id: `biz_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        label: typeof item.label === 'string' && item.label.trim() ? item.label.trim() : undefined,
+        createdAt: typeof item.createdAt === 'string' ? item.createdAt : now,
+        updatedAt: typeof item.updatedAt === 'string' ? item.updatedAt : now,
+        profile: normalizeBusinessProfile(item.profile, DEFAULT_PROFILE),
+      }));
+
+    if (valid.length === 0) return 0;
+    setSavedBusinesses((prev) => [...valid, ...prev]);
+    return valid.length;
+  };
+
+  useEffect(() => {
+    try {
       localStorage.setItem(INTEL_CONV_KEY, JSON.stringify(intelConversations));
     } catch {
       // ignore
@@ -332,10 +492,15 @@ export default function App() {
     setIsGenerating(true);
     setGenerateError(null);
     try {
+      const savedLearned = loadLearnedStrategies();
+      const matched = matchLearnedStrategiesToBusiness(savedLearned, profile);
       const response = await fetch('/api/agent/generate-plan', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(profile),
+        body: JSON.stringify({
+          ...profile,
+          learnedStrategies: matched.map((m) => m.strategy),
+        }),
       });
       const parsed = await safeParseJsonResponse<{ plan?: CampaignPlan }>(
         response,
@@ -343,6 +508,14 @@ export default function App() {
       );
       if (!parsed.ok || !parsed.data?.plan) {
         throw new Error(parsed.error || 'Could not generate campaign plan. Please try again.');
+      }
+      if (matched.length > 0) {
+        const matchedIds = new Set(matched.map((m) => m.strategy.id));
+        saveLearnedStrategies(
+          savedLearned.map((s) =>
+            matchedIds.has(s.id) ? { ...s, timesApplied: s.timesApplied + 1 } : s
+          )
+        );
       }
 
       const safeProfile = normalizeBusinessProfile(profile, DEFAULT_PROFILE);
@@ -567,6 +740,7 @@ export default function App() {
   const handleAskAiManagerFromIntelligence = (prompt: string) => {
     setCoachTabOverride('chat');
     setCoachTabSignal((s) => s + 1);
+    setCoachCollapsed(false);
     setMobileCoachOpen(true);
     void handleSendChat(prompt);
   };
@@ -643,6 +817,122 @@ export default function App() {
     setStage('campaign');
   };
 
+  const handleMarkCampaignPublished = (recordId: string, publishedAtIso?: string) => {
+    const iso = publishedAtIso || new Date().toISOString();
+    setSavedCampaigns((prev) =>
+      prev.map((rec) =>
+        rec.id === recordId
+          ? {
+              ...rec,
+              updatedAt: new Date().toISOString(),
+              publishedAt: rec.publishedAt || iso,
+              postPublishTracker: rec.postPublishTracker || {
+                publishedAt: iso,
+                checkIns: [],
+              },
+            }
+          : rec
+      )
+    );
+    setActiveRecordId(recordId);
+    setActiveWorkspace('tracker');
+  };
+
+  const handleSaveDailyCheckIn = (recordId: string, checkIn: DailyCheckInRecord) => {
+    setSavedCampaigns((prev) =>
+      prev.map((rec) => {
+        if (rec.id !== recordId) return rec;
+        const baseTracker = rec.postPublishTracker || {
+          publishedAt: rec.publishedAt || new Date().toISOString(),
+          checkIns: [],
+        };
+        const nextCheckIns = [
+          ...baseTracker.checkIns.filter((c) => c.dayNumber !== checkIn.dayNumber),
+          checkIn,
+        ].sort((a, b) => a.dayNumber - b.dayNumber);
+        return {
+          ...rec,
+          updatedAt: new Date().toISOString(),
+          publishedAt: baseTracker.publishedAt,
+          postPublishTracker: {
+            ...baseTracker,
+            lastActiveDay: checkIn.dayNumber,
+            checkIns: nextCheckIns,
+          },
+        };
+      })
+    );
+  };
+
+  const handleUpdatePublishedAt = (recordId: string, publishedAtIso: string) => {
+    setSavedCampaigns((prev) =>
+      prev.map((rec) => {
+        if (rec.id !== recordId) return rec;
+        return {
+          ...rec,
+          updatedAt: new Date().toISOString(),
+          publishedAt: publishedAtIso,
+          postPublishTracker: {
+            ...(rec.postPublishTracker || { checkIns: [] }),
+            publishedAt: publishedAtIso,
+          },
+        };
+      })
+    );
+  };
+
+  const handleLaunchOptimizedCampaign = (
+    parentRecord: SavedCampaignRecord,
+    newPlan: CampaignPlan,
+    _changeSummary: string[]
+  ) => {
+    const nextBusiness: BusinessProfile = {
+      ...parentRecord.business,
+      guideLanguage,
+    };
+    const safePlan = normalizeCampaignPlan(newPlan, nextBusiness);
+    const newId = `cmp_${Date.now()}`;
+    const newRecord: SavedCampaignRecord = {
+      id: newId,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      business: nextBusiness,
+      plan: safePlan,
+      copiedFieldIds: [],
+      checkedPublishItems: [],
+      parentCampaignId: parentRecord.id,
+    };
+    setSavedCampaigns((prev) => [newRecord, ...prev.slice(0, 14)]);
+    setActiveRecordId(newId);
+    setBusiness(nextBusiness);
+    setPlan(safePlan);
+    setCopiedFieldIds([]);
+    setCheckedPublishItems([]);
+    setCompletedAudiences([]);
+    setCustomCreativeImage(undefined);
+    setChatMessages([]);
+    setActiveWorkspace('campaign');
+    setStage('dashboard');
+  };
+
+  const activeRecord = useMemo(
+    () => savedCampaigns.find((r) => r.id === activeRecordId) || savedCampaigns[0] || null,
+    [savedCampaigns, activeRecordId]
+  );
+
+  const publishedRecords = useMemo(
+    () => savedCampaigns.filter((r) => Boolean(r.postPublishTracker?.publishedAt || r.publishedAt)),
+    [savedCampaigns]
+  );
+
+  const activeTrackedDay = useMemo(() => {
+    const pub = activeRecord?.postPublishTracker?.publishedAt || activeRecord?.publishedAt;
+    if (!pub) return null;
+    return computeElapsedDays(pub).currentDayNumber;
+  }, [activeRecord]);
+
+  const showBottomTrackerBar = Boolean(activeRecord && plan && activeWorkspace === 'campaign' && stage !== 'intake');
+
   const hasAnyCampaign = Boolean(plan) || savedCampaigns.length > 0;
 
   const stepperStages: Array<{ id: StageId; label: string }> = [
@@ -660,7 +950,7 @@ export default function App() {
   return (
     <div className="studio-backdrop flex h-screen flex-col overflow-hidden text-[#F1F5F9]">
       {/* Strict 3-Zone Top Navigation Bar */}
-      <header className="flex h-14 shrink-0 items-center justify-between gap-8 border-b border-[#818CF8]/20 bg-[#0B092A]/90 px-5 backdrop-blur-md">
+      <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-white/[0.16] bg-[#0E3B82]/82 px-3 backdrop-blur-xl sm:gap-8 sm:px-5">
         {/* Zone 1: Single-line Brand Wordmark */}
         <button
           type="button"
@@ -674,12 +964,12 @@ export default function App() {
         </button>
 
         {/* Zone 2: Clean single-line nav links (5 concise destinations) */}
-        <nav className="hidden items-center gap-6 text-sm font-medium text-[#94A3B8] md:flex">
+        <nav className="hidden items-center gap-6 text-sm font-medium text-[#A1A1AA] md:flex">
           <button
             type="button"
             onClick={() => handleJumpCampaignStage('intake')}
             className={`transition-colors hover:text-white whitespace-nowrap shrink-0 ${
-              activeWorkspace === 'campaign' && stage === 'intake' ? 'font-semibold text-[#A5B4FC]' : ''
+              activeWorkspace === 'campaign' && stage === 'intake' ? 'canva-text-gradient font-semibold' : ''
             }`}
           >
             {tr(guideLanguage, 'ব্যবসার তথ্য', 'बिज़नेस जानकारी', 'Business Brief')}
@@ -691,7 +981,7 @@ export default function App() {
             className={`transition-colors hover:text-white disabled:cursor-not-allowed disabled:opacity-35 whitespace-nowrap shrink-0 ${
               activeWorkspace === 'campaign' &&
               (stage === 'dashboard' || stage === 'objective' || stage === 'campaign' || stage === 'adset')
-                ? 'font-semibold text-[#A5B4FC]'
+                ? 'canva-text-gradient font-semibold'
                 : ''
             }`}
           >
@@ -702,7 +992,7 @@ export default function App() {
             disabled={!hasAnyCampaign}
             onClick={() => handleJumpCampaignStage('ad')}
             className={`transition-colors hover:text-white disabled:cursor-not-allowed disabled:opacity-35 whitespace-nowrap shrink-0 ${
-              activeWorkspace === 'campaign' && stage === 'ad' ? 'font-semibold text-[#A5B4FC]' : ''
+              activeWorkspace === 'campaign' && stage === 'ad' ? 'canva-text-gradient font-semibold' : ''
             }`}
           >
             Ad Copy
@@ -710,24 +1000,27 @@ export default function App() {
           <button
             type="button"
             disabled={!hasAnyCampaign}
-            onClick={() => handleOpenSavedPublish()}
-            className={`transition-colors hover:text-white disabled:cursor-not-allowed disabled:opacity-35 whitespace-nowrap shrink-0 ${
-              activeWorkspace === 'campaign' && stage === 'publish' ? 'font-semibold text-[#6EE7B7]' : ''
+            onClick={() => setActiveWorkspace('tracker')}
+            className={`inline-flex items-center gap-1.5 transition-colors hover:text-white disabled:cursor-not-allowed disabled:opacity-35 whitespace-nowrap shrink-0 ${
+              activeWorkspace === 'tracker' ? 'canva-text-gradient font-semibold' : ''
             }`}
           >
-            Publish Sheet
+            <CalendarClock className="h-3.5 w-3.5" />
+            <span>
+              {activeTrackedDay
+                ? tr(guideLanguage, `ট্র্যাকার (দিন ${activeTrackedDay})`, `ट्रैकर (दिन ${activeTrackedDay})`, `Tracker · D${activeTrackedDay}`)
+                : tr(guideLanguage, 'ডেইলি ট্র্যাকার', 'डेली ट्रैकर', 'Daily Tracker')}
+            </span>
           </button>
           <button
             type="button"
-            onClick={() => setActiveWorkspace('intelligence')}
+            onClick={() => setActiveWorkspace('business_suite')}
             className={`inline-flex items-center gap-1.5 transition-colors hover:text-white whitespace-nowrap shrink-0 ${
-              activeWorkspace === 'intelligence' ? 'font-semibold text-[#34D399]' : ''
+              activeWorkspace === 'business_suite' ? 'canva-text-gradient font-semibold' : ''
             }`}
           >
-            <Activity className="h-3.5 w-3.5" />
-            <span>
-              {tr(guideLanguage, 'লিড ইন্টেলিজেন্স', 'लीड इंटेलिजेंस', 'Lead Intelligence')}
-            </span>
+            <LayoutDashboard className="h-3.5 w-3.5" />
+            <span>Business Suite</span>
           </button>
         </nav>
 
@@ -746,7 +1039,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setMobileCoachOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-md border border-[#818CF8]/40 bg-[#6366F1]/20 px-3 py-1.5 text-xs font-semibold text-[#C7D2FE] lg:hidden whitespace-nowrap shrink-0"
+              className="canva-wave-btn inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold lg:hidden whitespace-nowrap shrink-0"
             >
               <HelpCircle className="h-3.5 w-3.5" />
               <span>{tr(guideLanguage, 'গাইড', 'गाइड', 'Coach')}</span>
@@ -754,27 +1047,28 @@ export default function App() {
           )}
           <button
             type="button"
+            aria-label={t.newBusinessBtn}
             onClick={() => {
               setActiveWorkspace('campaign');
               setStage('intake');
             }}
-            className="inline-flex items-center gap-1.5 rounded-md bg-[#6366F1] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#4F46E5] whitespace-nowrap shrink-0"
+            className="canva-wave-btn inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 sm:px-3.5"
           >
             <Plus className="h-3.5 w-3.5" />
-            <span>{t.newBusinessBtn}</span>
+            <span className="hidden sm:inline">{t.newBusinessBtn}</span>
           </button>
         </div>
       </header>
 
       {/* Mobile Compact Workspace Switcher Bar */}
-      <div className="flex shrink-0 items-center gap-1.5 overflow-x-auto border-b border-[#818CF8]/18 bg-[#0E0B30]/95 px-3 py-1.5 md:hidden">
+      <div className="flex shrink-0 items-center gap-1.5 overflow-x-auto border-b border-white/[0.16] bg-[#0E3B82]/86 px-3 py-1.5 md:hidden">
         <button
           type="button"
           onClick={() => handleJumpCampaignStage('intake')}
-          className={`rounded-md px-2.5 py-1 text-xs font-semibold whitespace-nowrap ${
+          className={`rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap ${
             activeWorkspace === 'campaign' && stage === 'intake'
-              ? 'bg-[#6366F1] text-white'
-              : 'text-[#CBD5E1]'
+              ? 'canva-wave-pill'
+              : 'text-[#A1A1AA]'
           }`}
         >
           {tr(guideLanguage, 'তথ্য', 'बिज़नेस', 'Brief')}
@@ -784,44 +1078,47 @@ export default function App() {
             <button
               type="button"
               onClick={() => handleJumpCampaignStage('dashboard')}
-              className={`rounded-md px-2.5 py-1 text-xs font-semibold whitespace-nowrap ${
+              className={`rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap ${
                 activeWorkspace === 'campaign' && stage !== 'intake' && stage !== 'publish'
-                  ? 'bg-[#6366F1] text-white'
-                  : 'text-[#CBD5E1]'
+                  ? 'canva-wave-pill'
+                  : 'text-[#A1A1AA]'
               }`}
             >
               Campaigns
             </button>
-            <button
-              type="button"
-              onClick={() => handleOpenSavedPublish()}
-              className={`rounded-md px-2.5 py-1 text-xs font-semibold whitespace-nowrap ${
-                activeWorkspace === 'campaign' && stage === 'publish'
-                  ? 'bg-[#10B981] text-[#042F2E]'
-                  : 'text-[#6EE7B7]'
-              }`}
-            >
-              Publish Sheet
-            </button>
           </>
+        )}
+        {hasAnyCampaign && (
+          <button
+            type="button"
+            onClick={() => setActiveWorkspace('tracker')}
+            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap ${
+              activeWorkspace === 'tracker'
+                ? 'canva-wave-pill'
+                : 'text-[#7DD3FC]'
+            }`}
+          >
+            <CalendarClock className="h-3 w-3" />
+            <span>{activeTrackedDay ? `Day ${activeTrackedDay}` : 'Tracker'}</span>
+          </button>
         )}
         <button
           type="button"
-          onClick={() => setActiveWorkspace('intelligence')}
-          className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold whitespace-nowrap ${
-            activeWorkspace === 'intelligence'
-              ? 'bg-[#10B981] text-[#042F2E]'
-              : 'text-[#CBD5E1]'
+          onClick={() => setActiveWorkspace('business_suite')}
+          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap ${
+            activeWorkspace === 'business_suite'
+              ? 'canva-wave-pill'
+              : 'text-[#7DD3FC]'
           }`}
         >
-          <Activity className="h-3 w-3" />
-          <span>Lead Intelligence</span>
+          <LayoutDashboard className="h-3 w-3" />
+          <span>Suite</span>
         </button>
       </div>
 
       {/* Stepper Sub-Bar when a campaign plan is active in Campaign Workspace */}
       {activeWorkspace === 'campaign' && plan && stage !== 'intake' && (
-        <div className="flex shrink-0 items-center justify-between gap-3 overflow-x-auto border-b border-[#818CF8]/18 bg-[#0E0B30]/90 px-4 py-2 backdrop-blur-sm">
+        <div className="flex shrink-0 items-center justify-between gap-3 overflow-x-auto border-b border-white/[0.15] bg-[#124899]/80 px-4 py-2 backdrop-blur-md">
           <div className="flex items-center gap-1.5">
             {stepperStages.map((stepItem, index) => {
               const isCurrent = stepItem.id === stage;
@@ -831,12 +1128,12 @@ export default function App() {
                   key={stepItem.id}
                   type="button"
                   onClick={() => setStage(stepItem.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                     isCurrent
-                      ? 'bg-[#6366F1] font-semibold text-white'
+                      ? 'canva-wave-btn font-semibold'
                       : isDone
-                        ? 'bg-[#6366F1]/20 text-[#C7D2FE] hover:bg-[#6366F1]/30'
-                        : 'text-[#94A3B8] hover:bg-[#1B174D] hover:text-white'
+                        ? 'border border-[#38BDF8]/35 bg-[#38BDF8]/14 text-[#7DD3FC] hover:bg-[#38BDF8]/25'
+                        : 'text-[#A1A1AA] hover:bg-white/[0.06] hover:text-white'
                   }`}
                 >
                   {isDone && <Check className="h-3 w-3" />}
@@ -846,9 +1143,9 @@ export default function App() {
             })}
           </div>
 
-          <div className="hidden items-center gap-2 text-xs text-[#94A3B8] xl:flex shrink-0">
+          <div className="hidden items-center gap-2 text-xs text-[#A1A1AA] xl:flex shrink-0">
             <span>{t.copyProgress}:</span>
-            <span className="font-mono-num font-bold text-[#6EE7B7]">
+            <span className="font-mono-num font-bold text-emerald-300">
               {Math.min(copiedFieldIds.length, TOTAL_CORE_COPY_FIELDS)}/{TOTAL_CORE_COPY_FIELDS}
             </span>
           </div>
@@ -856,9 +1153,60 @@ export default function App() {
       )}
 
       {/* Main Workspace Area */}
-      {activeWorkspace === 'intelligence' ? (
+      {activeWorkspace === 'tracker' ? (
+        <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.12] bg-[#124899]/85 px-4 py-1.5 text-[11px] text-[#E0F7FA]">
+            <span>
+              {tr(
+                guideLanguage,
+                'সব দৈনিক রিপোর্ট এখানে দিলেই যথেষ্ট—আলাদা করে Lead Intelligence লাগবে না।',
+                'सभी डेली रिपोर्ट यहीं देना काफी है—अलग Lead Intelligence ज़रूरी नहीं।',
+                'Daily Tracker covers your regular reports—no extra tab needed.'
+              )}
+            </span>
+            <button
+              type="button"
+              onClick={() => setActiveWorkspace('intelligence')}
+              className="inline-flex items-center gap-1 rounded-full border border-emerald-300/40 bg-emerald-400/15 px-2.5 py-0.5 font-semibold text-emerald-200 transition-colors hover:bg-emerald-400/25 hover:text-white"
+            >
+              <Activity className="h-3 w-3" />
+              <span>
+                {tr(
+                  guideLanguage,
+                  'ঐচ্ছিক: চ্যাট কোয়ালিটি / CSV অডিট',
+                  'वैकल्पिक: चैट क्वालिटी / CSV ऑडिट',
+                  'Optional: Chat Quality / CSV Audit'
+                )}
+              </span>
+            </button>
+          </div>
+          <div className="min-h-0 flex-1 overflow-hidden">
+            <PostPublishTrackerWorkspace
+              activeRecord={activeRecord}
+              publishedRecords={publishedRecords}
+              guideLanguage={guideLanguage}
+              onSelectRecord={(recId) => {
+                const found = savedCampaigns.find((r) => r.id === recId);
+                if (found) {
+                  setActiveRecordId(found.id);
+                  setBusiness(found.business);
+                  setPlan(found.plan);
+                }
+              }}
+              onMarkPublished={handleMarkCampaignPublished}
+              onSaveCheckIn={handleSaveDailyCheckIn}
+              onUpdatePublishedAt={handleUpdatePublishedAt}
+              onLaunchOptimizedCampaign={handleLaunchOptimizedCampaign}
+              onBackToCampaign={() => {
+                setActiveWorkspace('campaign');
+                setStage(plan ? 'dashboard' : 'intake');
+              }}
+            />
+          </div>
+        </main>
+      ) : activeWorkspace === 'intelligence' ? (
         <div className="relative flex min-h-0 flex-1 overflow-hidden">
-          <main className="min-w-0 flex-1 overflow-y-auto">
+          <main className="left-scrollbar min-w-0 flex-1 overflow-y-auto">
             <LeadIntelligenceDashboard
               guideLanguage={guideLanguage}
               business={business}
@@ -879,30 +1227,46 @@ export default function App() {
             />
           </main>
 
-          {/* Docked AI Manager Sidebar for Module 11 evidence-based answers */}
+          {/* Docked AI Manager Sidebar (Collapsible on Desktop) */}
           <div className="hidden h-full shrink-0 lg:block">
-            <AgentCopilotSidebar
-              business={business}
-              plan={plan}
-              currentStage={stage}
-              guideLanguage={guideLanguage}
-              onGuideLanguageChange={setGuideLanguage}
-              onRefineStep={handleRefineStep}
-              isRefining={isRefining}
-              refineError={refineError}
-              chatMessages={chatMessages}
-              onSendChat={handleSendChat}
-              isChatLoading={isChatLoading}
-              chatError={chatError}
-              isIntelligenceMode
-              activeTabOverride={coachTabOverride}
-              tabSignal={coachTabSignal}
-            />
+            {coachCollapsed ? (
+              <button
+                type="button"
+                onClick={() => setCoachCollapsed(false)}
+                title={tr(guideLanguage, 'AI অ্যাডস কোচ খুলুন', 'AI ऐड्स कोच खोलें', 'Open AI Ads Coach')}
+                className="flex h-full w-11 flex-col items-center justify-between border-l border-white/[0.15] bg-[#0E3B82]/90 py-4 text-[#7DD3FC] transition-colors hover:bg-[#185AC0] hover:text-white"
+              >
+                <PanelRightOpen className="h-4 w-4" />
+                <span className="text-[11px] font-bold tracking-wider [writing-mode:vertical-rl] rotate-180">
+                  {tr(guideLanguage, 'AI অ্যাডস কোচ', 'AI ऐड्स कोच', 'AI Ads Coach')}
+                </span>
+                <span className="h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
+              </button>
+            ) : (
+              <AgentCopilotSidebar
+                business={business}
+                plan={plan}
+                currentStage={stage}
+                guideLanguage={guideLanguage}
+                onGuideLanguageChange={setGuideLanguage}
+                onRefineStep={handleRefineStep}
+                isRefining={isRefining}
+                refineError={refineError}
+                chatMessages={chatMessages}
+                onSendChat={handleSendChat}
+                isChatLoading={isChatLoading}
+                chatError={chatError}
+                onCollapseDesktop={() => setCoachCollapsed(true)}
+                isIntelligenceMode
+                activeTabOverride={coachTabOverride}
+                tabSignal={coachTabSignal}
+              />
+            )}
           </div>
 
           {mobileCoachOpen && (
-            <div className="fixed inset-0 z-50 flex justify-end bg-[#040214]/70 backdrop-blur-xs lg:hidden">
-              <div className="h-full w-full max-w-[380px] bg-[#0D0A2E] shadow-2xl">
+            <div className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-xs lg:hidden">
+              <div className="h-full w-full max-w-[380px] bg-[#0E3B82] shadow-2xl">
                 <AgentCopilotSidebar
                   business={business}
                   plan={plan}
@@ -925,8 +1289,21 @@ export default function App() {
             </div>
           )}
         </div>
+      ) : activeWorkspace === 'business_suite' ? (
+        <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
+          <BusinessSuiteReplicaWorkspace
+            business={business}
+            plan={plan}
+            activeCampaignId={activeRecordId}
+            guideLanguage={guideLanguage}
+            onOpenAdsManager={() => {
+              setActiveWorkspace('campaign');
+              setStage(plan ? 'dashboard' : 'intake');
+            }}
+          />
+        </main>
       ) : stage === 'intake' || !plan ? (
-        <main className="flex-1 overflow-y-auto">
+        <main className="left-scrollbar flex-1 overflow-y-auto">
           <BusinessIntakeForm
             initialProfile={business}
             onChangeProfile={setBusiness}
@@ -935,27 +1312,45 @@ export default function App() {
             onGenerate={handleGeneratePlan}
             isGenerating={isGenerating}
             errorMessage={generateError}
+            savedBusinesses={savedBusinesses}
+            activeBusinessId={activeBusinessId}
+            onLoadBusiness={handleLoadSavedBusiness}
+            onSaveBusiness={handleSaveBusiness}
+            onDeleteBusiness={handleDeleteSavedBusiness}
+            onImportBusinesses={handleImportSavedBusinesses}
             savedCampaigns={savedCampaigns}
             onLoadSaved={handleLoadSaved}
             onOpenSavedPublish={handleOpenSavedPublish}
+            onOpenSavedTracker={(rec) => {
+              const isPub = Boolean(rec.postPublishTracker?.publishedAt || rec.publishedAt);
+              setActiveRecordId(rec.id);
+              setBusiness(rec.business);
+              setPlan(rec.plan);
+              setGuideLanguage(rec.business.guideLanguage || 'en');
+              if (isPub) {
+                setActiveWorkspace('tracker');
+              } else {
+                handleMarkCampaignPublished(rec.id);
+              }
+            }}
             onDeleteSaved={handleDeleteSaved}
           />
         </main>
       ) : (
         <div className="relative flex min-h-0 flex-1 overflow-hidden">
-          {/* Authentic Narrow Meta Left Icon Rail (functional quick-jumps) */}
+          {/* Authentic Narrow Left Rail in unified Canva obsidian theme */}
           <nav
             aria-label="Meta Ads quick navigation"
-            className="hidden w-12 shrink-0 flex-col items-center gap-2 border-r border-[#818CF8]/18 bg-[#0B092A]/95 py-3 sm:flex"
+            className="hidden w-12 shrink-0 flex-col items-center gap-2 border-r border-white/[0.16] bg-[#0E3B82]/82 py-3 backdrop-blur-md sm:flex"
           >
             <button
               type="button"
               title="Campaigns Dashboard"
               onClick={() => setStage('dashboard')}
-              className={`flex h-9 w-9 items-center justify-center rounded-md transition-colors ${
+              className={`flex h-9 w-9 items-center justify-center rounded-xl transition-colors ${
                 stage === 'dashboard' || stage === 'objective'
-                  ? 'bg-[#6366F1]/25 text-[#A5B4FC]'
-                  : 'text-[#94A3B8] hover:bg-[#1B174D] hover:text-white'
+                  ? 'canva-wave-pill'
+                  : 'text-[#A1A1AA] hover:bg-white/[0.06] hover:text-white'
               }`}
             >
               <FolderKanban className="h-4 w-4" />
@@ -964,10 +1359,10 @@ export default function App() {
               type="button"
               title="Ad Set & Audience"
               onClick={() => setStage('adset')}
-              className={`flex h-9 w-9 items-center justify-center rounded-md transition-colors ${
+              className={`flex h-9 w-9 items-center justify-center rounded-xl transition-colors ${
                 stage === 'adset'
-                  ? 'bg-[#6366F1]/25 text-[#A5B4FC]'
-                  : 'text-[#94A3B8] hover:bg-[#1B174D] hover:text-white'
+                  ? 'canva-wave-pill'
+                  : 'text-[#A1A1AA] hover:bg-white/[0.06] hover:text-white'
               }`}
             >
               <LayoutGrid className="h-4 w-4" />
@@ -976,10 +1371,10 @@ export default function App() {
               type="button"
               title="Ad Copy & Preview"
               onClick={() => setStage('ad')}
-              className={`flex h-9 w-9 items-center justify-center rounded-md transition-colors ${
+              className={`flex h-9 w-9 items-center justify-center rounded-xl transition-colors ${
                 stage === 'ad'
-                  ? 'bg-[#6366F1]/25 text-[#A5B4FC]'
-                  : 'text-[#94A3B8] hover:bg-[#1B174D] hover:text-white'
+                  ? 'canva-wave-pill'
+                  : 'text-[#A1A1AA] hover:bg-white/[0.06] hover:text-white'
               }`}
             >
               <SquarePlay className="h-4 w-4" />
@@ -988,10 +1383,10 @@ export default function App() {
               type="button"
               title="Master Copy-Paste Playbook"
               onClick={() => setStage('publish')}
-              className={`flex h-9 w-9 items-center justify-center rounded-md transition-colors ${
+              className={`flex h-9 w-9 items-center justify-center rounded-xl transition-colors ${
                 stage === 'publish'
-                  ? 'bg-[#10B981]/20 text-[#6EE7B7]'
-                  : 'text-[#94A3B8] hover:bg-[#1B174D] hover:text-white'
+                  ? 'canva-wave-pill'
+                  : 'text-[#A1A1AA] hover:bg-white/[0.06] hover:text-white'
               }`}
             >
               <BookOpen className="h-4 w-4" />
@@ -1000,15 +1395,23 @@ export default function App() {
               type="button"
               title="Lead Quality & Sales Intelligence"
               onClick={() => setActiveWorkspace('intelligence')}
-              className="mt-2 flex h-9 w-9 items-center justify-center rounded-md border border-[#34D399]/30 bg-[#10B981]/12 text-[#6EE7B7] transition-colors hover:bg-[#10B981] hover:text-[#042F2E]"
+              className="mt-2 flex h-9 w-9 items-center justify-center rounded-xl border border-emerald-400/35 bg-emerald-500/12 text-emerald-300 transition-colors hover:bg-emerald-500 hover:text-[#0B3C96]"
             >
               <Activity className="h-4 w-4" />
             </button>
             <button
               type="button"
+              title={tr(guideLanguage, 'Meta Business Suite ও পোস্ট প্ল্যানার', 'Meta Business Suite और पोस्ट प्लानर', 'Meta Business Suite & Post Planner')}
+              onClick={() => setActiveWorkspace('business_suite')}
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#38BDF8]/40 bg-[#38BDF8]/15 text-[#7DD3FC] transition-colors hover:bg-[#38BDF8] hover:text-[#0B3C96]"
+            >
+              <LayoutDashboard className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
               title={tr(guideLanguage, 'Custom Audience লাইভ বিল্ডার', 'Custom Audience बिल्डर', 'Interactive Custom Audience Builder')}
               onClick={() => setSimState({ mode: 'audience', audienceIndex: 0 })}
-              className="flex h-9 w-9 items-center justify-center rounded-md border border-[#34D399]/35 bg-[#10B981]/15 text-[#6EE7B7] transition-colors hover:bg-[#10B981] hover:text-[#042F2E]"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#38BDF8]/40 bg-[#38BDF8]/15 text-[#7DD3FC] transition-colors hover:bg-[#38BDF8] hover:text-[#0B3C96]"
             >
               <Users className="h-4 w-4" />
             </button>
@@ -1016,7 +1419,7 @@ export default function App() {
               type="button"
               title={tr(guideLanguage, 'সম্পূর্ণ কপি → Publish গাইড', 'पूरा कॉपी → Publish गाइड', 'Full Blinking Copy → Publish Guide')}
               onClick={() => setFullSimStage(stage === 'ad' ? 'ad' : stage === 'adset' ? 'adset' : 'campaign')}
-              className="flex h-9 w-9 items-center justify-center rounded-md border border-[#F59E0B]/40 bg-[#F59E0B]/15 text-[#FDE68A] transition-colors hover:bg-[#F59E0B] hover:text-[#111827]"
+              className="canva-wave-btn flex h-9 w-9 items-center justify-center rounded-xl text-white"
             >
               <Rocket className="h-4 w-4" />
             </button>
@@ -1024,134 +1427,65 @@ export default function App() {
               type="button"
               title={tr(guideLanguage, 'মেটা সেটআপ ও রিপোর্ট গাইড', 'मेटा सेटअप और रिपोर्ट गाइड', 'Meta Setup & Guides')}
               onClick={() => setSetupGuidesTab('reporting')}
-              className="flex h-9 w-9 items-center justify-center rounded-md border border-[#818CF8]/30 bg-[#6366F1]/12 text-[#C7D2FE] transition-colors hover:bg-[#6366F1] hover:text-white"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#2563EB]/45 bg-[#2563EB]/16 text-[#93C5FD] transition-colors hover:bg-gradient-to-r hover:from-[#2563EB] hover:to-[#38BDF8] hover:text-white"
             >
               <HelpCircle className="h-4 w-4" />
             </button>
           </nav>
 
-          {/* Center Meta Ads Manager Interactive Mirror Viewport */}
+          {/* Center 1:1 Light-Mode Meta Ads Manager Exact Simulator Viewport */}
           <main className="min-w-0 flex-1 overflow-hidden">
-            {stage === 'dashboard' && (
-              <MetaAdsDashboardView
+            {stage !== 'publish' && (
+              <MetaAdsExactSimulator
                 business={business}
                 plan={plan}
                 guideLanguage={guideLanguage}
-                savedCampaigns={savedCampaigns}
-                onClickCreate={() => setStage('objective')}
-                onEditCampaign={() => setStage('campaign')}
-                onSelectSaved={handleLoadSaved}
-                onOpenPublishSheet={handleOpenSavedPublish}
+                copiedFieldIds={copiedFieldIds}
+                checkedPublishItems={checkedPublishItems}
+                customCreativeImage={customCreativeImage}
+                initialStep={
+                  stage === 'objective'
+                    ? 'objective'
+                    : stage === 'campaign' || stage === 'adset' || stage === 'ad'
+                      ? 'editor'
+                      : 'browser'
+                }
+                onCopied={handleMarkCopied}
+                onTogglePublishCheck={handleTogglePublishCheck}
+                onChooseObjective={(chosen) => {
+                  handleUpdatePlan((prev) => ({
+                    ...prev,
+                    objectiveStep: {
+                      ...prev.objectiveStep,
+                      recommendedObjective: chosen,
+                    },
+                  }));
+                }}
+                onOpenAudienceSim={() => setSimState({ mode: 'audience', audienceIndex: 0 })}
+                onOpenSetupGuides={(tab) => setSetupGuidesTab(tab || 'reporting')}
                 onOpenReportToNext={() => handleOpenReportToNext('', '')}
-                onOpenSetupGuides={() => setSetupGuidesTab('reporting')}
+                onOpenLeadIntelligence={() => setActiveWorkspace('intelligence')}
+                onSwitchToClassicPlaybook={() => setStage('publish')}
+                activeTrackedDay={activeTrackedDay}
+                onOpenTracker={() => {
+                  if (activeRecordId) {
+                    const isPub = Boolean(
+                      activeRecord?.postPublishTracker?.publishedAt || activeRecord?.publishedAt
+                    );
+                    if (isPub) setActiveWorkspace('tracker');
+                    else handleMarkCampaignPublished(activeRecordId);
+                  } else {
+                    setActiveWorkspace('tracker');
+                  }
+                }}
+                onCampaignPublished={() => {
+                  if (activeRecordId) {
+                    handleMarkCampaignPublished(activeRecordId);
+                  } else {
+                    setActiveWorkspace('tracker');
+                  }
+                }}
               />
-            )}
-
-            {stage === 'objective' && (
-              <div className="h-full overflow-y-auto">
-                <ObjectiveModalView
-                  plan={plan}
-                  guideLanguage={guideLanguage}
-                  onCancel={() => setStage('dashboard')}
-                  onContinue={handleChooseObjective}
-                />
-              </div>
-            )}
-
-            {(stage === 'campaign' || stage === 'adset' || stage === 'ad') && (
-              <CampaignTreeShell
-                plan={plan}
-                activeStage={stage}
-                guideLanguage={guideLanguage}
-                copiedCount={Math.min(copiedFieldIds.length, TOTAL_CORE_COPY_FIELDS)}
-                totalCopyableFields={TOTAL_CORE_COPY_FIELDS}
-                onSelectStage={setStage}
-                onClose={() => setStage('dashboard')}
-                onBack={() => {
-                  if (stage === 'campaign') setStage('objective');
-                  else if (stage === 'adset') setStage('campaign');
-                  else setStage('adset');
-                }}
-                onNext={() => {
-                  if (stage === 'campaign') setStage('adset');
-                  else if (stage === 'adset') setStage('ad');
-                  else setStage('publish');
-                }}
-              >
-                {stage === 'campaign' && (
-                  <CampaignLevelView
-                    business={business}
-                    plan={plan}
-                    guideLanguage={guideLanguage}
-                    copiedFieldIds={copiedFieldIds}
-                    onCopied={handleMarkCopied}
-                    onUpdateCampaignName={(name) =>
-                      handleUpdatePlan((prev) => ({
-                        ...prev,
-                        campaignStep: { ...prev.campaignStep, campaignName: name },
-                      }))
-                    }
-                    onToggleAdvantageBudget={(enabled) =>
-                      handleUpdatePlan((prev) => ({
-                        ...prev,
-                        campaignStep: { ...prev.campaignStep, advantagePlusBudgetOn: enabled },
-                      }))
-                    }
-                    onOpenSetupGuides={(tab) => setSetupGuidesTab(tab)}
-                    onLaunchSimulator={(simMode, idx = 0) =>
-                      setSimState({ mode: simMode, audienceIndex: idx })
-                    }
-                    onLaunchFullPublish={(st) => setFullSimStage(st)}
-                  />
-                )}
-
-                {stage === 'adset' && (
-                  <AdSetLevelView
-                    business={business}
-                    plan={plan}
-                    guideLanguage={guideLanguage}
-                    copiedFieldIds={copiedFieldIds}
-                    completedAudiences={completedAudiences}
-                    onCopied={handleMarkCopied}
-                    onUpdateAdSetName={(name) =>
-                      handleUpdatePlan((prev) => ({
-                        ...prev,
-                        adSetStep: { ...prev.adSetStep, adSetName: name },
-                      }))
-                    }
-                    onUpdateValueRuleSet={(ruleSet) =>
-                      handleUpdatePlan((prev) => ({
-                        ...prev,
-                        adSetStep: { ...prev.adSetStep, valueRuleSet: ruleSet },
-                      }))
-                    }
-                    onOpenSetupGuides={(tab) => setSetupGuidesTab(tab)}
-                    onLaunchSimulator={(simMode, idx = 0) =>
-                      setSimState({ mode: simMode, audienceIndex: idx })
-                    }
-                    onLaunchFullPublish={(st) => setFullSimStage(st)}
-                  />
-                )}
-
-                {stage === 'ad' && (
-                  <AdLevelView
-                    business={business}
-                    plan={plan}
-                    guideLanguage={guideLanguage}
-                    copiedFieldIds={copiedFieldIds}
-                    customCreativeImage={customCreativeImage}
-                    onCopied={handleMarkCopied}
-                    onUploadCreativeImage={handleUploadCreativeImage}
-                    onUpdateAdStep={(updater) =>
-                      handleUpdatePlan((prev) => ({
-                        ...prev,
-                        adStep: updater(prev.adStep),
-                      }))
-                    }
-                    onLaunchFullPublish={(st) => setFullSimStage(st)}
-                  />
-                )}
-              </CampaignTreeShell>
             )}
 
             {stage === 'publish' && (
@@ -1171,32 +1505,60 @@ export default function App() {
                   setSimState({ mode: simMode, audienceIndex: idx })
                 }
                 onLaunchFullPublish={(st) => setFullSimStage(st)}
+                isPublished={Boolean(
+                  activeRecord?.postPublishTracker?.publishedAt || activeRecord?.publishedAt
+                )}
+                onMarkPublished={() => {
+                  if (activeRecordId) {
+                    if (activeRecord?.postPublishTracker?.publishedAt || activeRecord?.publishedAt) {
+                      setActiveWorkspace('tracker');
+                    } else {
+                      handleMarkCampaignPublished(activeRecordId);
+                    }
+                  }
+                }}
               />
             )}
           </main>
 
-          {/* Docked Right-Hand AI Ads Agent Coach (Desktop) */}
+          {/* Docked Right-Hand AI Ads Agent Coach (Collapsible on Desktop) */}
           <div className="hidden h-full shrink-0 lg:block">
-            <AgentCopilotSidebar
-              business={business}
-              plan={plan}
-              currentStage={stage}
-              guideLanguage={guideLanguage}
-              onGuideLanguageChange={setGuideLanguage}
-              onRefineStep={handleRefineStep}
-              isRefining={isRefining}
-              refineError={refineError}
-              chatMessages={chatMessages}
-              onSendChat={handleSendChat}
-              isChatLoading={isChatLoading}
-              chatError={chatError}
-            />
+            {coachCollapsed ? (
+              <button
+                type="button"
+                onClick={() => setCoachCollapsed(false)}
+                title={tr(guideLanguage, 'AI অ্যাডস কোচ খুলুন', 'AI ऐड्स कोच खोलें', 'Open AI Ads Coach')}
+                className="flex h-full w-11 flex-col items-center justify-between border-l border-white/[0.15] bg-[#0E3B82]/90 py-4 text-[#7DD3FC] transition-colors hover:bg-[#185AC0] hover:text-white"
+              >
+                <PanelRightOpen className="h-4 w-4" />
+                <span className="text-[11px] font-bold tracking-wider [writing-mode:vertical-rl] rotate-180">
+                  {tr(guideLanguage, 'AI অ্যাডস কোচ', 'AI ऐड्स कोच', 'AI Ads Coach')}
+                </span>
+                <span className="h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
+              </button>
+            ) : (
+              <AgentCopilotSidebar
+                business={business}
+                plan={plan}
+                currentStage={stage}
+                guideLanguage={guideLanguage}
+                onGuideLanguageChange={setGuideLanguage}
+                onRefineStep={handleRefineStep}
+                isRefining={isRefining}
+                refineError={refineError}
+                chatMessages={chatMessages}
+                onSendChat={handleSendChat}
+                isChatLoading={isChatLoading}
+                chatError={chatError}
+                onCollapseDesktop={() => setCoachCollapsed(true)}
+              />
+            )}
           </div>
 
           {/* Mobile/Tablet Slide-Over AI Coach Drawer */}
           {mobileCoachOpen && (
-            <div className="fixed inset-0 z-50 flex justify-end bg-[#040214]/70 backdrop-blur-xs lg:hidden">
-              <div className="h-full w-full max-w-[380px] bg-[#0D0A2E] shadow-2xl">
+            <div className="fixed inset-0 z-50 flex justify-end bg-[#0B3C96]/65 backdrop-blur-xs lg:hidden">
+              <div className="h-full w-full max-w-[380px] bg-[#0E3B82] shadow-2xl">
                 <AgentCopilotSidebar
                   business={business}
                   plan={plan}
@@ -1218,6 +1580,19 @@ export default function App() {
         </div>
       )}
 
+      {/* Docked Post-Publish Daily Waiting & Check-In Bottom Bar */}
+      {showBottomTrackerBar && (
+        <PostPublishBottomBar
+          record={activeRecord}
+          guideLanguage={guideLanguage}
+          hasVoiceGuide={activeWorkspace === 'campaign'}
+          onStartTracking={() => {
+            if (activeRecordId) handleMarkCampaignPublished(activeRecordId);
+          }}
+          onOpenTracker={() => setActiveWorkspace('tracker')}
+        />
+      )}
+
       {/* Proactive Mouse-Following Voice Agent with Interactive Field Suggestions & Voice Typing */}
       {activeWorkspace === 'campaign' && (
         <FloatingVoiceGuide
@@ -1225,6 +1600,7 @@ export default function App() {
           guideLanguage={guideLanguage}
           business={business}
           plan={plan}
+          liftForBottomBar={showBottomTrackerBar}
           onApplySuggestion={(zoneId, text) => {
             const clean = text.trim();
             if (!clean) return false;

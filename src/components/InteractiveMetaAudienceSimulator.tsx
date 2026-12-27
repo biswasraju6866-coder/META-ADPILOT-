@@ -97,7 +97,7 @@ function BlinkTip({ text, position = 'top' }: { text: string; position?: 'top' |
         : 'bottom-full left-1/2 -translate-x-1/2 mb-2';
   return (
     <span
-      className={`meta-blink-pointer pointer-events-none absolute z-30 inline-flex items-center gap-1 whitespace-nowrap rounded-md bg-[#DC2626] px-2 py-1 text-[11px] font-bold text-white shadow-lg ${posClass}`}
+      className={`meta-blink-pointer pointer-events-none absolute z-30 inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-gradient-to-r from-[#2563EB] via-[#0EA5E9] to-[#10B981] px-2.5 py-1 text-[11px] font-bold text-white shadow-[0_6px_18px_rgba(0,196,204,0.45)] ${posClass}`}
     >
       <MousePointerClick className="h-3 w-3 shrink-0" />
       <span>{text}</span>
@@ -373,14 +373,14 @@ export function InteractiveMetaAudienceSimulator({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-[#020617]/85 p-2 backdrop-blur-xs sm:p-4"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-[#0B3C96]/85 p-2 backdrop-blur-xs sm:p-4"
     >
       {/* Outer Shell — authentic crisp Meta Ads Manager Light UI inside! */}
       <div className="flex h-[94vh] w-full max-w-[1160px] flex-col overflow-hidden rounded-2xl border border-[#CBD5E1] bg-[#F0F2F5] text-[#1C1E21] shadow-[0_30px_90px_rgba(0,0,0,0.75)]">
         {/* Top Instructional Live Guide Strip (dark blue banner above real Meta screen) */}
-        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 bg-[#0F172A] px-4 py-2.5 text-white">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 bg-[#0E3B82] px-4 py-2.5 text-white">
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="inline-flex h-6 shrink-0 items-center gap-1 rounded bg-[#DC2626] px-2 text-[10.5px] font-bold uppercase tracking-wide">
+            <span className="inline-flex h-6 shrink-0 items-center gap-1 rounded-full bg-gradient-to-r from-[#2563EB] via-[#0EA5E9] to-[#10B981] px-2.5 text-[10.5px] font-bold uppercase tracking-wide text-white shadow-[0_4px_14px_rgba(0,196,204,0.4)]">
               <span className="h-1.5 w-1.5 animate-ping rounded-full bg-white" />
               {mode === 'audience' ? `Step ${Math.min(audStep + 1, 8)}/8` : `Step ${Math.min(cmpStep + 1, 4)}/4`}
             </span>
@@ -1086,7 +1086,7 @@ export function InteractiveMetaAudienceSimulator({
                         }}
                         className={`relative mt-1.5 flex min-h-[46px] w-full flex-wrap items-center gap-2 rounded-lg border px-3 py-2 text-left ${
                           isExclusion && audStep === 7
-                            ? 'meta-blink-target border-[#DC2626] bg-[#FEE2E2]'
+                            ? 'meta-blink-target border-[#0EA5E9] bg-[#E6FAFC]'
                             : 'border-[#CCD0D5] bg-[#F5F6F7]'
                         }`}
                       >

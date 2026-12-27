@@ -4,14 +4,16 @@
   :root {
     --font-sans: "Plus Jakarta Sans", "Hind Siliguri", "Noto Sans Devanagari", -apple-system, BlinkMacSystemFont, sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-    --studio-canvas: #070520;
-    --studio-surface: #110e35;
-    --studio-surface-elevated: #181447;
-    --studio-border: rgba(129, 140, 248, 0.22);
-    --studio-accent: #6366f1;
-    --studio-accent-bright: #818cf8;
+    --studio-canvas: #0e429c;
+    --studio-surface: #0e3b82;
+    --studio-surface-elevated: #1450ab;
+    --studio-border: rgba(186, 230, 253, 0.28);
+    --studio-accent: #22a6ff;
+    --studio-accent-bright: #38bdf8;
+    --studio-green: #22d3ee;
+    --studio-blue: #0b5bff;
     --studio-ink: #f8fafc;
-    --studio-muted: #94a3b8;
+    --studio-muted: #dbeafe;
   }
 
   html,
@@ -23,16 +25,76 @@
   }
 
   select option {
-    background-color: #110e35;
+    background-color: #0e3b82;
     color: #f8fafc;
   }
 }
 
 .studio-backdrop {
-  background-color: #070520;
+  background-color: #0e429c;
   background-image:
-    radial-gradient(ellipse 70% 55% at 15% 0%, rgba(99, 102, 241, 0.16), transparent 65%),
-    radial-gradient(ellipse 60% 50% at 85% 100%, rgba(124, 58, 237, 0.14), transparent 65%);
+    radial-gradient(ellipse 68% 55% at 8% 0%, rgba(224, 242, 254, 0.34), transparent 58%),
+    radial-gradient(ellipse 62% 50% at 58% -4%, rgba(38, 214, 245, 0.38), transparent 62%),
+    radial-gradient(ellipse 65% 58% at 96% 96%, rgba(11, 91, 255, 0.55), transparent 64%),
+    linear-gradient(135deg, #0b3c96 0%, #1060d6 48%, #0ea5e9 100%);
+}
+
+@keyframes canvaGradientFlow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes canvaWaveShadow {
+  0%, 100% {
+    box-shadow:
+      0 6px 20px -4px rgba(11, 91, 255, 0.58),
+      0 0 14px 0 rgba(38, 214, 245, 0.38),
+      inset 0 1px 0 rgba(255, 255, 255, 0.34);
+    transform: translateY(0px);
+  }
+  50% {
+    box-shadow:
+      0 10px 28px -3px rgba(26, 140, 255, 0.68),
+      0 0 24px 2px rgba(56, 189, 248, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.42);
+    transform: translateY(-1px);
+  }
+}
+
+.canva-wave-btn {
+  background: linear-gradient(115deg, #0b5bff 0%, #1a8cff 48%, #26d6f5 100%);
+  background-size: 220% 220%;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  animation: canvaGradientFlow 4.8s ease infinite, canvaWaveShadow 2.8s ease-in-out infinite;
+  transition: filter 0.18s ease, transform 0.18s ease;
+}
+
+.canva-wave-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1.5px);
+}
+
+.canva-wave-btn:disabled {
+  animation: none;
+  box-shadow: none;
+  opacity: 0.52;
+}
+
+.canva-wave-pill {
+  background: linear-gradient(120deg, rgba(11, 91, 255, 0.32), rgba(26, 140, 255, 0.24), rgba(38, 214, 245, 0.28));
+  background-size: 220% 220%;
+  border: 1px solid rgba(125, 211, 252, 0.72);
+  color: #ffffff;
+  animation: canvaGradientFlow 6s ease infinite, canvaWaveShadow 3.4s ease-in-out infinite;
+}
+
+.canva-text-gradient {
+  background: linear-gradient(110deg, #ffffff 0%, #bae6fd 46%, #38bdf8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .font-mono-num {
@@ -44,24 +106,94 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Crisp dark scrollbars */
+/* Crisp teal-tinted scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(11, 9, 42, 0.4);
+  background: rgba(14, 59, 130, 0.45);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(129, 140, 248, 0.3);
+  background: rgba(125, 211, 252, 0.5);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(129, 140, 248, 0.5);
+  background: rgba(56, 189, 248, 0.85);
 }
+
+/* Sleek Left-Side Scrollbar (keeps inner content strictly LTR) */
+.left-scrollbar {
+  direction: rtl;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(56, 189, 248, 0.82) rgba(10, 46, 107, 0.36);
+}
+
+.left-scrollbar > * {
+  direction: ltr;
+}
+
+.left-scrollbar::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.left-scrollbar::-webkit-scrollbar-track {
+  background: linear-gradient(
+    180deg,
+    rgba(10, 46, 107, 0.48) 0%,
+    rgba(16, 96, 214, 0.3) 50%,
+    rgba(14, 165, 233, 0.32) 100%
+  );
+  border-right: 1px solid rgba(186, 230, 253, 0.22);
+  border-radius: 9999px;
+  margin-block: 6px;
+}
+
+.left-scrollbar::-webkit-scrollbar-thumb {
+  background: linear-gradient(
+    180deg,
+    #0b5bff 0%,
+    #22a6ff 50%,
+    #7dd3fc 100%
+  );
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  box-shadow: 0 0 12px rgba(34, 166, 255, 0.55);
+}
+
+.left-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(
+    180deg,
+    #2563eb 0%,
+    #38bdf8 50%,
+    #bae6fd 100%
+  );
+  border: 1.5px solid transparent;
+  background-clip: padding-box;
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.72);
+}
+
+.left-scrollbar::-webkit-scrollbar-thumb:active {
+  background: linear-gradient(180deg, #0b5bff 0%, #38bdf8 100%);
+  border: 1px solid transparent;
+  background-clip: padding-box;
+}
+
+.left-scrollbar::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Compact left scrollbar variant for inner rails/modals */
+.left-scrollbar-thin::-webkit-scrollbar {
+  width: 7px;
+}
+
 
 @keyframes robotBobIdle {
   0%, 100% { transform: translateY(0px); }
@@ -104,12 +236,18 @@
 
 @keyframes metaBlinkRing {
   0%, 100% {
-    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.9), 0 0 0 3px rgba(250, 204, 21, 0.95);
+    box-shadow:
+      0 0 0 2px rgba(11, 91, 255, 0.88),
+      0 6px 22px -2px rgba(11, 91, 255, 0.62),
+      0 0 18px 2px rgba(38, 214, 245, 0.52);
     transform: scale(1);
   }
   50% {
-    box-shadow: 0 0 0 8px rgba(239, 68, 68, 0), 0 0 0 5px rgba(239, 68, 68, 0.95);
-    transform: scale(1.025);
+    box-shadow:
+      0 0 0 4px rgba(56, 189, 248, 0.92),
+      0 10px 30px 0px rgba(26, 140, 255, 0.72),
+      0 0 28px 6px rgba(38, 214, 245, 0.62);
+    transform: scale(1.022);
   }
 }
 
@@ -120,20 +258,19 @@
   }
   50% {
     transform: translateY(-4px);
-    opacity: 0.85;
+    opacity: 0.92;
   }
 }
 
 .meta-blink-target {
   position: relative;
   z-index: 20;
-  animation: metaBlinkRing 1.05s ease-in-out infinite !important;
-  outline: 2.5px solid #ef4444;
-  outline-offset: 2px;
+  animation: canvaGradientFlow 3.6s ease infinite, metaBlinkRing 1.35s ease-in-out infinite !important;
+  outline: none;
 }
 
 .meta-blink-pointer {
-  animation: metaBlinkBadge 0.85s ease-in-out infinite;
+  animation: metaBlinkBadge 0.95s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

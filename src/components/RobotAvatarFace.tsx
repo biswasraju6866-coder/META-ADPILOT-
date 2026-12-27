@@ -39,14 +39,14 @@ export function RobotAvatarFace({
         {/* Glowing indigo-violet antenna bulb */}
         <radialGradient id="antennaBulbGrad" cx="35%" cy="30%" r="70%">
           <stop offset="0%" stopColor="#C4B5FD" />
-          <stop offset="55%" stopColor="#7C3AED" />
+          <stop offset="55%" stopColor="#10B981" />
           <stop offset="100%" stopColor="#4338CA" />
         </radialGradient>
 
         {/* Ear pod gradient */}
         <linearGradient id="earPodGrad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#4F46E5" />
-          <stop offset="100%" stopColor="#1E1B4B" />
+          <stop offset="0%" stopColor="#2563EB" />
+          <stop offset="100%" stopColor="#12262C" />
         </linearGradient>
 
         {/* Soft glowing filter for eyes & antenna */}
@@ -60,7 +60,7 @@ export function RobotAvatarFace({
 
         {/* Subtle drop shadow under helmet */}
         <filter id="headShadow" x="-15%" y="-15%" width="130%" height="135%">
-          <feDropShadow dx="0" dy="3" stdDeviation="2.5" floodColor="#1E1B4B" floodOpacity="0.28" />
+          <feDropShadow dx="0" dy="3" stdDeviation="2.5" floodColor="#12262C" floodOpacity="0.28" />
         </filter>
       </defs>
 
@@ -71,7 +71,7 @@ export function RobotAvatarFace({
           y1="14"
           x2="40"
           y2="24"
-          stroke="#6366F1"
+          stroke="#0EA5E9"
           strokeWidth="3.2"
           strokeLinecap="round"
         />
@@ -95,8 +95,8 @@ export function RobotAvatarFace({
           width="4.5"
           height="12"
           rx="2.25"
-          fill="#1E1B4B"
-          stroke={isSpeaking ? '#A78BFA' : '#818CF8'}
+          fill="#12262C"
+          stroke={isSpeaking ? '#A78BFA' : '#38BDF8'}
           strokeWidth="1.6"
         />
 
@@ -108,8 +108,8 @@ export function RobotAvatarFace({
           width="4.5"
           height="12"
           rx="2.25"
-          fill="#1E1B4B"
-          stroke={isSpeaking ? '#A78BFA' : '#818CF8'}
+          fill="#12262C"
+          stroke={isSpeaking ? '#A78BFA' : '#38BDF8'}
           strokeWidth="1.6"
         />
 
@@ -155,9 +155,9 @@ export function RobotAvatarFace({
         {isThinking ? (
           <>
             {/* Curious thinking eyes */}
-            <circle cx="31.5" cy="45.5" r="3.1" fill="#E0E7FF" />
-            <circle cx="48.5" cy="45.5" r="3.1" fill="#E0E7FF" />
-            <circle cx="40" cy="54.5" r="2.2" fill="#A5B4FC" className="animate-pulse" />
+            <circle cx="31.5" cy="45.5" r="3.1" fill="#E0F7FA" />
+            <circle cx="48.5" cy="45.5" r="3.1" fill="#E0F7FA" />
+            <circle cx="40" cy="54.5" r="2.2" fill="#7DD3FC" className="animate-pulse" />
           </>
         ) : (
           <>
@@ -186,7 +186,7 @@ export function RobotAvatarFace({
             ) : (
               <path
                 d="M36 52.8C37.5 55.6 42.5 55.6 44 52.8"
-                stroke="#E0E7FF"
+                stroke="#E0F7FA"
                 strokeWidth="2.8"
                 strokeLinecap="round"
               />
@@ -196,8 +196,8 @@ export function RobotAvatarFace({
       </g>
 
       {/* Soft Indigo Cheek Glows */}
-      <ellipse cx="26.5" cy="52" rx="2.6" ry="1.4" fill="#818CF8" fillOpacity="0.45" />
-      <ellipse cx="53.5" cy="52" rx="2.6" ry="1.4" fill="#818CF8" fillOpacity="0.45" />
+      <ellipse cx="26.5" cy="52" rx="2.6" ry="1.4" fill="#38BDF8" fillOpacity="0.45" />
+      <ellipse cx="53.5" cy="52" rx="2.6" ry="1.4" fill="#38BDF8" fillOpacity="0.45" />
     </svg>
   );
 }

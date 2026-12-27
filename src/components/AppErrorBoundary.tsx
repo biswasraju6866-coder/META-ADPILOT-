@@ -54,8 +54,8 @@ export class AppErrorBoundary extends Component<AppErrorBoundaryProps, AppErrorB
     }
 
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#070520] p-6 text-[#F8FAFC]">
-        <div className="w-full max-w-xl rounded-2xl border border-[#F87171]/40 bg-[#120F3A] p-6 shadow-[0_24px_64px_rgba(0,0,0,0.65)]">
+      <div className="flex min-h-screen items-center justify-center bg-[#0B3C96] p-6 text-[#F8FAFC]">
+        <div className="w-full max-w-xl rounded-2xl border border-[#F87171]/40 bg-[#0E3B82] p-6 shadow-[0_24px_64px_rgba(0,0,0,0.65)]">
           <div className="flex items-start gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EF4444]/20 text-[#FCA5A5]">
               <AlertTriangle className="h-5 w-5" />
@@ -72,7 +72,7 @@ export class AppErrorBoundary extends Component<AppErrorBoundaryProps, AppErrorB
             </div>
           </div>
 
-          <div className="mt-4 rounded-xl border border-[#818CF8]/25 bg-[#090722] p-3 text-xs">
+          <div className="mt-4 rounded-xl border border-[#38BDF8]/25 bg-[#0B3C96] p-3 text-xs">
             <div className="font-semibold text-[#FCA5A5]">Error details</div>
             <div className="mt-1 break-words font-mono text-[11px] text-[#F1F5F9]">
               {this.state.message}
@@ -88,7 +88,7 @@ export class AppErrorBoundary extends Component<AppErrorBoundaryProps, AppErrorB
             <button
               type="button"
               onClick={this.handleReload}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#6366F1] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#4F46E5]"
+              className="inline-flex items-center gap-1.5 rounded-lg canva-wave-btn px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#2563EB]"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>Reload App</span>

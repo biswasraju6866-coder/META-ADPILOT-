@@ -4,7 +4,8 @@ import { CORE_UI_TRANSLATIONS } from '../data/languages';
 const STORAGE_KEY = 'adpilot_i18n_runtime_cache_v1';
 const MAX_PERSISTED_ENTRIES = 2500;
 const CHUNK_SIZE = 60;
-const FAILURE_COOLDOWN_MS = 15_000;
+const FAILURE_COOLDOWN_MS = 45_000;
+const RATE_LIMIT_COOLDOWN_MS = 65_000;
 
 const BUILTIN_NATIVE_LANGS = new Set<GuideLanguage>(['en', 'bn', 'hi']);
 
@@ -46,7 +47,7 @@ function getDefaultStorage(): MinimalStorage | null {
 export function createI18nRuntime(options: I18nRuntimeOptions = {}): I18nRuntime {
   const fetcher = options.fetcher ?? (typeof fetch !== 'undefined' ? fetch.bind(globalThis) : undefined);
   const storage = options.storage !== undefined ? options.storage : getDefaultStorage();
-  const flushDelayMs = options.flushDelayMs ?? 45;
+  const flushDelayMs = options.flushDelayMs ?? 120;
 
   const cache = new Map<string, string>();
   const knownLocalized = new Set<string>();
@@ -54,6 +55,7 @@ export function createI18nRuntime(options: I18nRuntimeOptions = {}): I18nRuntime
   const inFlightKeys = new Set<string>();
   const inFlightDirect = new Map<string, Promise<string>>();
   const failedAt = new Map<string, number>();
+  let rateLimitedUntil = 0;
   const listeners = new Set<() => void>();
 
   // Pre-register static CORE_UI_TRANSLATIONS outputs as already localized
@@ -127,6 +129,7 @@ export function createI18nRuntime(options: I18nRuntimeOptions = {}): I18nRuntime
 
   const fetchBatch = async (lang: GuideLanguage, texts: string[]): Promise<Record<string, string>> => {
     if (!fetcher || texts.length === 0) return {};
+    if (Date.now() < rateLimitedUntil) return {};
 
     const keys = texts.map((t) => makeCacheKey(lang, t));
     for (const k of keys) inFlightKeys.add(k);
@@ -140,6 +143,9 @@ export function createI18nRuntime(options: I18nRuntimeOptions = {}): I18nRuntime
 
       if (!res.ok) {
         const now = Date.now();
+        if (res.status === 429) {
+          rateLimitedUntil = now + RATE_LIMIT_COOLDOWN_MS;
+        }
         for (const k of keys) failedAt.set(k, now);
         return {};
       }
@@ -182,23 +188,24 @@ export function createI18nRuntime(options: I18nRuntimeOptions = {}): I18nRuntime
       flushTimer = null;
     }
 
-    const work: Array<Promise<Record<string, string>>> = [];
+    if (Date.now() < rateLimitedUntil) {
+      return;
+    }
+
     const langs = Array.from(pendingByLang.entries());
     pendingByLang.clear();
 
+    // Flush chunks sequentially to avoid bursting parallel requests that trip RPM limits
     for (const [lang, set] of langs) {
       const items = Array.from(set).filter((txt) => {
         const k = makeCacheKey(lang, txt);
         return !cache.has(k) && !inFlightKeys.has(k);
       });
       for (let i = 0; i < items.length; i += CHUNK_SIZE) {
+        if (Date.now() < rateLimitedUntil) break;
         const chunk = items.slice(i, i + CHUNK_SIZE);
-        work.push(fetchBatch(lang, chunk));
+        await fetchBatch(lang, chunk);
       }
-    }
-
-    if (work.length > 0) {
-      await Promise.all(work);
     }
   };
 

@@ -110,9 +110,9 @@ export function MetaSuiteWorkspace({
   return (
     <div className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8">
       {/* Header & Workspace Sub-Navigation */}
-      <div className="flex flex-col gap-4 border-b border-[#818CF8]/20 pb-5">
+      <div className="flex flex-col gap-4 border-b border-[#38BDF8]/20 pb-5">
         <div>
-          <p className="text-xs font-semibold text-[#A5B4FC]">
+          <p className="text-xs font-semibold text-[#7DD3FC]">
             {L(
               'মেটা অ্যাডস অল-টুলস গাইড হাব (সব টুল একসাথে)',
               'मेटा ऐड्स ऑल-टूल्स गाइड हब',
@@ -142,7 +142,7 @@ export function MetaSuiteWorkspace({
         <div
           role="tablist"
           aria-label="Meta Ads tools sections"
-          className="inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-lg border border-[#818CF8]/25 bg-[#0D0A2E] p-1 self-start"
+          className="inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-lg border border-white/[0.16] bg-[#0B3C96]/88 p-1 self-start"
         >
           {tabs.map((tab) => {
             const Icon = tab.icon;
@@ -156,8 +156,8 @@ export function MetaSuiteWorkspace({
                 onClick={() => onTabChange(tab.id)}
                 className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                   active
-                    ? 'bg-[#6366F1] text-white'
-                    : 'text-[#CBD5E1] hover:bg-[#1B174D] hover:text-white'
+                    ? 'bg-[#0EA5E9] text-white'
+                    : 'text-[#CBD5E1] hover:bg-[#1D6CE0] hover:text-white'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />

@@ -29,6 +29,23 @@ import {
   useVoiceTyping,
 } from '../hooks/useVoiceTyping';
 import { safeParseJsonResponse } from '../utils/safeFetchJson';
+import { VOICE_GUIDE_EVENT, type SpeakGuideEventDetail } from '../utils/voiceBus';
+
+const TTS_LOCALE_MAP: Record<GuideLanguage, string[]> = {
+  bn: ['bn-BD', 'bn-IN', 'bn'],
+  hi: ['hi-IN', 'hi'],
+  en: ['en-IN', 'en-US', 'en-GB', 'en'],
+  ne: ['ne-NP', 'hi-IN', 'ne'],
+  ta: ['ta-IN', 'ta'],
+  te: ['te-IN', 'te'],
+  mr: ['mr-IN', 'mr'],
+  es: ['es-ES', 'es-US', 'es'],
+  fr: ['fr-FR', 'fr'],
+  ja: ['ja-JP', 'ja'],
+  zh: ['zh-CN', 'zh'],
+  de: ['de-DE', 'de'],
+  ar: ['ar-SA', 'ar'],
+};
 
 interface FieldSuggestionResult {
   zoneId: string | null;
@@ -45,6 +62,7 @@ interface FloatingVoiceGuideProps {
   business: BusinessProfile;
   plan: CampaignPlan | null;
   onApplySuggestion?: (zoneId: string | null, text: string) => boolean;
+  liftForBottomBar?: boolean;
 }
 
 const CLIENT_AUDIO_CACHE = new Map<string, string>();
@@ -88,6 +106,7 @@ export function FloatingVoiceGuide({
   business,
   plan,
   onApplySuggestion,
+  liftForBottomBar = false,
 }: FloatingVoiceGuideProps) {
   const [voiceEnabled, setVoiceEnabled] = useState(true);
   const [followCursor, setFollowCursor] = useState(true);
@@ -124,6 +143,7 @@ export function FloatingVoiceGuide({
   const lastFocusedInputRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
   const questionInputRef = useRef('');
   const micPressStartRef = useRef<number | null>(null);
+  const ttsBackoffUntilRef = useRef<number>(0);
 
   useEffect(() => {
     questionInputRef.current = questionInput;
@@ -142,6 +162,13 @@ export function FloatingVoiceGuide({
       activeAudioRef.current.pause();
       activeAudioRef.current.currentTime = 0;
       activeAudioRef.current = null;
+    }
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch {
+        // Ignore browser TTS cancel errors
+      }
     }
     setIsSpeaking(false);
     setIsLoadingAudio(false);
@@ -170,8 +197,40 @@ export function FloatingVoiceGuide({
     }
   }, []);
 
+  const speakWithBrowserFallback = useCallback(
+    (text: string): boolean => {
+      if (typeof window === 'undefined' || !('speechSynthesis' in window)) return false;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        const preferred = TTS_LOCALE_MAP[guideLanguage] ?? ['en-IN', 'en-US'];
+        utter.lang = preferred[0];
+        const voices = window.speechSynthesis.getVoices();
+        const match =
+          preferred
+            .map((code) =>
+              voices.find((v) => v.lang.toLowerCase().startsWith(code.toLowerCase()))
+            )
+            .find(Boolean) ?? null;
+        if (match) utter.voice = match;
+        utter.rate = 0.96;
+        utter.pitch = 1.0;
+        utter.onstart = () => setIsSpeaking(true);
+        utter.onend = () => setIsSpeaking(false);
+        utter.onerror = () => setIsSpeaking(false);
+        window.speechSynthesis.speak(utter);
+        setIsSpeaking(true);
+        return true;
+      } catch {
+        setIsSpeaking(false);
+        return false;
+      }
+    },
+    [guideLanguage]
+  );
+
   const speakText = useCallback(
-    async (text: string, force = false) => {
+    async (text: string, force = false, opts?: { browserOnly?: boolean }) => {
       const clean = text.trim();
       if (!clean) return;
       setCurrentCaption(clean);
@@ -185,10 +244,22 @@ export function FloatingVoiceGuide({
 
       stopPlayback();
 
+      // Casual generic hover labels use instant zero-cost browser voice to avoid burning API quota
+      if (opts?.browserOnly && !force) {
+        speakWithBrowserFallback(clean);
+        return;
+      }
+
       const cacheKey = `${guideLanguage}:${clean}`;
       const cachedAudio = await getBrowserCachedAudio(cacheKey);
       if (cachedAudio) {
         await playNaturalWav(cachedAudio);
+        return;
+      }
+
+      // If Gemini TTS is currently cooling down after a rate limit, use free browser voice silently
+      if (Date.now() < ttsBackoffUntilRef.current) {
+        speakWithBrowserFallback(clean);
         return;
       }
 
@@ -204,26 +275,37 @@ export function FloatingVoiceGuide({
           signal: controller.signal,
         });
 
-        const parsed = await safeParseJsonResponse<{ audioBase64?: string }>(res);
+        const parsed = await safeParseJsonResponse<{
+          audioBase64?: string;
+          useBrowserVoice?: boolean;
+          retryAfterMs?: number;
+        }>(res);
         if (controller.signal.aborted) return;
 
         setIsLoadingAudio(false);
 
+        if (res.status === 429 || parsed.data?.useBrowserVoice) {
+          const waitMs = Math.max(15_000, Math.min(parsed.data?.retryAfterMs ?? 90_000, 5 * 60_000));
+          ttsBackoffUntilRef.current = Date.now() + waitMs;
+          speakWithBrowserFallback(clean);
+          return;
+        }
+
         if (!parsed.ok || !parsed.data?.audioBase64) {
+          ttsBackoffUntilRef.current = Date.now() + 30_000;
           throw new Error(parsed.error || 'No audio returned');
         }
 
         void saveBrowserCachedAudio(cacheKey, parsed.data.audioBase64);
         await playNaturalWav(parsed.data.audioBase64);
-      } catch (err) {
+      } catch {
         if (controller.signal.aborted) return;
         setIsLoadingAudio(false);
-        setIsSpeaking(false);
-        // Never downgrade to robotic browser speechSynthesis; keep natural caption visible cleanly
-        void err;
+        // Always fall back to browser speech synthesis so the guide NEVER goes silent!
+        speakWithBrowserFallback(clean);
       }
     },
-    [audioUnlocked, guideLanguage, playNaturalWav, stopPlayback, voiceEnabled]
+    [audioUnlocked, guideLanguage, playNaturalWav, speakWithBrowserFallback, stopPlayback, voiceEnabled]
   );
 
   // Keep latest values in a ref so the mousemove & animation effect NEVER tears down or cancels hover timers
@@ -544,7 +626,23 @@ export function FloatingVoiceGuide({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage, guideLanguage, plan?.campaignStep.campaignName]);
 
-  // Attach ONCE: smooth 60fps cursor follower + stable hover-zone voice trigger (never cancelled by re-renders!)
+  // Listen to global adpilot:speak events from Simulator, Upload/Creative Modal & Post-Publish Tracker
+  const lastEventKeyRef = useRef<string | null>(null);
+  useEffect(() => {
+    const handleCustomSpeak = (e: Event) => {
+      const detail = (e as CustomEvent<SpeakGuideEventDetail>).detail;
+      if (!detail?.text) return;
+      if (detail.key && detail.key === lastEventKeyRef.current && !detail.force) {
+        return;
+      }
+      if (detail.key) lastEventKeyRef.current = detail.key;
+      void speakText(detail.text, Boolean(detail.force));
+    };
+    window.addEventListener(VOICE_GUIDE_EVENT, handleCustomSpeak);
+    return () => window.removeEventListener(VOICE_GUIDE_EVENT, handleCustomSpeak);
+  }, [speakText]);
+
+  // Attach ONCE: smooth 60fps cursor follower + universal hover-zone / hint voice trigger
   useEffect(() => {
     let rafId = 0;
 
@@ -585,9 +683,51 @@ export function FloatingVoiceGuide({
       }
 
       const zoneEl = el?.closest<HTMLElement>('[data-voice-zone]');
-      const zoneId = zoneEl?.getAttribute('data-voice-zone') ?? null;
+      const hintEl = !zoneEl ? el?.closest<HTMLElement>('[data-voice-hint]') : null;
+      const interactiveEl =
+        !zoneEl && !hintEl
+          ? el?.closest<HTMLElement>('button, a[href], input, select, textarea')
+          : null;
 
-      if (!zoneId) {
+      let triggerId: string | null = null;
+      let directScript: string | null = null;
+
+      if (zoneEl) {
+        triggerId = `zone:${zoneEl.getAttribute('data-voice-zone') ?? ''}`;
+        const rawZone = zoneEl.getAttribute('data-voice-zone');
+        if (rawZone) setActiveZone((prev) => (prev === rawZone ? prev : rawZone));
+      } else if (hintEl) {
+        const hintText = (hintEl.getAttribute('data-voice-hint') ?? '').trim();
+        if (hintText) {
+          triggerId = `hint:${hintText.slice(0, 60)}`;
+          directScript = hintText;
+        }
+      } else if (interactiveEl) {
+        const rawLabel = (
+          interactiveEl.getAttribute('aria-label') ||
+          interactiveEl.getAttribute('title') ||
+          interactiveEl.getAttribute('placeholder') ||
+          (interactiveEl instanceof HTMLButtonElement || interactiveEl instanceof HTMLAnchorElement
+            ? interactiveEl.innerText
+            : '')
+        )
+          .replace(/\s+/g, ' ')
+          .trim()
+          .slice(0, 65);
+
+        if (rawLabel && rawLabel.length >= 3) {
+          triggerId = `el:${rawLabel.toLowerCase()}`;
+          const lang = latestRef.current.guideLanguage;
+          directScript =
+            interactiveEl instanceof HTMLInputElement || interactiveEl instanceof HTMLTextAreaElement
+              ? tr(lang, `এখানে লিখুন: ${rawLabel}`, `यहाँ लिखें: ${rawLabel}`, `Type here: ${rawLabel}`)
+              : interactiveEl instanceof HTMLSelectElement
+                ? tr(lang, `এখান থেকে বেছে নিন: ${rawLabel}`, `यहाँ से चुनें: ${rawLabel}`, `Choose from: ${rawLabel}`)
+                : tr(lang, `${rawLabel} — ক্লিক করুন।`, `${rawLabel} — क्लिक करें।`, `${rawLabel}`);
+        }
+      }
+
+      if (!triggerId) {
         pendingZoneRef.current = null;
         if (hoverTimerRef.current) {
           window.clearTimeout(hoverTimerRef.current);
@@ -596,13 +736,11 @@ export function FloatingVoiceGuide({
         return;
       }
 
-      setActiveZone((prev) => (prev === zoneId ? prev : zoneId));
-
       const state = latestRef.current;
       if (!state.voiceEnabled || state.isListening || state.isSuggesting) return;
 
-      // Already spoke this zone, or already waiting to speak this exact zone — do NOT reset the timer!
-      if (zoneId === lastSpokenZoneRef.current || zoneId === pendingZoneRef.current) {
+      // Already spoke this item, or already waiting to speak it — do NOT reset timer!
+      if (triggerId === lastSpokenZoneRef.current || triggerId === pendingZoneRef.current) {
         return;
       }
 
@@ -610,15 +748,21 @@ export function FloatingVoiceGuide({
         window.clearTimeout(hoverTimerRef.current);
       }
 
-      pendingZoneRef.current = zoneId;
+      const delayMs = zoneEl || hintEl ? 480 : 750;
+      pendingZoneRef.current = triggerId;
       hoverTimerRef.current = window.setTimeout(() => {
         hoverTimerRef.current = null;
         pendingZoneRef.current = null;
         const latest = latestRef.current;
         if (!latest.voiceEnabled || latest.isListening || latest.isSuggesting) return;
 
-        lastSpokenZoneRef.current = zoneId;
-        const script = getZoneHoverScript(zoneId, {
+        lastSpokenZoneRef.current = triggerId;
+        if (directScript) {
+          void latest.speakText(directScript, false, { browserOnly: true });
+          return;
+        }
+        const rawZone = zoneEl?.getAttribute('data-voice-zone') ?? '';
+        const script = getZoneHoverScript(rawZone, {
           stage: latest.stage,
           guideLanguage: latest.guideLanguage,
           business: latest.business,
@@ -627,7 +771,7 @@ export function FloatingVoiceGuide({
         if (script) {
           void latest.speakText(script);
         }
-      }, 520);
+      }, delayMs);
     };
 
     const handleMouseLeave = () => {
@@ -726,13 +870,13 @@ export function FloatingVoiceGuide({
         <div
           ref={orbRef}
           aria-live="polite"
-          className="pointer-events-none fixed top-0 left-0 z-50 hidden max-w-[310px] will-change-transform md:block"
+          className="pointer-events-none fixed top-0 left-0 z-[70] hidden max-w-[310px] will-change-transform md:block"
         >
           <div className="flex items-start gap-1.5">
             {/* Animated Cute 3D-Shaded Robot Face */}
             <div className="relative shrink-0">
               {(isSpeaking || isListeningDictate) && (
-                <span className="absolute inset-2 rounded-full bg-[#6366F1]/30 animate-ping" />
+                <span className="absolute inset-2 rounded-full bg-[#0EA5E9]/30 animate-ping" />
               )}
               <RobotAvatarFace
                 size={56}
@@ -744,8 +888,8 @@ export function FloatingVoiceGuide({
 
             {/* Live Spoken Instruction Bubble */}
             {currentCaption && (
-              <div className="mt-1.5 rounded-xl border border-[#818CF8]/35 bg-[#120F3A]/95 px-3.5 py-2.5 shadow-[0_8px_30px_rgba(7,5,32,0.78)] backdrop-blur-md">
-                <div className="flex items-center justify-between gap-2 text-[10px] font-bold tracking-wide text-[#A5B4FC]">
+              <div className="mt-1.5 rounded-xl border border-[#38BDF8]/35 bg-[#124899]/95 px-3.5 py-2.5 shadow-[0_8px_30px_rgba(7,5,32,0.78)] backdrop-blur-md">
+                <div className="flex items-center justify-between gap-2 text-[10px] font-bold tracking-wide text-[#7DD3FC]">
                   <span>
                     {isListeningDictate
                       ? L('ভয়েস টাইপিং শুনছি...', 'वॉइस टाइपिंग सुन रहा हूँ...', 'Listening for voice typing...')
@@ -763,7 +907,7 @@ export function FloatingVoiceGuide({
                 <p className="mt-0.5 line-clamp-3 text-[11px] leading-snug font-medium text-[#F1F5F9]">
                   {currentCaption}
                 </p>
-                <div className="mt-1.5 border-t border-[#818CF8]/18 pt-1 text-[10px] text-[#94A3B8]">
+                <div className="mt-1.5 border-t border-[#38BDF8]/18 pt-1 text-[10px] text-[#94A3B8]">
                   {L(
                     'সাজেশন চাইলে Alt+M চাপুন বা নিচে "এজেন্টকে বলুন" ক্লিক করুন',
                     'सुझाव के लिए Alt+M दबाएं या नीचे "एजेंट से पूछें" क्लिक करें',
@@ -780,10 +924,10 @@ export function FloatingVoiceGuide({
       {panelOpen && (
         <div
           ref={panelRef}
-          className="fixed bottom-18 left-4 z-50 w-[min(410px,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-[#818CF8]/38 bg-[#100D34]/97 shadow-[0_20px_56px_rgba(3,2,18,0.88)] backdrop-blur-xl"
+          className={`fixed ${liftForBottomBar ? 'bottom-28 sm:bottom-18' : 'bottom-18'} left-4 z-[70] w-[min(410px,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-[#5EEAD4]/35 bg-[#124899]/96 shadow-[0_20px_56px_rgba(11, 50, 112,0.45)] backdrop-blur-xl`}
         >
           {/* Panel Header with Live Robot Face + Active Box Context */}
-          <div className="flex items-center justify-between gap-2 border-b border-[#818CF8]/22 bg-[#161245]/90 px-4 py-3">
+          <div className="flex items-center justify-between gap-2 border-b border-white/[0.14] bg-[#0E3B82]/92 px-4 py-3">
             <div className="flex min-w-0 items-center gap-2.5">
               <RobotAvatarFace
                 size={44}
@@ -795,7 +939,7 @@ export function FloatingVoiceGuide({
                 <div className="text-xs font-bold text-[#F8FAFC]">
                   {L('রোবট সাজেশন ও ভয়েস অ্যাসিস্ট্যান্ট', 'रोबोट सुझाव और वॉइस असिस्टेंट', 'Robot Suggestion & Voice Assistant')}
                 </div>
-                <div className="mt-0.5 truncate text-[11px] text-[#A5B4FC]">
+                <div className="mt-0.5 truncate text-[11px] text-[#7DD3FC]">
                   {L('বর্তমান ঘর:', 'मौजूदा बॉक्स:', 'Active box:')} <span className="font-semibold text-white">{activeZoneLabel}</span>
                 </div>
               </div>
@@ -804,7 +948,7 @@ export function FloatingVoiceGuide({
               type="button"
               onClick={() => setPanelOpen(false)}
               aria-label="Close assistant"
-              className="rounded-md p-1.5 text-[#94A3B8] hover:bg-[#231D63] hover:text-white"
+              className="rounded-md p-1.5 text-[#94A3B8] hover:bg-[#185AC0] hover:text-white"
             >
               <X className="h-4 w-4" />
             </button>
@@ -825,7 +969,7 @@ export function FloatingVoiceGuide({
                     )
                   )
                 }
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#818CF8]/35 bg-[#6366F1]/20 px-3 py-1.5 text-[11px] font-semibold text-[#E0E7FF] transition-colors hover:bg-[#6366F1] hover:text-white disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#38BDF8]/35 bg-[#0EA5E9]/20 px-3 py-1.5 text-[11px] font-semibold text-[#E0F7FA] transition-colors hover:bg-[#0EA5E9] hover:text-white disabled:opacity-50"
               >
                 <Sparkles className="h-3.5 w-3.5" />
                 <span>
@@ -840,7 +984,7 @@ export function FloatingVoiceGuide({
 
             {/* Live Listening / Transcribing Indicator */}
             {(isListeningAsk || voiceTyping.isTranscribing) && (
-              <div className="rounded-xl border border-[#818CF8]/45 bg-[#6366F1]/20 px-3.5 py-2.5 text-xs text-[#E0E7FF]">
+              <div className="rounded-xl border border-[#38BDF8]/45 bg-[#0EA5E9]/20 px-3.5 py-2.5 text-xs text-[#E0F7FA]">
                 <div className="flex items-center justify-between gap-2 font-semibold">
                   <span className="inline-flex items-center gap-2">
                     <span className="h-2.5 w-2.5 rounded-full bg-[#34D399] animate-pulse" />
@@ -869,8 +1013,8 @@ export function FloatingVoiceGuide({
 
             {/* Loading AI Suggestion */}
             {isSuggesting && (
-              <div className="flex items-center gap-2 rounded-xl border border-[#818CF8]/25 bg-[#161242] px-3.5 py-3 text-xs text-[#C7D2FE]">
-                <Loader2 className="h-4 w-4 animate-spin text-[#818CF8]" />
+              <div className="flex items-center gap-2 rounded-xl border border-[#38BDF8]/25 bg-[#0E3B82] px-3.5 py-3 text-xs text-[#BAE6FD]">
+                <Loader2 className="h-4 w-4 animate-spin text-[#38BDF8]" />
                 <span>
                   {L(
                     'রোবট আপনার জন্য কপি-রেডি সাজেশন তৈরি করছে...',
@@ -892,13 +1036,13 @@ export function FloatingVoiceGuide({
             {suggestion && !isSuggesting && (
               <div className="space-y-3">
                 {suggestion.spokenAdvice && (
-                  <div className="rounded-xl border border-[#818CF8]/25 bg-[#161242]/90 px-3.5 py-2.5 text-xs leading-relaxed text-[#E2E8F0]">
+                  <div className="rounded-xl border border-[#38BDF8]/25 bg-[#0E3B82]/90 px-3.5 py-2.5 text-xs leading-relaxed text-[#E2E8F0]">
                     {suggestion.spokenAdvice}
                   </div>
                 )}
 
                 {/* Primary Ready-to-Copy Box */}
-                <div className="rounded-xl border border-[#34D399]/35 bg-[#0B092A] p-3.5">
+                <div className="rounded-xl border border-[#34D399]/38 bg-[#0B3C96]/88 p-3.5">
                   <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-[#6EE7B7]">
                     <span>
                       {L('এটা কপি করে বসিয়ে দিন:', 'इसे कॉपी करके लगाएं:', 'Recommended text to paste:')}
@@ -915,7 +1059,7 @@ export function FloatingVoiceGuide({
                       className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors ${
                         copiedId === 'main'
                           ? 'border-[#34D399]/60 bg-[#10B981]/25 text-[#6EE7B7]'
-                          : 'border-[#818CF8]/40 bg-[#1B174D] text-[#E0E7FF] hover:bg-[#6366F1] hover:text-white'
+                          : 'border-[#38BDF8]/40 bg-[#124899] text-[#E0F7FA] hover:bg-[#0EA5E9] hover:text-white'
                       }`}
                     >
                       {copiedId === 'main' ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
@@ -932,7 +1076,7 @@ export function FloatingVoiceGuide({
                       className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
                         appliedId === 'main'
                           ? 'bg-[#16A34A] text-white'
-                          : 'bg-[#6366F1] text-white hover:bg-[#4F46E5]'
+                          : 'bg-[#0EA5E9] text-white hover:bg-[#2563EB]'
                       }`}
                     >
                       {appliedId === 'main' ? (
@@ -960,7 +1104,7 @@ export function FloatingVoiceGuide({
                       return (
                         <div
                           key={altKey}
-                          className="flex items-start justify-between gap-2 rounded-lg border border-[#818CF8]/20 bg-[#161242]/75 px-3 py-2 text-xs text-[#CBD5E1]"
+                          className="flex items-start justify-between gap-2 rounded-lg border border-[#38BDF8]/20 bg-[#0E3B82]/75 px-3 py-2 text-xs text-[#CBD5E1]"
                         >
                           <span className="min-w-0 flex-1 leading-relaxed">{alt}</span>
                           <div className="flex shrink-0 items-center gap-1">
@@ -968,7 +1112,7 @@ export function FloatingVoiceGuide({
                               type="button"
                               onClick={() => void handleCopyText(altKey, alt)}
                               title="Copy"
-                              className="rounded border border-[#818CF8]/25 bg-[#1B174D] p-1.5 text-[#C7D2FE] hover:bg-[#6366F1] hover:text-white"
+                              className="rounded border border-[#38BDF8]/25 bg-[#124899] p-1.5 text-[#BAE6FD] hover:bg-[#0EA5E9] hover:text-white"
                             >
                               {copiedId === altKey ? (
                                 <Check className="h-3 w-3 text-[#6EE7B7]" />
@@ -980,7 +1124,7 @@ export function FloatingVoiceGuide({
                               type="button"
                               onClick={() => handleApplyText(altKey, suggestion.zoneId, alt)}
                               title={L('এই ঘরে বসান', 'बॉक्स में भरें', 'Fill in Box')}
-                              className="rounded bg-[#6366F1]/25 p-1.5 text-[#E0E7FF] hover:bg-[#6366F1] hover:text-white"
+                              className="rounded bg-[#0EA5E9]/25 p-1.5 text-[#E0F7FA] hover:bg-[#0EA5E9] hover:text-white"
                             >
                               {appliedId === altKey ? (
                                 <Check className="h-3 w-3 text-[#6EE7B7]" />
@@ -1011,7 +1155,7 @@ export function FloatingVoiceGuide({
           {/* Interactive Voice + Text Input Bar */}
           <form
             onSubmit={handleFormSubmit}
-            className="flex items-center gap-1.5 border-t border-[#818CF8]/22 bg-[#0D0A2E] p-3"
+            className="flex items-center gap-1.5 border-t border-white/[0.14] bg-[#0E3B82] p-3"
           >
             <button
               type="button"
@@ -1022,7 +1166,7 @@ export function FloatingVoiceGuide({
               className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-all ${
                 isListeningAsk
                   ? 'bg-[#EF4444] text-white shadow-[0_0_16px_rgba(239,68,68,0.6)]'
-                  : 'bg-[#6366F1]/25 text-[#C7D2FE] hover:bg-[#6366F1] hover:text-white'
+                  : 'bg-[#0EA5E9]/25 text-[#BAE6FD] hover:bg-[#0EA5E9] hover:text-white'
               }`}
             >
               {isListeningAsk ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
@@ -1036,13 +1180,13 @@ export function FloatingVoiceGuide({
                 'बोलें या लिखें: यहाँ क्या लिखना चाहिए?',
                 'Speak or type: What should I write here?'
               )}
-              className="min-w-0 flex-1 rounded-lg border border-[#818CF8]/30 bg-[#080622] px-3 py-2 text-xs text-[#F8FAFC] placeholder:text-[#64748B] focus:border-[#818CF8] focus:outline-none"
+              className="min-w-0 flex-1 rounded-lg border border-white/[0.18] bg-[#0E3B82] px-3 py-2 text-xs text-[#F8FAFC] placeholder:text-[#94B8C4] focus:border-[#5EEAD4] focus:outline-none"
             />
             <button
               type="submit"
               disabled={isSuggesting || !questionInput.trim()}
               aria-label="Send question"
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#6366F1] text-white hover:bg-[#4F46E5] disabled:opacity-50"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#0EA5E9] text-white hover:bg-[#2563EB] disabled:opacity-50"
             >
               <Send className="h-3.5 w-3.5" />
             </button>
@@ -1052,11 +1196,11 @@ export function FloatingVoiceGuide({
 
       {/* Voice Typing Status Toast above Dock when dictating directly into an input */}
       {(isListeningDictate || dictateNotice || (voiceTyping.isTranscribing && voiceMode === 'dictate')) && (
-        <div className="fixed bottom-18 left-4 z-50 max-w-[340px] rounded-xl border border-[#34D399]/40 bg-[#0F172A]/95 px-3.5 py-2.5 text-xs text-[#E2E8F0] shadow-xl backdrop-blur-md">
+        <div className={`fixed ${liftForBottomBar ? 'bottom-28 sm:bottom-18' : 'bottom-18'} left-4 z-[70] max-w-[340px] rounded-xl border border-[#34D399]/40 bg-[#0E3B82]/95 px-3.5 py-2.5 text-xs text-[#E2E8F0] shadow-xl backdrop-blur-md`}>
           {dictateNotice ? (
             <span className="text-[#FDE68A]">{dictateNotice}</span>
           ) : voiceTyping.isTranscribing ? (
-            <span className="inline-flex items-center gap-2 text-[#C7D2FE]">
+            <span className="inline-flex items-center gap-2 text-[#BAE6FD]">
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
               {L('ভয়েস টাইপ হচ্ছে...', 'वॉइस टाइप हो रहा है...', 'Transcribing into box...')}
             </span>
@@ -1079,7 +1223,7 @@ export function FloatingVoiceGuide({
       {/* Compact Fixed Voice Control Dock (Bottom-Left) */}
       <div
         ref={dockRef}
-        className="fixed bottom-4 left-4 z-50 flex flex-wrap items-center gap-1.5 rounded-xl border border-[#818CF8]/30 bg-[#120F3A]/95 p-1.5 shadow-[0_8px_30px_rgba(7,5,32,0.8)] backdrop-blur-md"
+        className={`fixed ${liftForBottomBar ? 'bottom-14 sm:bottom-3' : 'bottom-4'} left-4 z-[70] flex flex-wrap items-center gap-1.5 rounded-xl border border-[#38BDF8]/30 bg-[#124899]/95 p-1.5 shadow-[0_8px_30px_rgba(7,5,32,0.8)] backdrop-blur-md`}
       >
         {/* Primary Interactive Button: Talk to Robot for Field Suggestion */}
         <button
@@ -1090,7 +1234,7 @@ export function FloatingVoiceGuide({
           className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all whitespace-nowrap ${
             isListeningAsk
               ? 'bg-[#EF4444] text-white shadow-[0_0_18px_rgba(239,68,68,0.55)]'
-              : 'bg-[#6366F1] text-white shadow-[0_0_16px_rgba(99,102,241,0.4)] hover:bg-[#4F46E5]'
+              : 'bg-[#0EA5E9] text-white shadow-[0_0_16px_rgba(0,196,204,0.4)] hover:bg-[#2563EB]'
           }`}
         >
           {isListeningAsk ? (
@@ -1119,7 +1263,7 @@ export function FloatingVoiceGuide({
           className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
             isListeningDictate
               ? 'border-[#34D399] bg-[#10B981]/25 text-[#6EE7B7]'
-              : 'border-[#818CF8]/30 bg-[#1B174D] text-[#E0E7FF] hover:border-[#818CF8] hover:bg-[#251F66] hover:text-white'
+              : 'border-[#38BDF8]/30 bg-[#124899] text-[#E0F7FA] hover:border-[#38BDF8] hover:bg-[#1D6CE0] hover:text-white'
           }`}
         >
           <Mic className="h-3.5 w-3.5" />
@@ -1137,8 +1281,8 @@ export function FloatingVoiceGuide({
           title={voiceEnabled ? L('ভয়েস গাইড বন্ধ করুন', 'वॉइस गाइड बंद करें', 'Mute voice guide') : L('ভয়েস গাইড চালু করুন', 'वॉइस गाइड चालू करें', 'Unmute voice guide')}
           className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
             voiceEnabled
-              ? 'border-[#818CF8]/30 bg-[#181447] text-[#C7D2FE] hover:text-white'
-              : 'border-[#818CF8]/18 bg-[#14103A] text-[#94A3B8] hover:text-white'
+              ? 'border-[#38BDF8]/30 bg-[#124899] text-[#BAE6FD] hover:text-white'
+              : 'border-[#38BDF8]/18 bg-[#0E3B82] text-[#94A3B8] hover:text-white'
           }`}
         >
           {voiceEnabled ? (
@@ -1163,8 +1307,8 @@ export function FloatingVoiceGuide({
               )}
               className={`hidden items-center gap-1 rounded-lg border px-2 py-1.5 text-xs font-medium transition-colors sm:inline-flex whitespace-nowrap ${
                 followCursor
-                  ? 'border-[#818CF8]/45 bg-[#6366F1]/20 text-[#C7D2FE]'
-                  : 'border-[#818CF8]/20 bg-[#181447] text-[#94A3B8] hover:text-white'
+                  ? 'border-[#38BDF8]/45 bg-[#0EA5E9]/20 text-[#BAE6FD]'
+                  : 'border-[#38BDF8]/20 bg-[#124899] text-[#94A3B8] hover:text-white'
               }`}
             >
               <MousePointer2 className="h-3.5 w-3.5" />
@@ -1185,7 +1329,7 @@ export function FloatingVoiceGuide({
                 onClick={handleReplay}
                 aria-label="Replay current guidance"
                 title={L('আবার শুনুন', 'दोबारा सुनें', 'Replay guidance')}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#818CF8]/25 bg-[#181447] px-2 py-1.5 text-xs font-medium text-[#E2E8F0] hover:border-[#818CF8]/50 hover:text-white"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#38BDF8]/25 bg-[#124899] px-2 py-1.5 text-xs font-medium text-[#E2E8F0] hover:border-[#38BDF8]/50 hover:text-white"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
               </button>

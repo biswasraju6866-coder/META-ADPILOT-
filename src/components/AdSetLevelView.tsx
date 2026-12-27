@@ -82,7 +82,7 @@ export function AdSetLevelView({
         {/* Card 1: Ad set name */}
         <section
           data-voice-zone="adset-name"
-          className="rounded-xl border border-[#818CF8]/22 bg-[#110E35]/88 p-4 backdrop-blur-md sm:p-5"
+          className="rounded-xl border border-[#818CF8]/22 bg-[#0E3B82]/88 p-4 backdrop-blur-md sm:p-5"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
@@ -102,14 +102,14 @@ export function AdSetLevelView({
             type="text"
             value={a.adSetName}
             onChange={(e) => onUpdateAdSetName(e.target.value)}
-            className="mt-3 w-full rounded-lg border border-[#818CF8]/30 bg-[#0B092A] px-3 py-2 text-sm text-[#F8FAFC] focus:border-[#818CF8] focus:outline-none focus:ring-2 focus:ring-[#6366F1]/25"
+            className="mt-3 w-full rounded-lg border border-[#818CF8]/30 bg-[#0B3C96] px-3 py-2 text-sm text-[#F8FAFC] focus:border-[#818CF8] focus:outline-none focus:ring-2 focus:ring-[#6366F1]/25"
           />
         </section>
 
         {/* Card 2: Conversion */}
         <section
           data-voice-zone="adset-conversion"
-          className="rounded-xl border border-[#818CF8]/22 bg-[#110E35]/88 p-4 backdrop-blur-md sm:p-5"
+          className="rounded-xl border border-[#818CF8]/22 bg-[#0E3B82]/88 p-4 backdrop-blur-md sm:p-5"
         >
           <div className="flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4 text-[#34D399]" />
@@ -141,7 +141,7 @@ export function AdSetLevelView({
 
             <div>
               <div className="text-xs font-semibold text-[#E2E8F0]">Facebook Page</div>
-              <div className="mt-1.5 flex items-center gap-2.5 rounded-lg border border-[#818CF8]/22 bg-[#161242]/80 px-3 py-2 text-xs font-semibold text-[#F8FAFC]">
+              <div className="mt-1.5 flex items-center gap-2.5 rounded-lg border border-[#818CF8]/22 bg-[#124899]/80 px-3 py-2 text-xs font-semibold text-[#F8FAFC]">
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#6366F1] text-[11px] font-bold text-white">
                   {(business.facebookPageName || business.companyName).slice(0, 1)}
                 </span>
@@ -158,7 +158,7 @@ export function AdSetLevelView({
 
             <div>
               <div className="text-xs font-semibold text-[#E2E8F0]">Performance goal</div>
-              <div className="mt-1 rounded-lg border border-[#818CF8]/18 bg-[#161242]/70 px-3 py-2 text-xs font-medium text-[#E2E8F0]">
+              <div className="mt-1 rounded-lg border border-[#818CF8]/18 bg-[#124899]/70 px-3 py-2 text-xs font-medium text-[#E2E8F0]">
                 {a.performanceGoal}
               </div>
             </div>
@@ -166,14 +166,14 @@ export function AdSetLevelView({
             {/* Meta Value Rules Section (matches Meta Ads Manager Ad Set > Value rules) */}
             <div
               data-voice-zone="adset-value-rules"
-              className="rounded-lg border border-[#818CF8]/28 bg-[#0B092A]/90 p-3.5 space-y-3"
+              className="rounded-lg border border-[#818CF8]/28 bg-[#0B3C96]/90 p-3.5 space-y-3"
             >
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-1.5 text-xs font-bold text-[#F8FAFC]">
                     <SlidersHorizontal className="h-3.5 w-3.5 text-[#A5B4FC]" />
                     <span>Value rules</span>
-                    <span className="rounded bg-[#1E1B4B] px-1.5 py-0.5 text-[10px] font-semibold text-[#C7D2FE]">
+                    <span className="rounded bg-[#124899] px-1.5 py-0.5 text-[10px] font-semibold text-[#C7D2FE]">
                       {ruleSet ? `${ruleSet.rules.length}/10 active` : L('ঐচ্ছিক', 'वैकल्पिक', 'Optional')}
                     </span>
                   </div>
@@ -191,7 +191,7 @@ export function AdSetLevelView({
                     <button
                       type="button"
                       onClick={() => onUpdateValueRuleSet(buildRecommendedValueRuleSet(business, plan))}
-                      className="rounded-md border border-[#34D399]/35 bg-[#10B981]/15 px-2.5 py-1.5 text-[11px] font-semibold text-[#6EE7B7] transition-colors hover:bg-[#10B981] hover:text-[#042F2E] whitespace-nowrap"
+                      className="rounded-md border border-[#34D399]/35 bg-[#10B981]/15 px-2.5 py-1.5 text-[11px] font-semibold text-[#6EE7B7] transition-colors hover:bg-[#10B981] hover:text-[#0B3C96] whitespace-nowrap"
                     >
                       {L('নিরাপদ রুল সাজান', 'सुरक्षित रूल भरें', 'Safe Preset')}
                     </button>
@@ -267,7 +267,7 @@ export function AdSetLevelView({
                   <div className="space-y-1.5">
                     {ruleSet.rules.map((r, idx) => (
                       <div key={r.id}>
-                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#818CF8]/18 bg-[#110E35] px-2.5 py-1.5 text-[11px]">
+                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#818CF8]/18 bg-[#0E3B82] px-2.5 py-1.5 text-[11px]">
                           <div className="min-w-0">
                             <span className="font-semibold text-[#F8FAFC]">Rule {idx + 1}:</span>{' '}
                             <span className="text-[#CBD5E1]">
@@ -289,7 +289,7 @@ export function AdSetLevelView({
                         </div>
                         {idx < ruleSet.rules.length - 1 && (
                           <div className="flex justify-center py-1">
-                            <span className="rounded border border-[#818CF8]/25 bg-[#161242] px-1.5 py-0.5 text-[9px] font-bold text-[#CBD5E1]">
+                            <span className="rounded border border-[#818CF8]/25 bg-[#124899] px-1.5 py-0.5 text-[9px] font-bold text-[#CBD5E1]">
                               OR
                             </span>
                           </div>
@@ -313,19 +313,19 @@ export function AdSetLevelView({
         </section>
 
         {/* Card 3: Budget & schedule */}
-        <section className="rounded-xl border border-[#818CF8]/22 bg-[#110E35]/88 p-4 backdrop-blur-md sm:p-5">
+        <section className="rounded-xl border border-[#818CF8]/22 bg-[#0E3B82]/88 p-4 backdrop-blur-md sm:p-5">
           <div className="flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4 text-[#34D399]" />
             <h3 className="text-sm font-bold text-[#F8FAFC]">Budget & schedule</h3>
           </div>
           <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="rounded-lg border border-[#818CF8]/18 bg-[#161242]/70 p-3">
+            <div className="rounded-lg border border-[#818CF8]/18 bg-[#124899]/70 p-3">
               <div className="text-[11px] font-semibold text-[#94A3B8]">Daily Budget</div>
               <div className="font-mono-num mt-1 text-sm font-bold text-[#A5B4FC]">
                 {plan.campaignStep.recommendedDailyBudget}
               </div>
             </div>
-            <div className="rounded-lg border border-[#818CF8]/18 bg-[#161242]/70 p-3">
+            <div className="rounded-lg border border-[#818CF8]/18 bg-[#124899]/70 p-3">
               <div className="text-[11px] font-semibold text-[#94A3B8]">Schedule advice</div>
               <div className="mt-1 text-xs text-[#E2E8F0]">{a.scheduleTip}</div>
             </div>
@@ -333,7 +333,7 @@ export function AdSetLevelView({
         </section>
 
         {/* Card 4: Audience Controls & Detailed Targeting */}
-        <section className="rounded-xl border border-[#818CF8]/22 bg-[#110E35]/88 p-4 backdrop-blur-md sm:p-5">
+        <section className="rounded-xl border border-[#818CF8]/22 bg-[#0E3B82]/88 p-4 backdrop-blur-md sm:p-5">
           <div className="flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4 text-[#34D399]" />
             <h3 className="text-sm font-bold text-[#F8FAFC]">Audience controls & Advantage+ audience</h3>
@@ -369,7 +369,7 @@ export function AdSetLevelView({
                       className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors ${
                         isCopied
                           ? 'border-[#34D399]/50 bg-[#10B981]/20 text-[#6EE7B7]'
-                          : 'border-[#818CF8]/25 bg-[#161242] text-[#E2E8F0] hover:border-[#818CF8] hover:bg-[#1E1957] hover:text-white'
+                          : 'border-[#818CF8]/25 bg-[#124899] text-[#E2E8F0] hover:border-[#818CF8] hover:bg-[#185AC0] hover:text-white'
                       }`}
                     >
                       <span>{loc}</span>
@@ -386,17 +386,17 @@ export function AdSetLevelView({
               data-voice-zone="adset-demographics"
               className="grid grid-cols-1 gap-3 border-t border-[#818CF8]/18 pt-4 sm:grid-cols-3"
             >
-              <div className="rounded-lg border border-[#818CF8]/18 bg-[#161242]/70 p-3">
+              <div className="rounded-lg border border-[#818CF8]/18 bg-[#124899]/70 p-3">
                 <div className="text-[11px] font-semibold text-[#94A3B8]">Age</div>
                 <div className="font-mono-num mt-1 text-sm font-bold text-[#F8FAFC]">
                   {a.ageMin} – {a.ageMax}
                 </div>
               </div>
-              <div className="rounded-lg border border-[#818CF8]/18 bg-[#161242]/70 p-3">
+              <div className="rounded-lg border border-[#818CF8]/18 bg-[#124899]/70 p-3">
                 <div className="text-[11px] font-semibold text-[#94A3B8]">Gender</div>
                 <div className="mt-1 text-sm font-bold text-[#F8FAFC]">{a.gender}</div>
               </div>
-              <div className="rounded-lg border border-[#818CF8]/18 bg-[#161242]/70 p-3">
+              <div className="rounded-lg border border-[#818CF8]/18 bg-[#124899]/70 p-3">
                 <div className="text-[11px] font-semibold text-[#94A3B8]">Languages</div>
                 <div className="mt-1 text-xs font-semibold text-[#F8FAFC]">{a.languages}</div>
               </div>
@@ -441,7 +441,7 @@ export function AdSetLevelView({
                       className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors ${
                         isCopied
                           ? 'border-[#34D399]/50 bg-[#10B981]/20 text-[#6EE7B7]'
-                          : 'border-[#818CF8]/28 bg-[#0B092A] text-[#E2E8F0] hover:border-[#818CF8] hover:bg-[#1B174D] hover:text-white'
+                          : 'border-[#818CF8]/28 bg-[#0B3C96] text-[#E2E8F0] hover:border-[#818CF8] hover:bg-[#185AC0] hover:text-white'
                       }`}
                     >
                       <span>{interest}</span>
@@ -457,7 +457,7 @@ export function AdSetLevelView({
         {/* Card 5: Placements */}
         <section
           data-voice-zone="adset-placements"
-          className="rounded-xl border border-[#818CF8]/22 bg-[#110E35]/88 p-4 backdrop-blur-md sm:p-5"
+          className="rounded-xl border border-[#818CF8]/22 bg-[#0E3B82]/88 p-4 backdrop-blur-md sm:p-5"
         >
           <div className="flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4 text-[#34D399]" />
@@ -482,7 +482,7 @@ export function AdSetLevelView({
 
       {/* Right Column: Estimated Audience Card */}
       <div className="space-y-4 lg:col-span-4">
-        <div className="rounded-xl border border-[#818CF8]/22 bg-[#110E35]/88 p-4 backdrop-blur-md">
+        <div className="rounded-xl border border-[#818CF8]/22 bg-[#0E3B82]/88 p-4 backdrop-blur-md">
           <h4 className="text-xs font-bold text-[#F8FAFC]">Audience definition</h4>
           <p className="mt-2 text-xs leading-relaxed text-[#CBD5E1]">{a.estimatedAudienceNote}</p>
 

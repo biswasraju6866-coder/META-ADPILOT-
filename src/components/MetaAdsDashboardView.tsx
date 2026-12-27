@@ -62,10 +62,10 @@ export function MetaAdsDashboardView({
   return (
     <div className="flex h-full flex-col bg-transparent">
       {/* Meta Ads Manager Top Bar inside Canvas */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#818CF8]/20 bg-[#0E0B30]/85 px-4 py-3 backdrop-blur-md">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#818CF8]/20 bg-[#0B3C96]/85 px-4 py-3 backdrop-blur-md">
         <div className="flex items-center gap-3">
           <h2 className="text-base font-bold text-[#F8FAFC]">Campaigns</h2>
-          <div className="flex items-center gap-2 rounded-md border border-[#818CF8]/25 bg-[#161242] px-2.5 py-1 text-xs font-medium text-[#E2E8F0]">
+          <div className="flex items-center gap-2 rounded-md border border-[#818CF8]/25 bg-[#124899] px-2.5 py-1 text-xs font-medium text-[#E2E8F0]">
             <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#6366F1] text-[10px] font-bold text-white">
               {(business.companyName || 'A').slice(0, 1).toUpperCase()}
             </span>
@@ -75,7 +75,7 @@ export function MetaAdsDashboardView({
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="hidden items-center gap-1.5 rounded-md border border-[#818CF8]/22 bg-[#161242]/80 px-3 py-1.5 text-xs text-[#CBD5E1] sm:inline-flex">
+          <span className="hidden items-center gap-1.5 rounded-md border border-[#818CF8]/22 bg-[#124899]/80 px-3 py-1.5 text-xs text-[#CBD5E1] sm:inline-flex">
             <Calendar className="h-3.5 w-3.5 text-[#A5B4FC]" />
             <span>Last 30 days</span>
           </span>
@@ -84,7 +84,7 @@ export function MetaAdsDashboardView({
             target="_blank"
             rel="noopener noreferrer"
             data-voice-zone="dashboard-open-meta"
-            className="inline-flex items-center gap-1.5 rounded-md border border-[#818CF8]/30 bg-[#1B174D] px-3 py-1.5 text-xs font-semibold text-[#C7D2FE] transition-colors hover:border-[#818CF8] hover:bg-[#251F66] hover:text-white whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 rounded-md border border-[#818CF8]/30 bg-[#185AC0] px-3 py-1.5 text-xs font-semibold text-[#C7D2FE] transition-colors hover:border-[#818CF8] hover:bg-[#1D6CE0] hover:text-white whitespace-nowrap shrink-0"
           >
             <span>{t.openRealMeta}</span>
             <ArrowUpRight className="h-3.5 w-3.5" />
@@ -93,7 +93,7 @@ export function MetaAdsDashboardView({
       </div>
 
       {/* Search Bar */}
-      <div className="border-b border-[#818CF8]/18 bg-[#0C092B]/75 px-4 py-2.5">
+      <div className="border-b border-[#818CF8]/18 bg-[#0B3C96]/75 px-4 py-2.5">
         <div className="relative max-w-xl">
           <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#94A3B8]" />
           <input
@@ -101,7 +101,7 @@ export function MetaAdsDashboardView({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search and filter campaigns by name or objective..."
-            className="w-full rounded-md border border-[#818CF8]/25 bg-[#090722] py-1.5 pr-3 pl-9 text-xs text-[#F8FAFC] placeholder:text-[#64748B] focus:border-[#818CF8] focus:outline-none"
+            className="w-full rounded-md border border-[#818CF8]/25 bg-[#0B3C96] py-1.5 pr-3 pl-9 text-xs text-[#F8FAFC] placeholder:text-[#64748B] focus:border-[#818CF8] focus:outline-none"
           />
         </div>
       </div>
@@ -114,8 +114,8 @@ export function MetaAdsDashboardView({
             onClick={() => setActiveTab('campaigns')}
             className={`inline-flex items-center gap-2 rounded-t-lg border-x border-t px-4 py-2.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
               activeTab === 'campaigns'
-                ? 'border-[#818CF8]/28 bg-[#110E35] text-[#C7D2FE]'
-                : 'border-transparent bg-[#0D0A2A]/70 text-[#94A3B8] hover:bg-[#161242] hover:text-white'
+                ? 'border-[#818CF8]/28 bg-[#0E3B82] text-[#C7D2FE]'
+                : 'border-transparent bg-[#0B3C96]/70 text-[#94A3B8] hover:bg-[#1D6CE0] hover:text-white'
             }`}
           >
             <Folder className="h-3.5 w-3.5" />
@@ -126,8 +126,8 @@ export function MetaAdsDashboardView({
             onClick={() => setActiveTab('adsets')}
             className={`inline-flex items-center gap-2 rounded-t-lg border-x border-t px-4 py-2.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
               activeTab === 'adsets'
-                ? 'border-[#818CF8]/28 bg-[#110E35] text-[#C7D2FE]'
-                : 'border-transparent bg-[#0D0A2A]/70 text-[#94A3B8] hover:bg-[#161242] hover:text-white'
+                ? 'border-[#818CF8]/28 bg-[#0E3B82] text-[#C7D2FE]'
+                : 'border-transparent bg-[#0B3C96]/70 text-[#94A3B8] hover:bg-[#1D6CE0] hover:text-white'
             }`}
           >
             <LayoutGrid className="h-3.5 w-3.5" />
@@ -138,8 +138,8 @@ export function MetaAdsDashboardView({
             onClick={() => setActiveTab('ads')}
             className={`inline-flex items-center gap-2 rounded-t-lg border-x border-t px-4 py-2.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
               activeTab === 'ads'
-                ? 'border-[#818CF8]/28 bg-[#110E35] text-[#C7D2FE]'
-                : 'border-transparent bg-[#0D0A2A]/70 text-[#94A3B8] hover:bg-[#161242] hover:text-white'
+                ? 'border-[#818CF8]/28 bg-[#0E3B82] text-[#C7D2FE]'
+                : 'border-transparent bg-[#0B3C96]/70 text-[#94A3B8] hover:bg-[#1D6CE0] hover:text-white'
             }`}
           >
             <SquarePlay className="h-3.5 w-3.5" />
@@ -149,7 +149,7 @@ export function MetaAdsDashboardView({
       </div>
 
       {/* Main Table Panel */}
-      <div className="mx-4 mb-4 flex flex-1 flex-col rounded-b-xl rounded-tr-xl border border-[#818CF8]/25 bg-[#110E35]/90 backdrop-blur-md">
+      <div className="mx-4 mb-4 flex flex-1 flex-col rounded-b-xl rounded-tr-xl border border-[#818CF8]/25 bg-[#0E3B82]/90 backdrop-blur-md">
         {/* Guided Banner directly above Toolbar */}
         <div className="flex flex-col justify-between gap-3 border-b border-[#818CF8]/22 bg-[#6366F1]/18 px-4 py-3 sm:flex-row sm:items-center">
           <div>
@@ -184,7 +184,7 @@ export function MetaAdsDashboardView({
             <button
               type="button"
               onClick={onEditCampaign}
-              className="inline-flex items-center gap-1.5 rounded-md border border-[#818CF8]/25 bg-[#181447] px-3 py-2 text-xs font-medium text-[#E2E8F0] hover:border-[#818CF8]/50 hover:bg-[#221C60] whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#818CF8]/25 bg-[#185AC0] px-3 py-2 text-xs font-medium text-[#E2E8F0] hover:border-[#818CF8]/50 hover:bg-[#185AC0] whitespace-nowrap shrink-0"
             >
               <Edit3 className="h-3.5 w-3.5" />
               <span>Edit Draft</span>
@@ -193,7 +193,7 @@ export function MetaAdsDashboardView({
             <button
               type="button"
               onClick={onClickCreate}
-              className="inline-flex items-center gap-1.5 rounded-md border border-[#818CF8]/20 bg-[#14103D] px-3 py-2 text-xs font-medium text-[#CBD5E1] hover:bg-[#1D1852] whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#818CF8]/20 bg-[#0E3B82] px-3 py-2 text-xs font-medium text-[#CBD5E1] hover:bg-[#1D6CE0] whitespace-nowrap shrink-0"
             >
               <Copy className="h-3.5 w-3.5" />
               <span>Duplicate</span>
@@ -203,7 +203,7 @@ export function MetaAdsDashboardView({
               <button
                 type="button"
                 onClick={() => onOpenPublishSheet()}
-                className="inline-flex items-center gap-1.5 rounded-md border border-[#34D399]/40 bg-[#10B981]/18 px-3 py-2 text-xs font-semibold text-[#6EE7B7] transition-colors hover:bg-[#10B981] hover:text-[#042F2E] whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 rounded-md border border-[#34D399]/40 bg-[#10B981]/18 px-3 py-2 text-xs font-semibold text-[#6EE7B7] transition-colors hover:bg-[#10B981] hover:text-[#0B3C96] whitespace-nowrap shrink-0"
               >
                 <BookOpen className="h-3.5 w-3.5" />
                 <span>{L('পাবলিশ শিট খুলুন', 'पब्लिश शीट खोलें', 'Open Publish Sheet')}</span>
@@ -233,7 +233,7 @@ export function MetaAdsDashboardView({
               <button
                 type="button"
                 onClick={() => onOpenSetupGuides('reporting')}
-                className="inline-flex items-center gap-1.5 rounded-md border border-[#818CF8]/28 bg-[#161242] px-3 py-1.5 text-xs font-semibold text-[#C7D2FE] transition-colors hover:border-[#818CF8] hover:text-white whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 rounded-md border border-[#818CF8]/28 bg-[#124899] px-3 py-1.5 text-xs font-semibold text-[#C7D2FE] transition-colors hover:border-[#818CF8] hover:text-white whitespace-nowrap shrink-0"
               >
                 <Settings className="h-3.5 w-3.5 text-[#A5B4FC]" />
                 <span>
@@ -245,7 +245,7 @@ export function MetaAdsDashboardView({
                 </span>
               </button>
             )}
-            <span className="hidden items-center gap-1.5 rounded-md border border-[#818CF8]/22 bg-[#161242] px-3 py-1.5 text-xs font-medium text-[#CBD5E1] xl:inline-flex">
+            <span className="hidden items-center gap-1.5 rounded-md border border-[#818CF8]/22 bg-[#124899] px-3 py-1.5 text-xs font-medium text-[#CBD5E1] xl:inline-flex">
               <Columns3 className="h-3.5 w-3.5 text-[#A5B4FC]" />
               <span>Columns: Performance</span>
             </span>
@@ -256,7 +256,7 @@ export function MetaAdsDashboardView({
         <div className="flex-1 overflow-x-auto">
           <table className="w-full border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-[#818CF8]/20 bg-[#0D0A2E]/90 text-[#94A3B8]">
+              <tr className="border-b border-[#818CF8]/20 bg-[#0B3C96]/90 text-[#94A3B8]">
                 <th className="w-16 px-3 py-2.5 font-semibold">Off / On</th>
                 <th className="min-w-[240px] px-3 py-2.5 font-semibold">
                   {activeTab === 'campaigns' ? 'Campaign' : activeTab === 'adsets' ? 'Ad set' : 'Ad'}
@@ -280,7 +280,7 @@ export function MetaAdsDashboardView({
                   return (
                     <tr
                       key={rec.id}
-                      className={`transition-colors hover:bg-[#1A164B]/80 ${isCurrent ? 'bg-[#6366F1]/12' : ''}`}
+                      className={`transition-colors hover:bg-[#1D6CE0]/80 ${isCurrent ? 'bg-[#6366F1]/12' : ''}`}
                     >
                       <td className="px-3 py-3">
                         <button
@@ -330,7 +330,7 @@ export function MetaAdsDashboardView({
                             <button
                               type="button"
                               onClick={() => onOpenPublishSheet(rec)}
-                              className="inline-flex items-center gap-1 rounded-md border border-[#34D399]/40 bg-[#10B981]/18 px-2.5 py-1 text-xs font-semibold text-[#6EE7B7] transition-colors hover:bg-[#10B981] hover:text-[#042F2E] whitespace-nowrap"
+                              className="inline-flex items-center gap-1 rounded-md border border-[#34D399]/40 bg-[#10B981]/18 px-2.5 py-1 text-xs font-semibold text-[#6EE7B7] transition-colors hover:bg-[#10B981] hover:text-[#0B3C96] whitespace-nowrap"
                             >
                               <BookOpen className="h-3 w-3" />
                               <span>{L('পাবলিশ শিট', 'पब्लिश शीट', 'Publish Sheet')}</span>

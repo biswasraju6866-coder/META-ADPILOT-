@@ -465,10 +465,10 @@ export function AdsReportingView({
   return (
     <div className="space-y-6">
       {/* SECTION 1: Step-by-Step Guide — Which Reports to Build in Real Meta Ads Reporting */}
-      <section data-voice-zone="suite-reporting-columns" className="rounded-xl border border-[#818CF8]/22 bg-[#110E35]/90 p-5">
-        <div className="flex flex-col justify-between gap-3 border-b border-[#818CF8]/18 pb-4 sm:flex-row sm:items-center">
+      <section data-voice-zone="suite-reporting-columns" className="rounded-xl border border-[#38BDF8]/22 bg-[#0E3B82]/90 p-5">
+        <div className="flex flex-col justify-between gap-3 border-b border-[#38BDF8]/18 pb-4 sm:flex-row sm:items-center">
           <div>
-            <p className="text-xs font-medium text-[#A5B4FC]">
+            <p className="text-xs font-medium text-[#7DD3FC]">
               {L(
                 'ধাপ ১ · Meta Ads Reporting সেটআপ গাইড',
                 'चरण 1 · Meta Ads Reporting सेटअप गाइड',
@@ -504,7 +504,7 @@ export function AdsReportingView({
               href="https://adsmanager.facebook.com/ads/manager/reporting/"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-md border border-[#818CF8]/30 bg-[#181447] px-3 py-1.5 text-xs font-semibold text-[#C7D2FE] transition-colors hover:border-[#818CF8] hover:bg-[#231D63] hover:text-white whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#38BDF8]/30 bg-[#124899] px-3 py-1.5 text-xs font-semibold text-[#BAE6FD] transition-colors hover:border-[#38BDF8] hover:bg-[#185AC0] hover:text-white whitespace-nowrap shrink-0"
             >
               <span>{L('Meta Ads Reporting খুলুন', 'Meta Ads Reporting खोलें', 'Open Meta Ads Reporting')}</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -552,8 +552,8 @@ export function AdsReportingView({
               ),
             },
           ].map((s) => (
-            <div key={s.num} className="rounded-lg bg-[#0C092B]/85 p-3.5">
-              <div className="font-mono text-xs font-semibold text-[#A5B4FC]">
+            <div key={s.num} className="rounded-lg bg-[#0B3C96]/85 p-3.5">
+              <div className="font-mono text-xs font-semibold text-[#7DD3FC]">
                 {s.num}. {s.title}
               </div>
               <p className="mt-1.5 text-xs leading-relaxed text-[#CBD5E1]">{s.desc}</p>
@@ -562,7 +562,7 @@ export function AdsReportingView({
         </div>
 
         {/* Interactive Column Checklist mirroring Meta Customize Panel */}
-        <div className="mt-5 border-t border-[#818CF8]/18 pt-4">
+        <div className="mt-5 border-t border-[#38BDF8]/18 pt-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-semibold text-[#F8FAFC]">
               {L(
@@ -586,14 +586,14 @@ export function AdsReportingView({
                   onClick={() => toggleCheckedCol(col.id)}
                   className={`flex items-start gap-2.5 rounded-lg border p-3 text-left transition-colors ${
                     checked
-                      ? 'border-[#6366F1]/55 bg-[#19154D]/90'
-                      : 'border-[#818CF8]/18 bg-[#0D0A2E]/70 hover:border-[#818CF8]/40'
+                      ? 'border-[#0EA5E9]/55 bg-[#124899]/90'
+                      : 'border-[#38BDF8]/18 bg-[#0B3C96]/70 hover:border-[#38BDF8]/40'
                   }`}
                 >
                   <span
                     className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
                       checked
-                        ? 'border-[#6366F1] bg-[#6366F1] text-white'
+                        ? 'border-[#0EA5E9] bg-[#0EA5E9] text-white'
                         : 'border-[#64748B] bg-transparent'
                     }`}
                   >
@@ -621,8 +621,8 @@ export function AdsReportingView({
       </section>
 
       {/* SECTION 2: Submit Report (CSV Upload / Manual Entry / Sample) */}
-      <section data-voice-zone="suite-reporting-submit" className="rounded-xl border border-[#818CF8]/22 bg-[#110E35]/90 p-5">
-        <div className="flex flex-col justify-between gap-4 border-b border-[#818CF8]/18 pb-4 lg:flex-row lg:items-center">
+      <section data-voice-zone="suite-reporting-submit" className="rounded-xl border border-[#38BDF8]/22 bg-[#0E3B82]/90 p-5">
+        <div className="flex flex-col justify-between gap-4 border-b border-[#38BDF8]/18 pb-4 lg:flex-row lg:items-center">
           <div>
             <p className="text-xs font-medium text-[#6EE7B7]">
               {L(
@@ -651,7 +651,7 @@ export function AdsReportingView({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 rounded-md bg-[#6366F1] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#4F46E5] whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-md canva-wave-btn px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#2563EB] whitespace-nowrap shrink-0"
             >
               <Upload className="h-3.5 w-3.5" />
               <span>{L('রিপোর্ট CSV আপলোড করুন', 'रिपोर्ट CSV अपलोड करें', 'Upload Report CSV')}</span>
@@ -659,7 +659,7 @@ export function AdsReportingView({
             <button
               type="button"
               onClick={() => setManualOpen((p) => !p)}
-              className="inline-flex items-center gap-1.5 rounded-md border border-[#818CF8]/30 bg-[#181447] px-3 py-2 text-xs font-semibold text-[#E0E7FF] transition-colors hover:bg-[#231D63] whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#38BDF8]/30 bg-[#124899] px-3 py-2 text-xs font-semibold text-[#E0F7FA] transition-colors hover:bg-[#185AC0] whitespace-nowrap shrink-0"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>{L('হাতে লিখে যোগ করুন', 'मैनुअल एंट्री जोड़ें', 'Add Ad Row Manually')}</span>
@@ -667,7 +667,7 @@ export function AdsReportingView({
             <button
               type="button"
               onClick={handleDownloadTemplate}
-              className="inline-flex items-center gap-1.5 rounded-md border border-[#818CF8]/25 bg-[#14103D] px-3 py-2 text-xs font-medium text-[#CBD5E1] transition-colors hover:bg-[#1E1957] hover:text-white whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#38BDF8]/25 bg-[#0E3B82] px-3 py-2 text-xs font-medium text-[#CBD5E1] transition-colors hover:bg-[#185AC0] hover:text-white whitespace-nowrap shrink-0"
             >
               <Download className="h-3.5 w-3.5" />
               <span>{L('CSV টেমপ্লেট', 'CSV टेम्पलेट', 'CSV Template')}</span>
@@ -690,7 +690,7 @@ export function AdsReportingView({
             <select
               value={currency}
               onChange={(e) => onCurrencyChange(e.target.value as CurrencyCode)}
-              className="mt-1 rounded-md border border-[#818CF8]/28 bg-[#0B092A] px-3 py-2 text-xs font-medium text-[#F8FAFC]"
+              className="mt-1 rounded-md border border-[#38BDF8]/28 bg-[#0B3C96] px-3 py-2 text-xs font-medium text-[#F8FAFC]"
             >
               <option value="INR">INR (₹)</option>
               <option value="BDT">BDT (৳)</option>
@@ -716,7 +716,7 @@ export function AdsReportingView({
               value={targetCpl}
               onChange={(e) => onTargetCplChange(e.target.value)}
               placeholder={currency === 'USD' ? 'e.g. 4.00' : 'e.g. 50'}
-              className="font-mono mt-1 w-56 rounded-md border border-[#818CF8]/28 bg-[#0B092A] px-3 py-2 text-xs text-[#F8FAFC] placeholder:text-[#64748B]"
+              className="font-mono mt-1 w-56 rounded-md border border-[#38BDF8]/28 bg-[#0B3C96] px-3 py-2 text-xs text-[#F8FAFC] placeholder:text-[#64748B]"
             />
           </label>
 
@@ -769,9 +769,9 @@ export function AdsReportingView({
         )}
 
         {/* Direct Copy-Paste Empty Box */}
-        <div className="mt-4 rounded-xl border border-[#818CFD]/30 bg-[#0B092A] p-4">
+        <div className="mt-4 rounded-xl border border-[#818CFD]/30 bg-[#0B3C96] p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <label className="text-xs font-bold text-[#E0E7FF]">
+            <label className="text-xs font-bold text-[#E0F7FA]">
               {L(
                 'এখানে আপনার পুরো রিপোর্ট (টেক্সট / CSV) কপি-পেস্ট করুন',
                 'यहाँ अपनी पूरी रिपोर्ट (टेक्स्ट / CSV) कॉपी-पेस्ट करें',
@@ -797,7 +797,7 @@ export function AdsReportingView({
               'पूरी रिपोर्ट कॉपी करके यहाँ पेस्ट करें—कोई अलग बॉक्स भरने की ज़रूरत नहीं...',
               'Paste your full report here—no need to fill out individual boxes...'
             )}
-            className="mt-2.5 w-full rounded-lg border border-[#818CFD]/30 bg-[#110E35] p-3 font-mono text-xs text-[#F8FAFC] placeholder:text-[#64748B] focus:border-[#818CFD] focus:outline-none"
+            className="mt-2.5 w-full rounded-lg border border-[#818CFD]/30 bg-[#0E3B82] p-3 font-mono text-xs text-[#F8FAFC] placeholder:text-[#64748B] focus:border-[#818CFD] focus:outline-none"
           />
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
             <span className="text-[11px] text-[#94A3B8]">
@@ -851,9 +851,9 @@ export function AdsReportingView({
         {manualOpen && (
           <form
             onSubmit={handleAddManualRow}
-            className="mt-4 space-y-3 rounded-lg border border-[#818CF8]/25 bg-[#0B092A] p-4"
+            className="mt-4 space-y-3 rounded-lg border border-[#38BDF8]/25 bg-[#0B3C96] p-4"
           >
-            <div className="text-xs font-bold text-[#E0E7FF]">
+            <div className="text-xs font-bold text-[#E0F7FA]">
               {L(
                 'আপনার Ads Manager দেখে নিচের সংখ্যাগুলো বসান (CPC, CPL, CTR, Frequency নিজে থেকেই হিসাব হবে)',
                 'अपने Ads Manager से संख्याएं भरें (CPC, CPL, CTR, Frequency अपने आप निकलेंगे)',
@@ -868,7 +868,7 @@ export function AdsReportingView({
                   value={mCampaign}
                   onChange={(e) => setMCampaign(e.target.value)}
                   placeholder="e.g. Leads_Kolkata"
-                  className="mt-1 rounded-md border border-[#818CF8]/28 bg-[#110E35] px-3 py-2 text-xs text-[#F8FAFC]"
+                  className="mt-1 rounded-md border border-[#38BDF8]/28 bg-[#0E3B82] px-3 py-2 text-xs text-[#F8FAFC]"
                 />
               </label>
               <label className="flex flex-col text-[11px] text-[#94A3B8]">
@@ -878,7 +878,7 @@ export function AdsReportingView({
                   value={mAdSet}
                   onChange={(e) => setMAdSet(e.target.value)}
                   placeholder="e.g. Broad_18_35"
-                  className="mt-1 rounded-md border border-[#818CF8]/28 bg-[#110E35] px-3 py-2 text-xs text-[#F8FAFC]"
+                  className="mt-1 rounded-md border border-[#38BDF8]/28 bg-[#0E3B82] px-3 py-2 text-xs text-[#F8FAFC]"
                 />
               </label>
               <label className="flex flex-col text-[11px] text-[#94A3B8]">
@@ -889,7 +889,7 @@ export function AdsReportingView({
                   value={mAdName}
                   onChange={(e) => setMAdName(e.target.value)}
                   placeholder="e.g. Ad01_VideoOffer"
-                  className="mt-1 rounded-md border border-[#818CF8]/28 bg-[#110E35] px-3 py-2 text-xs text-[#F8FAFC]"
+                  className="mt-1 rounded-md border border-[#38BDF8]/28 bg-[#0E3B82] px-3 py-2 text-xs text-[#F8FAFC]"
                 />
               </label>
             </div>
@@ -904,7 +904,7 @@ export function AdsReportingView({
                   value={mSpend}
                   onChange={(e) => setMSpend(e.target.value)}
                   placeholder="1200"
-                  className="font-mono mt-1 rounded-md border border-[#818CF8]/28 bg-[#110E35] px-3 py-2 text-xs text-[#F8FAFC]"
+                  className="font-mono mt-1 rounded-md border border-[#38BDF8]/28 bg-[#0E3B82] px-3 py-2 text-xs text-[#F8FAFC]"
                 />
               </label>
               <label className="flex flex-col text-[11px] text-[#94A3B8]">
@@ -915,7 +915,7 @@ export function AdsReportingView({
                   value={mImpressions}
                   onChange={(e) => setMImpressions(e.target.value)}
                   placeholder="14000"
-                  className="font-mono mt-1 rounded-md border border-[#818CF8]/28 bg-[#110E35] px-3 py-2 text-xs text-[#F8FAFC]"
+                  className="font-mono mt-1 rounded-md border border-[#38BDF8]/28 bg-[#0E3B82] px-3 py-2 text-xs text-[#F8FAFC]"
                 />
               </label>
               <label className="flex flex-col text-[11px] text-[#94A3B8]">
@@ -926,7 +926,7 @@ export function AdsReportingView({
                   value={mReach}
                   onChange={(e) => setMReach(e.target.value)}
                   placeholder="9500"
-                  className="font-mono mt-1 rounded-md border border-[#818CF8]/28 bg-[#110E35] px-3 py-2 text-xs text-[#F8FAFC]"
+                  className="font-mono mt-1 rounded-md border border-[#38BDF8]/28 bg-[#0E3B82] px-3 py-2 text-xs text-[#F8FAFC]"
                 />
               </label>
               <label className="flex flex-col text-[11px] text-[#94A3B8]">
@@ -937,7 +937,7 @@ export function AdsReportingView({
                   value={mClicks}
                   onChange={(e) => setMClicks(e.target.value)}
                   placeholder="280"
-                  className="font-mono mt-1 rounded-md border border-[#818CF8]/28 bg-[#110E35] px-3 py-2 text-xs text-[#F8FAFC]"
+                  className="font-mono mt-1 rounded-md border border-[#38BDF8]/28 bg-[#0E3B82] px-3 py-2 text-xs text-[#F8FAFC]"
                 />
               </label>
               <label className="flex flex-col text-[11px] text-[#94A3B8]">
@@ -948,7 +948,7 @@ export function AdsReportingView({
                   value={mResults}
                   onChange={(e) => setMResults(e.target.value)}
                   placeholder="32"
-                  className="font-mono mt-1 rounded-md border border-[#818CF8]/28 bg-[#110E35] px-3 py-2 text-xs text-[#F8FAFC]"
+                  className="font-mono mt-1 rounded-md border border-[#38BDF8]/28 bg-[#0E3B82] px-3 py-2 text-xs text-[#F8FAFC]"
                 />
               </label>
               <label className="flex flex-col text-[11px] text-[#94A3B8]">
@@ -960,7 +960,7 @@ export function AdsReportingView({
                   value={mRevenue}
                   onChange={(e) => setMRevenue(e.target.value)}
                   placeholder="0"
-                  className="font-mono mt-1 rounded-md border border-[#818CF8]/28 bg-[#110E35] px-3 py-2 text-xs text-[#F8FAFC]"
+                  className="font-mono mt-1 rounded-md border border-[#38BDF8]/28 bg-[#0E3B82] px-3 py-2 text-xs text-[#F8FAFC]"
                 />
               </label>
             </div>
@@ -968,13 +968,13 @@ export function AdsReportingView({
               <button
                 type="button"
                 onClick={() => setManualOpen(false)}
-                className="rounded-md border border-[#818CF8]/25 px-3 py-1.5 text-xs font-medium text-[#CBD5E1] hover:bg-[#1B174D]"
+                className="rounded-md border border-[#38BDF8]/25 px-3 py-1.5 text-xs font-medium text-[#CBD5E1] hover:bg-[#1D6CE0]"
               >
                 {L('বাতিল', 'रद्द करें', 'Cancel')}
               </button>
               <button
                 type="submit"
-                className="rounded-md bg-[#6366F1] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#4F46E5]"
+                className="rounded-md canva-wave-btn px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#2563EB]"
               >
                 {L('অ্যাড যোগ করে বিশ্লেষণ করুন', 'जोड़ें और विश्लेषण करें', 'Add & Analyze Row')}
               </button>
@@ -984,8 +984,8 @@ export function AdsReportingView({
 
         {/* EMPTY STATE OR POPULATED RESULTS */}
         {summary.rowCount === 0 ? (
-          <div className="mt-5 rounded-lg border border-dashed border-[#818CF8]/30 bg-[#0B092A]/70 px-6 py-10 text-center">
-            <FileSpreadsheet className="mx-auto h-9 w-9 text-[#818CF8]/70" />
+          <div className="mt-5 rounded-lg border border-dashed border-[#38BDF8]/30 bg-[#0B3C96]/70 px-6 py-10 text-center">
+            <FileSpreadsheet className="mx-auto h-9 w-9 text-[#38BDF8]/70" />
             <h3 className="mt-3 text-sm font-bold text-[#F8FAFC]">
               {L(
                 'এখনো কোনো Ads Report জমা দেওয়া হয়নি',
@@ -1043,7 +1043,7 @@ export function AdsReportingView({
                     summary.avgFrequency !== null && summary.avgFrequency >= 3.2 ? 'warn' : 'neutral',
                 },
               ].map((kpi) => (
-                <div key={kpi.label} className="rounded-lg border border-[#818CF8]/20 bg-[#0D0A2E] p-3.5">
+                <div key={kpi.label} className="rounded-lg border border-[#38BDF8]/20 bg-[#0B3C96] p-3.5">
                   <div className="text-[11px] font-medium text-[#94A3B8]">{kpi.label}</div>
                   <div
                     className={`mt-1 font-mono text-lg font-bold tabular-nums ${
@@ -1069,7 +1069,7 @@ export function AdsReportingView({
             )}
 
             {aiReview && (
-              <div className="rounded-xl border border-[#34D399]/35 bg-[#0D1E26]/90 p-5">
+              <div className="rounded-xl border border-[#34D399]/35 bg-[#0E3B82]/90 p-5">
                 <div className="flex items-center gap-2 text-sm font-bold text-[#6EE7B7]">
                   <Sparkles className="h-4 w-4 shrink-0" />
                   <span>
@@ -1083,11 +1083,11 @@ export function AdsReportingView({
                 <p className="mt-2 text-xs leading-relaxed text-[#E2E8F0]">{aiReview.executiveVerdict}</p>
 
                 <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <div className="rounded-lg bg-[#09131A] p-3.5">
-                    <div className="text-xs font-semibold text-[#A5B4FC]">CPC & CTR Diagnosis</div>
+                  <div className="rounded-lg bg-[#0B3C96] p-3.5">
+                    <div className="text-xs font-semibold text-[#7DD3FC]">CPC & CTR Diagnosis</div>
                     <p className="mt-1 text-xs leading-relaxed text-[#CBD5E1]">{aiReview.cpcHealth}</p>
                   </div>
-                  <div className="rounded-lg bg-[#09131A] p-3.5">
+                  <div className="rounded-lg bg-[#0B3C96] p-3.5">
                     <div className="text-xs font-semibold text-[#6EE7B7]">CPL & Conversion Diagnosis</div>
                     <p className="mt-1 text-xs leading-relaxed text-[#CBD5E1]">{aiReview.cplHealth}</p>
                   </div>
@@ -1115,7 +1115,7 @@ export function AdsReportingView({
                     </ul>
                   </div>
                   <div>
-                    <h4 className="text-xs font-bold text-[#C7D2FE]">
+                    <h4 className="text-xs font-bold text-[#BAE6FD]">
                       {L('আগামী ৪৮ ঘণ্টার কাজ', 'अगले 48 घंटे के कदम', 'Next 48 Hours in Meta')}
                     </h4>
                     <ol className="mt-1.5 space-y-1.5 text-xs text-[#CBD5E1]">
@@ -1131,10 +1131,10 @@ export function AdsReportingView({
             )}
 
             {/* High-Density Per-Ad Diagnostic Table */}
-            <div className="overflow-x-auto rounded-lg border border-[#818CF8]/20">
+            <div className="overflow-x-auto rounded-lg border border-[#38BDF8]/20">
               <table className="w-full border-collapse text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#818CF8]/20 bg-[#0D0A2E] text-[#94A3B8]">
+                  <tr className="border-b border-[#38BDF8]/20 bg-[#0B3C96] text-[#94A3B8]">
                     <th className="min-w-[180px] px-3 py-2.5 font-semibold">Ad / Campaign</th>
                     <th className="px-3 py-2.5 text-right font-semibold">Spend</th>
                     <th className="px-3 py-2.5 text-right font-semibold">CPC</th>
@@ -1146,9 +1146,9 @@ export function AdsReportingView({
                     <th className="w-10 px-2 py-2.5" aria-label="Remove row" />
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#818CF8]/15 bg-[#110E35]/60">
+                <tbody className="divide-y divide-[#38BDF8]/15 bg-[#0E3B82]/60">
                   {summary.evaluatedRows.map((row) => (
-                    <tr key={row.id} className="hover:bg-[#19154B]/70">
+                    <tr key={row.id} className="hover:bg-[#1D6CE0]/70">
                       <td className="px-3 py-3">
                         <div className="font-semibold text-[#F8FAFC]">{row.adName}</div>
                         <div className="mt-0.5 text-[11px] text-[#94A3B8]">
@@ -1209,7 +1209,7 @@ export function AdsReportingView({
                 {summary.evaluatedRows.map((row) => (
                   <div
                     key={`act_${row.id}`}
-                    className="rounded-lg border border-[#818CF8]/22 bg-[#0D0A2E]/90 p-4"
+                    className="rounded-lg border border-[#38BDF8]/22 bg-[#0B3C96]/90 p-4"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-xs font-bold text-[#F8FAFC]">{row.adName}</span>
@@ -1218,12 +1218,12 @@ export function AdsReportingView({
                     <p className="mt-2 text-xs leading-relaxed text-[#CBD5E1]">
                       {L(row.verdictReasonBn, row.verdictReasonHi, row.verdictReasonEn)}
                     </p>
-                    <div className="mt-2.5 flex items-start gap-1.5 text-xs font-medium text-[#E0E7FF]">
-                      <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#A5B4FC]" />
+                    <div className="mt-2.5 flex items-start gap-1.5 text-xs font-medium text-[#E0F7FA]">
+                      <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#7DD3FC]" />
                       <span>{L(row.nextActionBn, row.nextActionHi, row.nextActionEn)}</span>
                     </div>
                     <div className="mt-2 flex items-center gap-1.5 text-[11px] text-[#94A3B8]">
-                      <Compass className="h-3 w-3 shrink-0 text-[#818CF8]" />
+                      <Compass className="h-3 w-3 shrink-0 text-[#38BDF8]" />
                       <span>{row.whereInMeta}</span>
                     </div>
                   </div>
@@ -1232,7 +1232,7 @@ export function AdsReportingView({
             </div>
 
             {/* Quick Ask Coach CTA */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#818CF8]/18 pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#38BDF8]/18 pt-4">
               <span className="text-xs text-[#CBD5E1]">
                 {L(
                   'রিপোর্ট নিয়ে আরও প্রশ্ন আছে? ডান পাশের AI কোচ আপনার এই রিপোর্টের সব সংখ্যা পড়তে পারে।',
@@ -1251,7 +1251,7 @@ export function AdsReportingView({
                     )
                   )
                 }
-                className="inline-flex items-center gap-1.5 rounded-md border border-[#818CF8]/35 bg-[#1B174D] px-3.5 py-2 text-xs font-semibold text-[#E0E7FF] hover:bg-[#262068] whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 rounded-md border border-[#38BDF8]/35 bg-[#124899] px-3.5 py-2 text-xs font-semibold text-[#E0F7FA] hover:bg-[#1D6CE0] whitespace-nowrap shrink-0"
               >
                 <Sparkles className="h-3.5 w-3.5" />
                 <span>{L('AI কোচকে জিজ্ঞাসা করুন', 'AI कोच से पूछें', 'Ask AI Coach About This Report')}</span>
@@ -1262,7 +1262,7 @@ export function AdsReportingView({
 
         {/* Retargeting & Next-Step Setup Generator (Auto-generated from Report) */}
         {(rows.length > 0 || pastedReportText.trim().length > 0) && (
-          <div className="mt-5 rounded-xl border border-[#F59E0B]/35 bg-[#110E35]/95 p-5 space-y-4">
+          <div className="mt-5 rounded-xl border border-[#F59E0B]/35 bg-[#0E3B82]/95 p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 className="text-sm font-bold text-[#FDE68A]">
@@ -1284,12 +1284,12 @@ export function AdsReportingView({
 
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               {/* Card A: Next Campaign / Scale Setup */}
-              <div className="rounded-lg border border-[#818CF8]/25 bg-[#0B092A] p-4 space-y-3">
-                <div className="text-xs font-bold text-[#A5B4FC]">
+              <div className="rounded-lg border border-[#38BDF8]/25 bg-[#0B3C96] p-4 space-y-3">
+                <div className="text-xs font-bold text-[#7DD3FC]">
                   {L('১. নতুন স্কেলিং ক্যাম্পেইন সেটআপ', '1. नया स्केलिंग कैंपेन सेटअप', '1. Next Scaling Campaign Setup')}
                 </div>
                 <div className="space-y-2 text-xs">
-                  <div className="flex items-center justify-between gap-2 rounded border border-[#818CF8]/20 bg-[#110E35] px-3 py-2">
+                  <div className="flex items-center justify-between gap-2 rounded border border-[#38BDF8]/20 bg-[#0E3B82] px-3 py-2">
                     <div>
                       <span className="text-[#94A3B8]">Campaign: </span>
                       <span className="font-semibold text-white">SCALE_WINNERS_{currency}_V2</span>
@@ -1297,12 +1297,12 @@ export function AdsReportingView({
                     <button
                       type="button"
                       onClick={() => navigator.clipboard?.writeText(`SCALE_WINNERS_${currency}_V2`)}
-                      className="rounded bg-[#1B174D] px-2 py-1 text-[11px] font-semibold text-[#C7D2FE] hover:bg-[#262068]"
+                      className="rounded bg-[#124899] px-2 py-1 text-[11px] font-semibold text-[#BAE6FD] hover:bg-[#1D6CE0]"
                     >
                       {L('কপি', 'कॉपी', 'Copy')}
                     </button>
                   </div>
-                  <div className="flex items-center justify-between gap-2 rounded border border-[#818CF8]/20 bg-[#110E35] px-3 py-2">
+                  <div className="flex items-center justify-between gap-2 rounded border border-[#38BDF8]/20 bg-[#0E3B82] px-3 py-2">
                     <div>
                       <span className="text-[#94A3B8]">Ad Set: </span>
                       <span className="font-semibold text-white">Broad_Winners_Only_Test</span>
@@ -1310,7 +1310,7 @@ export function AdsReportingView({
                     <button
                       type="button"
                       onClick={() => navigator.clipboard?.writeText('Broad_Winners_Only_Test')}
-                      className="rounded bg-[#1B174D] px-2 py-1 text-[11px] font-semibold text-[#C7D2FE] hover:bg-[#262068]"
+                      className="rounded bg-[#124899] px-2 py-1 text-[11px] font-semibold text-[#BAE6FD] hover:bg-[#1D6CE0]"
                     >
                       {L('কপি', 'कॉपी', 'Copy')}
                     </button>
@@ -1326,12 +1326,12 @@ export function AdsReportingView({
               </div>
 
               {/* Card B: Retargeting Campaign Setup */}
-              <div className="rounded-lg border border-[#F59E0B]/30 bg-[#0B092A] p-4 space-y-3">
+              <div className="rounded-lg border border-[#F59E0B]/30 bg-[#0B3C96] p-4 space-y-3">
                 <div className="text-xs font-bold text-[#FCD34D]">
                   {L('২. রিটার্গেটিং ক্যাম্পেইন সেটআপ (Retargeting)', '2. रीटारगेटिंग कैंपेन सेटअप', '2. Retargeting Campaign Setup')}
                 </div>
                 <div className="space-y-2 text-xs">
-                  <div className="flex items-center justify-between gap-2 rounded border border-[#818CF8]/20 bg-[#110E35] px-3 py-2">
+                  <div className="flex items-center justify-between gap-2 rounded border border-[#38BDF8]/20 bg-[#0E3B82] px-3 py-2">
                     <div>
                       <span className="text-[#94A3B8]">Campaign: </span>
                       <span className="font-semibold text-white">RETARGET_WARM_30D_{currency}</span>
@@ -1339,12 +1339,12 @@ export function AdsReportingView({
                     <button
                       type="button"
                       onClick={() => navigator.clipboard?.writeText(`RETARGET_WARM_30D_${currency}`)}
-                      className="rounded bg-[#1B174D] px-2 py-1 text-[11px] font-semibold text-[#C7D2FE] hover:bg-[#262068]"
+                      className="rounded bg-[#124899] px-2 py-1 text-[11px] font-semibold text-[#BAE6FD] hover:bg-[#1D6CE0]"
                     >
                       {L('কপি', 'कॉपी', 'Copy')}
                     </button>
                   </div>
-                  <div className="flex items-center justify-between gap-2 rounded border border-[#818CF8]/20 bg-[#110E35] px-3 py-2">
+                  <div className="flex items-center justify-between gap-2 rounded border border-[#38BDF8]/20 bg-[#0E3B82] px-3 py-2">
                     <div className="truncate">
                       <span className="text-[#94A3B8]">Audience: </span>
                       <span className="font-semibold text-white">IG/FB Engagers + 50% Video Viewers (30D)</span>
@@ -1352,12 +1352,12 @@ export function AdsReportingView({
                     <button
                       type="button"
                       onClick={() => navigator.clipboard?.writeText('IG/FB Engagers + 50% Video Viewers (30D)')}
-                      className="rounded bg-[#1B174D] px-2 py-1 text-[11px] font-semibold text-[#C7D2FE] hover:bg-[#262068] shrink-0"
+                      className="rounded bg-[#124899] px-2 py-1 text-[11px] font-semibold text-[#BAE6FD] hover:bg-[#1D6CE0] shrink-0"
                     >
                       {L('কপি', 'कॉपी', 'Copy')}
                     </button>
                   </div>
-                  <div className="flex items-center justify-between gap-2 rounded border border-[#818CF8]/20 bg-[#110E35] px-3 py-2">
+                  <div className="flex items-center justify-between gap-2 rounded border border-[#38BDF8]/20 bg-[#0E3B82] px-3 py-2">
                     <div className="truncate">
                       <span className="text-[#94A3B8]">Ad Copy: </span>
                       <span className="font-semibold text-white">
@@ -1379,7 +1379,7 @@ export function AdsReportingView({
                           )
                         )
                       }
-                      className="rounded bg-[#1B174D] px-2 py-1 text-[11px] font-semibold text-[#C7D2FE] hover:bg-[#262068] shrink-0"
+                      className="rounded bg-[#124899] px-2 py-1 text-[11px] font-semibold text-[#BAE6FD] hover:bg-[#1D6CE0] shrink-0"
                     >
                       {L('কপি', 'कॉपी', 'Copy')}
                     </button>
@@ -1395,7 +1395,7 @@ export function AdsReportingView({
               </div>
             </div>
 
-            <div className="border-t border-[#818CF8]/20 pt-4 space-y-3">
+            <div className="border-t border-[#38BDF8]/20 pt-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="text-xs font-bold text-white">
                   {L(
@@ -1438,7 +1438,7 @@ export function AdsReportingView({
                     if (onCreateCampaignFromReport) onCreateCampaignFromReport('lookalike', msg);
                     else onAskCoach(L(`এই রিপোর্ট অনুযায়ী একটি সম্পূর্ণ Lookalike (1%–2%) Campaign তৈরি করে দাও।`, `इस रिपोर्ट के आधार पर एक Lookalike Campaign बनाएं।`, `Create a full Lookalike Campaign based on this report.`));
                   }}
-                  className="rounded border border-[#818CF8]/40 bg-[#6366F1]/15 px-2.5 py-1 font-semibold text-[#C7D2FE] hover:bg-[#6366F1]/25 transition-colors"
+                  className="rounded border border-[#38BDF8]/40 bg-[#0EA5E9]/15 px-2.5 py-1 font-semibold text-[#BAE6FD] hover:bg-[#0EA5E9]/25 transition-colors"
                 >
                   Lookalike
                 </button>
@@ -1449,7 +1449,7 @@ export function AdsReportingView({
                     if (onCreateCampaignFromReport) onCreateCampaignFromReport('scale', msg);
                     else onAskCoach(L(`এই রিপোর্ট অনুযায়ী একটি সম্পূর্ণ Scaling Campaign তৈরি করে দাও।`, `इस रिपोर्ट के आधार पर एक Scaling Campaign बनाएं।`, `Create a full Scaling Campaign based on this report.`));
                   }}
-                  className="rounded border border-[#818CF8]/30 bg-[#1B174D] px-2.5 py-1 font-semibold text-[#E0E7FF] hover:bg-[#262068] transition-colors"
+                  className="rounded border border-[#38BDF8]/30 bg-[#124899] px-2.5 py-1 font-semibold text-[#E0F7FA] hover:bg-[#1D6CE0] transition-colors"
                 >
                   Scaling
                 </button>

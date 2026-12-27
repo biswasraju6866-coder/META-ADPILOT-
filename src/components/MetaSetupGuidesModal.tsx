@@ -74,11 +74,11 @@ export function MetaSetupGuidesModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="meta-setup-guides-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#040214]/80 p-3 backdrop-blur-xs sm:p-5"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B3C96]/80 p-3 backdrop-blur-xs sm:p-5"
     >
-      <div className="flex max-h-[92vh] w-full max-w-[960px] flex-col overflow-hidden rounded-2xl border border-[#818CF8]/30 bg-[#110E35] text-[#F8FAFC] shadow-[0_28px_72px_rgba(0,0,0,0.72)]">
+      <div className="flex max-h-[92vh] w-full max-w-[960px] flex-col overflow-hidden rounded-2xl border border-[#38BDF8]/30 bg-[#0E3B82] text-[#F8FAFC] shadow-[0_28px_72px_rgba(0,0,0,0.72)]">
         {/* Header */}
-        <div className="flex items-start justify-between gap-3 border-b border-[#818CF8]/22 bg-[#0D0A2E] px-5 py-4">
+        <div className="flex items-start justify-between gap-3 border-b border-[#38BDF8]/22 bg-[#0B3C96] px-5 py-4">
           <div>
             <h2 id="meta-setup-guides-title" className="text-base font-bold text-white sm:text-lg">
               {L(
@@ -99,14 +99,14 @@ export function MetaSetupGuidesModal({
             type="button"
             onClick={onClose}
             aria-label="Close guides"
-            className="rounded-md p-1.5 text-[#94A3B8] hover:bg-[#1E1957] hover:text-white"
+            className="rounded-md p-1.5 text-[#94A3B8] hover:bg-[#185AC0] hover:text-white"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
         {/* Tab Bar */}
-        <div className="flex flex-wrap items-center gap-1.5 border-b border-[#818CF8]/20 bg-[#0B092A]/90 px-4 py-2.5">
+        <div className="flex flex-wrap items-center gap-1.5 border-b border-[#38BDF8]/20 bg-[#0B3C96]/90 px-4 py-2.5">
           {(
             [
               {
@@ -140,8 +140,8 @@ export function MetaSetupGuidesModal({
                 onClick={() => setActiveTab(tab.id)}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
                   active
-                    ? 'bg-[#6366F1] text-white'
-                    : 'border border-[#818CF8]/20 bg-[#161242]/70 text-[#CBD5E1] hover:border-[#818CF8]/50 hover:text-white'
+                    ? 'bg-[#0EA5E9] text-white'
+                    : 'border border-[#38BDF8]/20 bg-[#0E3B82]/70 text-[#CBD5E1] hover:border-[#38BDF8]/50 hover:text-white'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -155,7 +155,7 @@ export function MetaSetupGuidesModal({
         <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
           {activeTab === 'reporting' && (
             <>
-              <div className="rounded-xl border border-[#818CF8]/28 bg-[#0B092A]/90 p-4">
+              <div className="rounded-xl border border-[#38BDF8]/28 bg-[#0B3C96]/90 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h3 className="text-sm font-bold text-[#F8FAFC]">
@@ -176,7 +176,7 @@ export function MetaSetupGuidesModal({
                   <button
                     type="button"
                     onClick={() => handleCopy('all-cols', allColumnsText)}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-[#818CF8]/35 bg-[#161242] px-3 py-1.5 text-xs font-semibold text-[#E0E7FF] hover:bg-[#6366F1] hover:text-white"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-[#38BDF8]/35 bg-[#0E3B82] px-3 py-1.5 text-xs font-semibold text-[#E0F7FA] hover:bg-[#0EA5E9] hover:text-white"
                   >
                     {copiedId === 'all-cols' ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                     <span>
@@ -191,11 +191,11 @@ export function MetaSetupGuidesModal({
                   {columns.map((col) => (
                     <div
                       key={col.columnName}
-                      className="rounded-lg border border-[#818CF8]/20 bg-[#161242]/65 p-3"
+                      className="rounded-lg border border-[#38BDF8]/20 bg-[#0E3B82]/65 p-3"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-bold text-[#F8FAFC]">{col.columnName}</span>
-                        <span className="rounded bg-[#0B092A] px-1.5 py-0.5 text-[10px] font-semibold text-[#A5B4FC]">
+                        <span className="rounded bg-[#0B3C96] px-1.5 py-0.5 text-[10px] font-semibold text-[#7DD3FC]">
                           {col.category}
                         </span>
                       </div>
@@ -232,7 +232,7 @@ export function MetaSetupGuidesModal({
               {recipes.map((recipe) => (
                 <div
                   key={recipe.id}
-                  className="rounded-xl border border-[#818CF8]/25 bg-[#0B092A]/90 p-4"
+                  className="rounded-xl border border-[#38BDF8]/25 bg-[#0B3C96]/90 p-4"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
@@ -241,7 +241,7 @@ export function MetaSetupGuidesModal({
                         <span
                           className={`rounded px-2 py-0.5 text-[10px] font-bold ${
                             recipe.badge === 'Retargeting'
-                              ? 'bg-[#6366F1]/25 text-[#C7D2FE]'
+                              ? 'bg-[#0EA5E9]/25 text-[#BAE6FD]'
                               : recipe.badge === 'Lookalike'
                                 ? 'bg-[#10B981]/20 text-[#6EE7B7]'
                                 : 'bg-[#F59E0B]/20 text-[#FCD34D]'
@@ -257,7 +257,7 @@ export function MetaSetupGuidesModal({
                     <button
                       type="button"
                       onClick={() => handleCopy(recipe.id, recipe.suggestedName)}
-                      className="inline-flex items-center gap-1.5 rounded-md border border-[#818CF8]/30 bg-[#161242] px-2.5 py-1 text-[11px] font-semibold text-[#C7D2FE] hover:bg-[#6366F1] hover:text-white"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-[#38BDF8]/30 bg-[#0E3B82] px-2.5 py-1 text-[11px] font-semibold text-[#BAE6FD] hover:bg-[#0EA5E9] hover:text-white"
                     >
                       {copiedId === recipe.id ? (
                         <Check className="h-3 w-3" />
@@ -271,14 +271,14 @@ export function MetaSetupGuidesModal({
                   <ol className="mt-3 space-y-1.5 text-xs leading-relaxed text-[#E2E8F0]">
                     {recipe.clickSteps.map((step, i) => (
                       <li key={i} className="flex items-start gap-2">
-                        <span className="font-mono-num flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#6366F1]/25 text-[10px] font-bold text-[#C7D2FE] mt-0.5">
+                        <span className="font-mono-num flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#0EA5E9]/25 text-[10px] font-bold text-[#BAE6FD] mt-0.5">
                           {i + 1}
                         </span>
                         <span>{step}</span>
                       </li>
                     ))}
                   </ol>
-                  <p className="mt-2.5 rounded-md bg-[#161242]/80 px-3 py-1.5 text-[11px] text-[#A5B4FC]">
+                  <p className="mt-2.5 rounded-md bg-[#0E3B82]/80 px-3 py-1.5 text-[11px] text-[#7DD3FC]">
                     {recipe.whenToUse}
                   </p>
                 </div>
@@ -297,7 +297,7 @@ export function MetaSetupGuidesModal({
                     className={`cursor-pointer rounded-xl border p-4 transition-colors ${
                       checked
                         ? 'border-[#34D399]/45 bg-[#10B981]/12'
-                        : 'border-[#818CF8]/22 bg-[#0B092A]/90 hover:border-[#818CF8]/50'
+                        : 'border-[#38BDF8]/22 bg-[#0B3C96]/90 hover:border-[#38BDF8]/50'
                     }`}
                   >
                     <div className="flex items-start gap-3">
@@ -311,7 +311,7 @@ export function MetaSetupGuidesModal({
                           <h3 className="text-xs font-bold text-[#F8FAFC] sm:text-sm">
                             {item.title}
                           </h3>
-                          <span className="rounded bg-[#161242] px-2 py-0.5 text-[10px] font-medium text-[#A5B4FC]">
+                          <span className="rounded bg-[#0E3B82] px-2 py-0.5 text-[10px] font-medium text-[#7DD3FC]">
                             {item.whereInMeta}
                           </span>
                         </div>
@@ -332,7 +332,7 @@ export function MetaSetupGuidesModal({
         </div>
 
         {/* Footer */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#818CF8]/22 bg-[#0D0A2E] px-5 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#38BDF8]/22 bg-[#0B3C96] px-5 py-3">
           <span className="text-[11px] text-[#94A3B8]">
             {checkedIds.length}{' '}
             {L('টি চেকলিস্ট পয়েন্ট সম্পন্ন', 'चेकलिस्ट पॉइंट पूर्ण', 'checklist items verified')}
@@ -354,7 +354,7 @@ export function MetaSetupGuidesModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-md border border-[#818CF8]/30 bg-[#161242] px-4 py-1.5 text-xs font-semibold text-[#E2E8F0] hover:bg-[#1E1957]"
+              className="rounded-md border border-[#38BDF8]/30 bg-[#0E3B82] px-4 py-1.5 text-xs font-semibold text-[#E2E8F0] hover:bg-[#185AC0]"
             >
               {L('বন্ধ করুন', 'बंद करें', 'Close')}
             </button>

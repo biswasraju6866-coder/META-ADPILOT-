@@ -49,9 +49,9 @@ export function ObjectiveModalView({
   const isRecommendedSelected = selectedObjective === recommended;
 
   return (
-    <div className="flex min-h-full items-center justify-center bg-[#050316]/70 p-4 backdrop-blur-xs sm:p-6">
+    <div className="flex min-h-full items-center justify-center bg-[#0B3C96]/70 p-4 backdrop-blur-xs sm:p-6">
       {/* Authentic Meta "Create new campaign" Dialog in Midnight-Indigo Glass */}
-      <div className="w-full max-w-[740px] overflow-hidden rounded-2xl border border-[#818CF8]/30 bg-[#110E35] shadow-[0_24px_64px_rgba(3,2,18,0.85)]">
+      <div className="w-full max-w-[740px] overflow-hidden rounded-2xl border border-[#818CF8]/30 bg-[#0E3B82] shadow-[0_24px_64px_rgba(3,2,18,0.85)]">
         {/* Modal Header */}
         <div className="flex items-center justify-between border-b border-[#818CF8]/20 px-5 py-3.5">
           <div className="rounded-md bg-[#6366F1]/25 px-3 py-1.5 text-xs font-semibold text-[#E0E7FF]">
@@ -61,7 +61,7 @@ export function ObjectiveModalView({
             type="button"
             onClick={onCancel}
             aria-label="Close modal"
-            className="rounded-md p-1.5 text-[#94A3B8] hover:bg-[#1B174D] hover:text-white"
+            className="rounded-md p-1.5 text-[#94A3B8] hover:bg-[#185AC0] hover:text-white"
           >
             <X className="h-4 w-4" />
           </button>
@@ -81,7 +81,7 @@ export function ObjectiveModalView({
             <select
               value={buyingType}
               onChange={(e) => setBuyingType(e.target.value as 'Auction' | 'Reservation')}
-              className="w-full rounded-lg border border-[#818CF8]/30 bg-[#0B092A] px-3 py-2 text-sm text-[#F8FAFC] focus:border-[#818CF8] focus:outline-none"
+              className="w-full rounded-lg border border-[#818CF8]/30 bg-[#0B3C96] px-3 py-2 text-sm text-[#F8FAFC] focus:border-[#818CF8] focus:outline-none"
             >
               <option value="Auction">Auction</option>
               <option value="Reservation">Reservation</option>
@@ -110,7 +110,7 @@ export function ObjectiveModalView({
                           ? 'border-[#818CF8] bg-[#6366F1]/25 shadow-[0_0_16px_rgba(99,102,241,0.3)]'
                           : isRec
                             ? 'border-[#34D399]/40 bg-[#10B981]/12 hover:bg-[#10B981]/20'
-                            : 'border-transparent bg-[#161242]/50 hover:border-[#818CF8]/25 hover:bg-[#1B174D]'
+                            : 'border-transparent bg-[#124899]/50 hover:border-[#818CF8]/25 hover:bg-[#185AC0]'
                       }`}
                     >
                       <span
@@ -125,7 +125,7 @@ export function ObjectiveModalView({
                         className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md ${
                           isSelected
                             ? 'bg-[#6366F1] text-white'
-                            : 'bg-[#1E1957] text-[#C7D2FE]'
+                            : 'bg-[#185AC0] text-[#C7D2FE]'
                         }`}
                       >
                         <Icon className="h-4 w-4" />
@@ -147,7 +147,7 @@ export function ObjectiveModalView({
               </div>
 
               {/* Right Preview Pane matching Meta's modal */}
-              <div className="flex flex-col justify-between rounded-xl border border-[#818CF8]/22 bg-[#161242]/80 p-4 md:col-span-6">
+              <div className="flex flex-col justify-between rounded-xl border border-[#818CF8]/22 bg-[#124899]/80 p-4 md:col-span-6">
                 <div>
                   <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-[#6366F1]/25 text-[#A5B4FC] shadow-[0_0_24px_rgba(99,102,241,0.35)]">
                     <SelectedIcon className="h-8 w-8" />
@@ -212,7 +212,7 @@ export function ObjectiveModalView({
         </div>
 
         {/* Modal Footer */}
-        <div className="flex items-center justify-between border-t border-[#818CF8]/20 bg-[#0D0A2E] px-5 py-3.5">
+        <div className="flex items-center justify-between border-t border-[#818CF8]/20 bg-[#0B3C96] px-5 py-3.5">
           <span className="text-xs text-[#94A3B8]">
             {L(
               'রিয়েল Meta Ads-এও একই অপশন বেছে নিয়ে "Continue" ক্লিক করুন',
@@ -224,7 +224,7 @@ export function ObjectiveModalView({
             <button
               type="button"
               onClick={onCancel}
-              className="rounded-md border border-[#818CF8]/28 bg-[#181447] px-4 py-2 text-xs font-semibold text-[#E2E8F0] hover:bg-[#221C60]"
+              className="rounded-md border border-[#818CF8]/28 bg-[#185AC0] px-4 py-2 text-xs font-semibold text-[#E2E8F0] hover:bg-[#185AC0]"
             >
               Cancel
             </button>

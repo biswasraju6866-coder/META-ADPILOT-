@@ -48,7 +48,7 @@ function BlinkTip({
           : 'bottom-full left-1/2 -translate-x-1/2 mb-2';
   return (
     <span
-      className={`meta-blink-pointer pointer-events-none absolute z-40 inline-flex items-center gap-1 whitespace-nowrap rounded-md bg-[#DC2626] px-2 py-1 text-[10.5px] font-bold text-white shadow-lg ${posClass}`}
+      className={`meta-blink-pointer pointer-events-none absolute z-40 inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-gradient-to-r from-[#2563EB] via-[#0EA5E9] to-[#10B981] px-2.5 py-1 text-[10.5px] font-bold text-white shadow-[0_6px_18px_rgba(0,196,204,0.45)] ${posClass}`}
     >
       <MousePointerClick className="h-3 w-3 shrink-0" />
       <span>{text}</span>
@@ -243,13 +243,13 @@ export function InteractiveFullPublishSimulator({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-[65] flex items-center justify-center bg-[#020617]/88 p-2 backdrop-blur-xs sm:p-4"
+      className="fixed inset-0 z-[65] flex items-center justify-center bg-[#0B3C96]/88 p-2 backdrop-blur-xs sm:p-4"
     >
       <div className="flex h-[95vh] w-full max-w-[1260px] flex-col overflow-hidden rounded-2xl border border-[#CBD5E1] bg-[#F0F2F5] text-[#1C1E21] shadow-[0_32px_96px_rgba(0,0,0,0.8)]">
         {/* Top Live Blinking Instruction Bar */}
-        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 bg-[#0F172A] px-4 py-2.5 text-white">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 bg-[#0E3B82] px-4 py-2.5 text-white">
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="inline-flex h-6 shrink-0 items-center gap-1.5 rounded bg-[#DC2626] px-2.5 text-[10.5px] font-bold uppercase tracking-wide">
+            <span className="inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-r from-[#2563EB] via-[#0EA5E9] to-[#10B981] px-2.5 text-[10.5px] font-bold uppercase tracking-wide text-white shadow-[0_4px_14px_rgba(0,196,204,0.4)]">
               {stage !== 'done' && <span className="h-1.5 w-1.5 animate-ping rounded-full bg-white" />}
               {totalStepBadge}
             </span>
@@ -854,7 +854,7 @@ export function InteractiveFullPublishSimulator({
                     </span>
                   )}
                 </div>
-                <div className="flex aspect-[4/3] w-full items-center justify-center bg-[#0F172A] text-center text-white">
+                <div className="flex aspect-[4/3] w-full items-center justify-center bg-[#0E3B82] text-center text-white">
                   {customCreativeImage ? (
                     <img
                       src={customCreativeImage}

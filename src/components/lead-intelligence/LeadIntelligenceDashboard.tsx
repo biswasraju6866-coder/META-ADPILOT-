@@ -617,9 +617,9 @@ export function LeadIntelligenceDashboard({
   return (
     <div className="mx-auto max-w-[1360px] px-4 py-6 sm:px-6 lg:px-8">
       {/* Header & Sub-Navigation */}
-      <div className="flex flex-col justify-between gap-4 border-b border-[#818CF8]/20 pb-5 lg:flex-row lg:items-end">
+      <div className="flex flex-col justify-between gap-4 border-b border-[#38BDF8]/20 pb-5 lg:flex-row lg:items-end">
         <div>
-          <p className="text-xs font-semibold text-[#A5B4FC]">
+          <p className="text-xs font-semibold text-[#7DD3FC]">
             {L(
               'মেটা অ্যাডস সেলস ও ফানেল অডিট মডিউল',
               'मेटा ऐड्स सेल्स और फ़नल ऑडिट मॉड्यूल',
@@ -634,7 +634,7 @@ export function LeadIntelligenceDashboard({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1 rounded-lg border border-[#818CF8]/25 bg-[#0D0A2E] p-1 self-start lg:self-auto">
+        <div className="flex flex-wrap items-center gap-1 rounded-lg border border-[#38BDF8]/25 bg-[#0B3C96] p-1 self-start lg:self-auto">
           {(
             [
               { id: 'overview', label: L('ওভারভিউ ও চার্ট', 'ओवरव्यू व चार्ट', 'Overview & Charts'), icon: BarChart3 },
@@ -651,8 +651,8 @@ export function LeadIntelligenceDashboard({
                 onClick={() => setSubTab(tab.id)}
                 className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                   subTab === tab.id
-                    ? 'bg-[#6366F1] text-white'
-                    : 'text-[#CBD5E1] hover:bg-[#1B174D] hover:text-white'
+                    ? 'bg-[#0EA5E9] text-white'
+                    : 'text-[#CBD5E1] hover:bg-[#1D6CE0] hover:text-white'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -686,7 +686,7 @@ export function LeadIntelligenceDashboard({
             <button
               type="button"
               onClick={() => onOpenSetupGuides('reporting')}
-              className="rounded-md border border-[#818CF8]/35 bg-[#161242] px-3 py-1.5 text-xs font-semibold text-[#C7D2FE] hover:bg-[#1E1957] whitespace-nowrap"
+              className="rounded-md border border-[#38BDF8]/35 bg-[#0E3B82] px-3 py-1.5 text-xs font-semibold text-[#BAE6FD] hover:bg-[#185AC0] whitespace-nowrap"
             >
               {L('কোন রিপোর্ট আনবেন?', 'रिपोर्ट गाइड', 'Reporting Guide')}
             </button>
@@ -715,7 +715,7 @@ export function LeadIntelligenceDashboard({
               setCopiedSummaryReport(true);
               window.setTimeout(() => setCopiedSummaryReport(false), 1800);
             }}
-            className="inline-flex items-center gap-1.5 rounded-md border border-[#818CF8]/40 bg-[#161242] px-3 py-1.5 text-xs font-semibold text-[#E0E7FF] hover:bg-[#6366F1] hover:text-white whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 rounded-md border border-[#38BDF8]/40 bg-[#0E3B82] px-3 py-1.5 text-xs font-semibold text-[#E0F7FA] hover:bg-[#0EA5E9] hover:text-white whitespace-nowrap"
           >
             {copiedSummaryReport ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
             <span>
@@ -755,8 +755,8 @@ export function LeadIntelligenceDashboard({
       </div>
 
       {/* Global Filter Bar: Date, Campaign, Ad Set, Ad, Product */}
-      <div className="mt-4 flex flex-wrap items-end gap-3 rounded-xl border border-[#818CF8]/20 bg-[#110E35]/80 p-3.5">
-        <div className="flex items-center gap-1.5 self-center text-xs font-semibold text-[#A5B4FC]">
+      <div className="mt-4 flex flex-wrap items-end gap-3 rounded-xl border border-[#38BDF8]/20 bg-[#0E3B82]/80 p-3.5">
+        <div className="flex items-center gap-1.5 self-center text-xs font-semibold text-[#7DD3FC]">
           <Filter className="h-3.5 w-3.5" />
           <span>{L('ফিল্টার:', 'फ़िल्टर:', 'Filters:')}</span>
         </div>
@@ -766,7 +766,7 @@ export function LeadIntelligenceDashboard({
             type="date"
             value={filters.dateFrom}
             onChange={(e) => onFiltersChange({ ...filters, dateFrom: e.target.value })}
-            className="mt-0.5 rounded-md border border-[#818CF8]/28 bg-[#0B092A] px-2 py-1 text-xs text-[#F8FAFC]"
+            className="mt-0.5 rounded-md border border-[#38BDF8]/28 bg-[#0B3C96] px-2 py-1 text-xs text-[#F8FAFC]"
           />
         </label>
         <label className="flex flex-col text-[11px] text-[#94A3B8]">
@@ -775,7 +775,7 @@ export function LeadIntelligenceDashboard({
             type="date"
             value={filters.dateTo}
             onChange={(e) => onFiltersChange({ ...filters, dateTo: e.target.value })}
-            className="mt-0.5 rounded-md border border-[#818CF8]/28 bg-[#0B092A] px-2 py-1 text-xs text-[#F8FAFC]"
+            className="mt-0.5 rounded-md border border-[#38BDF8]/28 bg-[#0B3C96] px-2 py-1 text-xs text-[#F8FAFC]"
           />
         </label>
         <label className="flex flex-col text-[11px] text-[#94A3B8]">
@@ -783,7 +783,7 @@ export function LeadIntelligenceDashboard({
           <select
             value={filters.campaign}
             onChange={(e) => onFiltersChange({ ...filters, campaign: e.target.value })}
-            className="mt-0.5 max-w-[160px] rounded-md border border-[#818CF8]/28 bg-[#0B092A] px-2 py-1 text-xs text-[#F8FAFC]"
+            className="mt-0.5 max-w-[160px] rounded-md border border-[#38BDF8]/28 bg-[#0B3C96] px-2 py-1 text-xs text-[#F8FAFC]"
           >
             <option value="ALL">All Campaigns</option>
             {filterOptions.campaigns.map((c) => (
@@ -798,7 +798,7 @@ export function LeadIntelligenceDashboard({
           <select
             value={filters.adSet}
             onChange={(e) => onFiltersChange({ ...filters, adSet: e.target.value })}
-            className="mt-0.5 max-w-[140px] rounded-md border border-[#818CF8]/28 bg-[#0B092A] px-2 py-1 text-xs text-[#F8FAFC]"
+            className="mt-0.5 max-w-[140px] rounded-md border border-[#38BDF8]/28 bg-[#0B3C96] px-2 py-1 text-xs text-[#F8FAFC]"
           >
             <option value="ALL">All Ad Sets</option>
             {filterOptions.adSets.map((c) => (
@@ -813,7 +813,7 @@ export function LeadIntelligenceDashboard({
           <select
             value={filters.ad}
             onChange={(e) => onFiltersChange({ ...filters, ad: e.target.value })}
-            className="mt-0.5 max-w-[140px] rounded-md border border-[#818CF8]/28 bg-[#0B092A] px-2 py-1 text-xs text-[#F8FAFC]"
+            className="mt-0.5 max-w-[140px] rounded-md border border-[#38BDF8]/28 bg-[#0B3C96] px-2 py-1 text-xs text-[#F8FAFC]"
           >
             <option value="ALL">All Ads</option>
             {filterOptions.ads.map((c) => (
@@ -828,7 +828,7 @@ export function LeadIntelligenceDashboard({
           <select
             value={filters.product}
             onChange={(e) => onFiltersChange({ ...filters, product: e.target.value })}
-            className="mt-0.5 max-w-[150px] rounded-md border border-[#818CF8]/28 bg-[#0B092A] px-2 py-1 text-xs text-[#F8FAFC]"
+            className="mt-0.5 max-w-[150px] rounded-md border border-[#38BDF8]/28 bg-[#0B3C96] px-2 py-1 text-xs text-[#F8FAFC]"
           >
             <option value="ALL">All Products</option>
             {filterOptions.products.map((c) => (
@@ -850,7 +850,7 @@ export function LeadIntelligenceDashboard({
               product: 'ALL',
             })
           }
-          className="ml-auto rounded-md border border-[#818CF8]/25 bg-[#181447] px-2.5 py-1.5 text-xs font-medium text-[#CBD5E1] hover:bg-[#231D63] hover:text-white"
+          className="ml-auto rounded-md border border-[#38BDF8]/25 bg-[#124899] px-2.5 py-1.5 text-xs font-medium text-[#CBD5E1] hover:bg-[#185AC0] hover:text-white"
         >
           Reset
         </button>
@@ -861,7 +861,7 @@ export function LeadIntelligenceDashboard({
         <div className="mt-5 space-y-6">
           {/* Quick Onboarding Action Bar when empty */}
           {!metrics.hasData && (
-            <div className="flex flex-col items-start justify-between gap-4 rounded-xl border border-[#818CF8]/35 bg-[#151143]/90 p-5 sm:flex-row sm:items-center">
+            <div className="flex flex-col items-start justify-between gap-4 rounded-xl border border-[#38BDF8]/35 bg-[#0E3B82]/90 p-5 sm:flex-row sm:items-center">
               <div>
                 <h2 className="text-sm font-bold text-[#F8FAFC]">
                   {L(
@@ -882,7 +882,7 @@ export function LeadIntelligenceDashboard({
                 <button
                   type="button"
                   onClick={() => setSubTab('audit')}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#6366F1] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#4F46E5] whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 rounded-lg canva-wave-btn px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#2563EB] whitespace-nowrap"
                 >
                   <Upload className="h-3.5 w-3.5" />
                   <span>Import CSV / Chats</span>
@@ -890,7 +890,7 @@ export function LeadIntelligenceDashboard({
                 <button
                   type="button"
                   onClick={() => setSubTab('economics')}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#818CF8]/35 bg-[#1B174D] px-3.5 py-2 text-xs font-semibold text-[#E0E7FF] hover:bg-[#262068] whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#38BDF8]/35 bg-[#124899] px-3.5 py-2 text-xs font-semibold text-[#E0F7FA] hover:bg-[#1D6CE0] whitespace-nowrap"
                 >
                   <FileSpreadsheet className="h-3.5 w-3.5" />
                   <span>Enter Spend & Unit Economics</span>
@@ -904,7 +904,7 @@ export function LeadIntelligenceDashboard({
             {kpiCards.map((card) => (
               <div
                 key={card.label}
-                className="rounded-xl border border-[#818CF8]/22 bg-[#110E35]/88 p-3.5"
+                className="rounded-xl border border-[#38BDF8]/22 bg-[#0E3B82]/88 p-3.5"
               >
                 <div className="text-[11px] font-medium text-[#94A3B8]">{card.label}</div>
                 <div
@@ -929,8 +929,8 @@ export function LeadIntelligenceDashboard({
           {metrics.hasData &&
             metrics.overallMessageToOrderRate !== null &&
             metrics.qualifiedLeadToOrderRate !== null && (
-              <div className="rounded-xl border border-[#818CF8]/32 bg-[#14103E]/95 p-4">
-                <div className="text-xs font-bold text-[#A5B4FC]">
+              <div className="rounded-xl border border-[#38BDF8]/32 bg-[#0E3B82]/95 p-4">
+                <div className="text-xs font-bold text-[#7DD3FC]">
                   {L(
                     'কনভার্সন ব্রেকডাউন ব্যাখ্যা (Message Conversion বনাম Qualified Lead Conversion)',
                     'कन्वर्ज़न विश्लेषण (Message Conversion बनाम Qualified Lead Conversion)',
@@ -949,7 +949,7 @@ export function LeadIntelligenceDashboard({
                   </strong>{' '}
                   ({metrics.confirmedOrders} / {metrics.qualifiedLeads}) and Lead-to-Sale Conversion
                   (High + Medium Intent) is{' '}
-                  <strong className="font-mono tabular-nums text-[#C7D2FE]">
+                  <strong className="font-mono tabular-nums text-[#BAE6FD]">
                     {metrics.leadToSaleConversionRate !== null
                       ? `${metrics.leadToSaleConversionRate.toFixed(2)}%`
                       : '—'}
@@ -975,7 +975,7 @@ export function LeadIntelligenceDashboard({
           />
 
           {/* Module 11: Direct AI Manager Evidence-Based Questions */}
-          <section className="rounded-xl border border-[#818CF8]/25 bg-[#110E35]/88 p-5">
+          <section className="rounded-xl border border-[#38BDF8]/25 bg-[#0E3B82]/88 p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 className="text-sm font-bold text-[#F8FAFC]">
@@ -1000,7 +1000,7 @@ export function LeadIntelligenceDashboard({
                   key={q}
                   type="button"
                   onClick={() => onAskAiManager(q)}
-                  className="rounded-lg border border-[#818CF8]/25 bg-[#161242] px-3 py-2.5 text-left text-xs font-medium text-[#E2E8F0] transition-colors hover:border-[#818CF8] hover:bg-[#1F1A5C] hover:text-white"
+                  className="rounded-lg border border-[#38BDF8]/25 bg-[#0E3B82] px-3 py-2.5 text-left text-xs font-medium text-[#E2E8F0] transition-colors hover:border-[#38BDF8] hover:bg-[#185AC0] hover:text-white"
                 >
                   {q}
                 </button>
@@ -1014,7 +1014,7 @@ export function LeadIntelligenceDashboard({
       {subTab === 'audit' && (
         <div className="mt-5 space-y-5">
           {/* Import Controls Bar */}
-          <div className="rounded-xl border border-[#818CF8]/22 bg-[#110E35]/88 p-5">
+          <div className="rounded-xl border border-[#38BDF8]/22 bg-[#0E3B82]/88 p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-sm font-bold text-[#F8FAFC]">
@@ -1035,7 +1035,7 @@ export function LeadIntelligenceDashboard({
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#6366F1] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#4F46E5] whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 rounded-lg canva-wave-btn px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#2563EB] whitespace-nowrap"
                 >
                   <Upload className="h-3.5 w-3.5" />
                   <span>Upload CSV Export</span>
@@ -1043,7 +1043,7 @@ export function LeadIntelligenceDashboard({
                 <button
                   type="button"
                   onClick={handleDownloadCsvTemplate}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#818CF8]/30 bg-[#181447] px-3 py-2 text-xs font-semibold text-[#E0E7FF] hover:bg-[#231D63] whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#38BDF8]/30 bg-[#124899] px-3 py-2 text-xs font-semibold text-[#E0F7FA] hover:bg-[#185AC0] whitespace-nowrap"
                 >
                   <Download className="h-3.5 w-3.5" />
                   <span>CSV Template</span>
@@ -1051,7 +1051,7 @@ export function LeadIntelligenceDashboard({
                 <button
                   type="button"
                   onClick={() => setManualChatOpen((p) => !p)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#818CF8]/30 bg-[#181447] px-3 py-2 text-xs font-semibold text-[#E0E7FF] hover:bg-[#231D63] whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#38BDF8]/30 bg-[#124899] px-3 py-2 text-xs font-semibold text-[#E0F7FA] hover:bg-[#185AC0] whitespace-nowrap"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>Add Chat Manually</span>
@@ -1059,7 +1059,7 @@ export function LeadIntelligenceDashboard({
                 <button
                   type="button"
                   onClick={() => setMetaConnectOpen((p) => !p)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#818CF8]/30 bg-[#181447] px-3 py-2 text-xs font-semibold text-[#E0E7FF] hover:bg-[#231D63] whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#38BDF8]/30 bg-[#124899] px-3 py-2 text-xs font-semibold text-[#E0F7FA] hover:bg-[#185AC0] whitespace-nowrap"
                 >
                   <Link2 className="h-3.5 w-3.5" />
                   <span>Connect Meta API</span>
@@ -1095,14 +1095,14 @@ export function LeadIntelligenceDashboard({
             {metaConnectOpen && (
               <form
                 onSubmit={handleFetchMetaConversations}
-                className="mt-4 space-y-3 rounded-lg border border-[#818CF8]/25 bg-[#0B092A] p-4"
+                className="mt-4 space-y-3 rounded-lg border border-[#38BDF8]/25 bg-[#0B3C96] p-4"
               >
-                <div className="text-xs font-bold text-[#E0E7FF]">
+                <div className="text-xs font-bold text-[#E0F7FA]">
                   Authorized Meta Messaging API Fetch (graph.facebook.com v21.0)
                 </div>
                 <p className="text-[11px] leading-relaxed text-[#94A3B8]">
-                  Requires an authorized Page Access Token with <code className="text-[#C7D2FE]">pages_messaging</code> and{' '}
-                  <code className="text-[#C7D2FE]">pages_read_engagement</code> permissions. Tokens are sent directly for this request only and are never saved to storage. If unavailable, use CSV Upload above.
+                  Requires an authorized Page Access Token with <code className="text-[#BAE6FD]">pages_messaging</code> and{' '}
+                  <code className="text-[#BAE6FD]">pages_read_engagement</code> permissions. Tokens are sent directly for this request only and are never saved to storage. If unavailable, use CSV Upload above.
                 </p>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <input
@@ -1111,14 +1111,14 @@ export function LeadIntelligenceDashboard({
                     value={metaPageId}
                     onChange={(e) => setMetaPageId(e.target.value)}
                     placeholder="Numeric Facebook Page ID"
-                    className="rounded-md border border-[#818CF8]/30 bg-[#110E35] px-3 py-2 text-xs text-[#F8FAFC] placeholder:text-[#64748B]"
+                    className="rounded-md border border-[#38BDF8]/30 bg-[#0E3B82] px-3 py-2 text-xs text-[#F8FAFC] placeholder:text-[#64748B]"
                   />
                   <input
                     type="password"
                     value={metaToken}
                     onChange={(e) => setMetaToken(e.target.value)}
                     placeholder="Page Access Token (or server env)"
-                    className="rounded-md border border-[#818CF8]/30 bg-[#110E35] px-3 py-2 text-xs text-[#F8FAFC] placeholder:text-[#64748B]"
+                    className="rounded-md border border-[#38BDF8]/30 bg-[#0E3B82] px-3 py-2 text-xs text-[#F8FAFC] placeholder:text-[#64748B]"
                   />
                   <div className="flex gap-2">
                     <input
@@ -1127,12 +1127,12 @@ export function LeadIntelligenceDashboard({
                       max={60}
                       value={metaFetchCount}
                       onChange={(e) => setMetaFetchCount(Math.min(60, Math.max(10, Number(e.target.value) || 50)))}
-                      className="w-24 rounded-md border border-[#818CF8]/30 bg-[#110E35] px-2.5 py-2 font-mono text-xs text-[#F8FAFC]"
+                      className="w-24 rounded-md border border-[#38BDF8]/30 bg-[#0E3B82] px-2.5 py-2 font-mono text-xs text-[#F8FAFC]"
                     />
                     <button
                       type="submit"
                       disabled={isFetchingMeta}
-                      className="flex-1 rounded-md bg-[#6366F1] px-3 py-2 text-xs font-semibold text-white hover:bg-[#4F46E5] disabled:opacity-50"
+                      className="flex-1 rounded-md canva-wave-btn px-3 py-2 text-xs font-semibold text-white hover:bg-[#2563EB] disabled:opacity-50"
                     >
                       {isFetchingMeta ? 'Fetching...' : 'Fetch Live Chats'}
                     </button>
@@ -1155,9 +1155,9 @@ export function LeadIntelligenceDashboard({
             {manualChatOpen && (
               <form
                 onSubmit={handleAddManualConversation}
-                className="mt-4 space-y-3 rounded-lg border border-[#818CF8]/25 bg-[#0B092A] p-4"
+                className="mt-4 space-y-3 rounded-lg border border-[#38BDF8]/25 bg-[#0B3C96] p-4"
               >
-                <div className="text-xs font-bold text-[#E0E7FF]">
+                <div className="text-xs font-bold text-[#E0F7FA]">
                   Paste a Real Customer Conversation (PII Auto-Redacted)
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -1166,21 +1166,21 @@ export function LeadIntelligenceDashboard({
                     value={manualCampaign}
                     onChange={(e) => setManualCampaign(e.target.value)}
                     placeholder="Campaign Name"
-                    className="rounded-md border border-[#818CF8]/30 bg-[#110E35] px-3 py-2 text-xs text-[#F8FAFC] placeholder:text-[#64748B]"
+                    className="rounded-md border border-[#38BDF8]/30 bg-[#0E3B82] px-3 py-2 text-xs text-[#F8FAFC] placeholder:text-[#64748B]"
                   />
                   <input
                     type="text"
                     value={manualAdName}
                     onChange={(e) => setManualAdName(e.target.value)}
                     placeholder="Ad Name"
-                    className="rounded-md border border-[#818CF8]/30 bg-[#110E35] px-3 py-2 text-xs text-[#F8FAFC] placeholder:text-[#64748B]"
+                    className="rounded-md border border-[#38BDF8]/30 bg-[#0E3B82] px-3 py-2 text-xs text-[#F8FAFC] placeholder:text-[#64748B]"
                   />
                   <input
                     type="text"
                     value={manualProduct}
                     onChange={(e) => setManualProduct(e.target.value)}
                     placeholder="Product Name"
-                    className="rounded-md border border-[#818CF8]/30 bg-[#110E35] px-3 py-2 text-xs text-[#F8FAFC] placeholder:text-[#64748B]"
+                    className="rounded-md border border-[#38BDF8]/30 bg-[#0E3B82] px-3 py-2 text-xs text-[#F8FAFC] placeholder:text-[#64748B]"
                   />
                 </div>
                 <textarea
@@ -1189,7 +1189,7 @@ export function LeadIntelligenceDashboard({
                   value={manualTranscript}
                   onChange={(e) => setManualTranscript(e.target.value)}
                   placeholder="Paste actual chat lines here (e.g. Customer: Price please? | Business: ₹4,200 | Customer: ...)"
-                  className="w-full rounded-md border border-[#818CF8]/30 bg-[#110E35] px-3 py-2 text-xs text-[#F8FAFC] placeholder:text-[#64748B]"
+                  className="w-full rounded-md border border-[#38BDF8]/30 bg-[#0E3B82] px-3 py-2 text-xs text-[#F8FAFC] placeholder:text-[#64748B]"
                 />
                 <div className="flex flex-wrap items-center gap-3">
                   <input
@@ -1198,7 +1198,7 @@ export function LeadIntelligenceDashboard({
                     value={manualDelay}
                     onChange={(e) => setManualDelay(e.target.value)}
                     placeholder="Reply delay (mins)"
-                    className="w-36 rounded-md border border-[#818CF8]/30 bg-[#110E35] px-2.5 py-1.5 font-mono text-xs text-[#F8FAFC]"
+                    className="w-36 rounded-md border border-[#38BDF8]/30 bg-[#0E3B82] px-2.5 py-1.5 font-mono text-xs text-[#F8FAFC]"
                   />
                   <label className="inline-flex items-center gap-1.5 text-xs text-[#E2E8F0]">
                     <input
@@ -1215,12 +1215,12 @@ export function LeadIntelligenceDashboard({
                       value={manualOrderValue}
                       onChange={(e) => setManualOrderValue(e.target.value)}
                       placeholder={`Order Value (${sym(economics.currency)})`}
-                      className="w-36 rounded-md border border-[#818CF8]/30 bg-[#110E35] px-2.5 py-1.5 font-mono text-xs text-[#F8FAFC]"
+                      className="w-36 rounded-md border border-[#38BDF8]/30 bg-[#0E3B82] px-2.5 py-1.5 font-mono text-xs text-[#F8FAFC]"
                     />
                   )}
                   <button
                     type="submit"
-                    className="ml-auto rounded-md bg-[#6366F1] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#4F46E5]"
+                    className="ml-auto rounded-md canva-wave-btn px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#2563EB]"
                   >
                     Add & Classify
                   </button>
@@ -1230,7 +1230,7 @@ export function LeadIntelligenceDashboard({
           </div>
 
           {/* Individual Conversation Classifications & Manual Override Table */}
-          <div className="rounded-xl border border-[#818CF8]/22 bg-[#110E35]/88 p-5">
+          <div className="rounded-xl border border-[#38BDF8]/22 bg-[#0E3B82]/88 p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-sm font-bold text-[#F8FAFC]">
                 Individual Conversation Audit ({filteredConversations.length})
@@ -1255,7 +1255,7 @@ export function LeadIntelligenceDashboard({
               <div className="mt-4 overflow-x-auto">
                 <table className="w-full min-w-[900px] border-collapse text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#818CF8]/20 text-[11px] font-semibold text-[#94A3B8]">
+                    <tr className="border-b border-[#38BDF8]/20 text-[11px] font-semibold text-[#94A3B8]">
                       <th className="py-2 pr-3">Customer / Campaign</th>
                       <th className="px-3 py-2">Evidence Quote & Transcript</th>
                       <th className="px-3 py-2">Lead Category (Manual Override)</th>
@@ -1263,12 +1263,12 @@ export function LeadIntelligenceDashboard({
                       <th className="py-2 pl-3 text-right">Order</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#818CF8]/12">
+                  <tbody className="divide-y divide-[#38BDF8]/12">
                     {filteredConversations.map((rec) => {
                       const effectiveCat = getEffectiveCategory(rec);
                       const effectiveDrop = getEffectiveDropOff(rec);
                       return (
-                        <tr key={rec.id} className="align-top hover:bg-[#181447]/40">
+                        <tr key={rec.id} className="align-top hover:bg-[#1D6CE0]/40">
                           <td className="py-3 pr-3">
                             <div className="font-semibold text-[#F8FAFC]">{rec.customerAlias}</div>
                             <div className="mt-0.5 text-[11px] text-[#94A3B8]">
@@ -1280,10 +1280,10 @@ export function LeadIntelligenceDashboard({
                             </div>
                           </td>
                           <td className="max-w-[340px] px-3 py-3">
-                            <div className="font-medium text-[#E0E7FF]">“{rec.evidenceQuote}”</div>
+                            <div className="font-medium text-[#E0F7FA]">“{rec.evidenceQuote}”</div>
                             <div className="mt-1 text-[11px] text-[#94A3B8]">{rec.reasoning}</div>
                             {rec.responseDelayMinutes !== null && (
-                              <div className="mt-0.5 font-mono text-[10px] text-[#A5B4FC]">
+                              <div className="mt-0.5 font-mono text-[10px] text-[#7DD3FC]">
                                 Reply delay: {rec.responseDelayMinutes}m
                               </div>
                             )}
@@ -1297,7 +1297,7 @@ export function LeadIntelligenceDashboard({
                                   manualCategory: e.target.value as LeadIntentCategory,
                                 })
                               }
-                              className="w-full rounded-md border border-[#818CF8]/30 bg-[#0B092A] px-2 py-1.5 text-xs text-[#F8FAFC]"
+                              className="w-full rounded-md border border-[#38BDF8]/30 bg-[#0B3C96] px-2 py-1.5 text-xs text-[#F8FAFC]"
                             >
                               {CATEGORY_LIST.map((cat) => (
                                 <option key={cat} value={cat}>
@@ -1315,7 +1315,7 @@ export function LeadIntelligenceDashboard({
                                   manualDropOffStage: e.target.value as DropOffStage,
                                 })
                               }
-                              className="w-full rounded-md border border-[#818CF8]/30 bg-[#0B092A] px-2 py-1.5 text-xs text-[#F8FAFC]"
+                              className="w-full rounded-md border border-[#38BDF8]/30 bg-[#0B3C96] px-2 py-1.5 text-xs text-[#F8FAFC]"
                             >
                               {DROPOFF_LIST.map((st) => (
                                 <option key={st} value={st}>
@@ -1360,7 +1360,7 @@ export function LeadIntelligenceDashboard({
       {subTab === 'economics' && (
         <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Module 06: Ad Spend & Profitability Calculator */}
-          <section className="rounded-xl border border-[#818CF8]/22 bg-[#110E35]/88 p-5 lg:col-span-6">
+          <section className="rounded-xl border border-[#38BDF8]/22 bg-[#0E3B82]/88 p-5 lg:col-span-6">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-sm font-bold text-[#F8FAFC]">
                 Ad Spend, Unit Economics & Profitability
@@ -1371,7 +1371,7 @@ export function LeadIntelligenceDashboard({
                   onEconomicsChange({ ...economics, currency: e.target.value as CurrencyCode })
                 }
                 aria-label="Currency"
-                className="rounded-md border border-[#818CF8]/30 bg-[#0B092A] px-2 py-1 text-xs text-[#F8FAFC]"
+                className="rounded-md border border-[#38BDF8]/30 bg-[#0B3C96] px-2 py-1 text-xs text-[#F8FAFC]"
               >
                 <option value="INR">INR (₹)</option>
                 <option value="NPR">NPR (रू)</option>
@@ -1407,15 +1407,15 @@ export function LeadIntelligenceDashboard({
                         [field.key]: Math.max(0, Number(e.target.value) || 0),
                       })
                     }
-                    className="mt-1 w-full rounded-md border border-[#818CF8]/30 bg-[#0B092A] px-3 py-2 font-mono text-xs tabular-nums text-[#F8FAFC]"
+                    className="mt-1 w-full rounded-md border border-[#38BDF8]/30 bg-[#0B3C96] px-3 py-2 font-mono text-xs tabular-nums text-[#F8FAFC]"
                   />
                 </label>
               ))}
             </div>
 
             {/* Optional Manual Funnel Totals (when user hasn't exported chat transcripts yet) */}
-            <div className="mt-5 border-t border-[#818CF8]/18 pt-4">
-              <div className="text-xs font-semibold text-[#A5B4FC]">
+            <div className="mt-5 border-t border-[#38BDF8]/18 pt-4">
+              <div className="text-xs font-semibold text-[#7DD3FC]">
                 Actual Campaign Totals (Optional override when CSV transcripts are unavailable)
               </div>
               <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -1442,7 +1442,7 @@ export function LeadIntelligenceDashboard({
                             [f.key]: e.target.value === '' ? null : Math.max(0, Number(e.target.value) || 0),
                           })
                         }
-                        className="mt-1 w-full rounded-md border border-[#818CF8]/25 bg-[#0B092A] px-2.5 py-1.5 font-mono text-xs tabular-nums text-[#F8FAFC]"
+                        className="mt-1 w-full rounded-md border border-[#38BDF8]/25 bg-[#0B3C96] px-2.5 py-1.5 font-mono text-xs tabular-nums text-[#F8FAFC]"
                       />
                     </label>
                   );
@@ -1451,7 +1451,7 @@ export function LeadIntelligenceDashboard({
             </div>
 
             {/* Margin Distinction Summary */}
-            <div className="mt-5 grid grid-cols-2 gap-3 border-t border-[#818CF8]/18 pt-4 sm:grid-cols-4">
+            <div className="mt-5 grid grid-cols-2 gap-3 border-t border-[#38BDF8]/18 pt-4 sm:grid-cols-4">
               <div>
                 <div className="text-[11px] text-[#94A3B8]">Gross Margin / Order</div>
                 <div className="mt-0.5 font-mono text-sm font-bold tabular-nums text-[#F8FAFC]">
@@ -1460,7 +1460,7 @@ export function LeadIntelligenceDashboard({
               </div>
               <div>
                 <div className="text-[11px] text-[#94A3B8]">Contribution Margin</div>
-                <div className="mt-0.5 font-mono text-sm font-bold tabular-nums text-[#C7D2FE]">
+                <div className="mt-0.5 font-mono text-sm font-bold tabular-nums text-[#BAE6FD]">
                   {fmtCurrency(metrics.contributionMarginPerOrder, economics.currency)}
                 </div>
               </div>
@@ -1484,7 +1484,7 @@ export function LeadIntelligenceDashboard({
           </section>
 
           {/* Module 05: Ad Creative Quality Intelligence */}
-          <section className="rounded-xl border border-[#818CF8]/22 bg-[#110E35]/88 p-5 lg:col-span-6">
+          <section className="rounded-xl border border-[#38BDF8]/22 bg-[#0E3B82]/88 p-5 lg:col-span-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-sm font-bold text-[#F8FAFC]">
                 Ad Creative Quality Intelligence (10-Point Audit)
@@ -1494,7 +1494,7 @@ export function LeadIntelligenceDashboard({
                   <button
                     type="button"
                     onClick={handleLoadActiveCampaignCreative}
-                    className="rounded-md border border-[#818CF8]/30 bg-[#181447] px-2.5 py-1 text-[11px] font-semibold text-[#C7D2FE] hover:bg-[#231D63]"
+                    className="rounded-md border border-[#38BDF8]/30 bg-[#124899] px-2.5 py-1 text-[11px] font-semibold text-[#BAE6FD] hover:bg-[#185AC0]"
                   >
                     Load Active Campaign Ad
                   </button>
@@ -1503,7 +1503,7 @@ export function LeadIntelligenceDashboard({
                   type="button"
                   disabled={isAuditingCreative || (!creativeInput.primaryText.trim() && !creativeInput.headline.trim())}
                   onClick={handleRunGeminiCreativeAudit}
-                  className="inline-flex items-center gap-1 rounded-md bg-[#6366F1] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#4F46E5] disabled:opacity-45"
+                  className="inline-flex items-center gap-1 rounded-md bg-[#0EA5E9] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#2563EB] disabled:opacity-45"
                 >
                   {isAuditingCreative ? <Loader2 className="h-3 w-3 animate-spin" /> : <Sparkles className="h-3 w-3" />}
                   <span>AI Creative Audit</span>
@@ -1518,7 +1518,7 @@ export function LeadIntelligenceDashboard({
                   value={creativeInput.productName}
                   onChange={(e) => onCreativeInputChange({ ...creativeInput, productName: e.target.value })}
                   placeholder="Product Name (e.g. Premium Leather Backpack)"
-                  className="rounded-md border border-[#818CF8]/30 bg-[#0B092A] px-3 py-2 text-xs text-[#F8FAFC]"
+                  className="rounded-md border border-[#38BDF8]/30 bg-[#0B3C96] px-3 py-2 text-xs text-[#F8FAFC]"
                 />
                 <input
                   type="number"
@@ -1528,7 +1528,7 @@ export function LeadIntelligenceDashboard({
                     onCreativeInputChange({ ...creativeInput, actualPrice: Math.max(0, Number(e.target.value) || 0) })
                   }
                   placeholder={`Actual Product Price (${sym(creativeInput.currency)})`}
-                  className="rounded-md border border-[#818CF8]/30 bg-[#0B092A] px-3 py-2 font-mono text-xs text-[#F8FAFC]"
+                  className="rounded-md border border-[#38BDF8]/30 bg-[#0B3C96] px-3 py-2 font-mono text-xs text-[#F8FAFC]"
                 />
               </div>
               <textarea
@@ -1536,7 +1536,7 @@ export function LeadIntelligenceDashboard({
                 value={creativeInput.primaryText}
                 onChange={(e) => onCreativeInputChange({ ...creativeInput, primaryText: e.target.value })}
                 placeholder="Paste your actual Meta Ad Primary Text here..."
-                className="w-full rounded-md border border-[#818CF8]/30 bg-[#0B092A] px-3 py-2 text-xs text-[#F8FAFC]"
+                className="w-full rounded-md border border-[#38BDF8]/30 bg-[#0B3C96] px-3 py-2 text-xs text-[#F8FAFC]"
               />
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <input
@@ -1544,12 +1544,12 @@ export function LeadIntelligenceDashboard({
                   value={creativeInput.headline}
                   onChange={(e) => onCreativeInputChange({ ...creativeInput, headline: e.target.value })}
                   placeholder="Ad Headline"
-                  className="rounded-md border border-[#818CF8]/30 bg-[#0B092A] px-3 py-2 text-xs text-[#F8FAFC]"
+                  className="rounded-md border border-[#38BDF8]/30 bg-[#0B3C96] px-3 py-2 text-xs text-[#F8FAFC]"
                 />
                 <select
                   value={creativeInput.callToAction}
                   onChange={(e) => onCreativeInputChange({ ...creativeInput, callToAction: e.target.value })}
-                  className="rounded-md border border-[#818CF8]/30 bg-[#0B092A] px-3 py-2 text-xs text-[#F8FAFC]"
+                  className="rounded-md border border-[#38BDF8]/30 bg-[#0B3C96] px-3 py-2 text-xs text-[#F8FAFC]"
                 >
                   {CTA_OPTIONS.map((cta) => (
                     <option key={cta} value={cta}>
@@ -1564,20 +1564,20 @@ export function LeadIntelligenceDashboard({
                   value={creativeInput.deliveryInfo}
                   onChange={(e) => onCreativeInputChange({ ...creativeInput, deliveryInfo: e.target.value })}
                   placeholder="Delivery info mentioned in ad (leave blank if omitted)"
-                  className="rounded-md border border-[#818CF8]/30 bg-[#0B092A] px-3 py-2 text-xs text-[#F8FAFC]"
+                  className="rounded-md border border-[#38BDF8]/30 bg-[#0B3C96] px-3 py-2 text-xs text-[#F8FAFC]"
                 />
                 <input
                   type="text"
                   value={creativeInput.targetAudience}
                   onChange={(e) => onCreativeInputChange({ ...creativeInput, targetAudience: e.target.value })}
                   placeholder="Target Customer Persona"
-                  className="rounded-md border border-[#818CF8]/30 bg-[#0B092A] px-3 py-2 text-xs text-[#F8FAFC]"
+                  className="rounded-md border border-[#38BDF8]/30 bg-[#0B3C96] px-3 py-2 text-xs text-[#F8FAFC]"
                 />
               </div>
             </div>
 
             {creativeReport.criteria.length > 0 && (
-              <div className="mt-4 space-y-3 border-t border-[#818CF8]/18 pt-4">
+              <div className="mt-4 space-y-3 border-t border-[#38BDF8]/18 pt-4">
                 <div
                   className={`rounded-lg border p-3 text-xs ${
                     creativeReport.priceMismatchDetected
@@ -1600,7 +1600,7 @@ export function LeadIntelligenceDashboard({
                   )}
                 </div>
 
-                <div className="max-h-[260px] divide-y divide-[#818CF8]/12 overflow-y-auto pr-1 text-xs">
+                <div className="max-h-[260px] divide-y divide-[#38BDF8]/12 overflow-y-auto pr-1 text-xs">
                   {creativeReport.criteria.map((c) => (
                     <div key={c.id} className="py-2">
                       <div className="flex items-center justify-between gap-2">
@@ -1631,7 +1631,7 @@ export function LeadIntelligenceDashboard({
       {subTab === 'diagnosis' && (
         <div className="mt-5 space-y-6">
           {/* Module 08: Diagnostic Assessment */}
-          <section className="rounded-xl border border-[#818CF8]/22 bg-[#110E35]/88 p-5">
+          <section className="rounded-xl border border-[#38BDF8]/22 bg-[#0E3B82]/88 p-5">
             <h2 className="text-sm font-bold text-[#F8FAFC]">
               Intelligent Campaign Diagnosis (Pre-Scaling Assessment)
             </h2>
@@ -1667,10 +1667,10 @@ export function LeadIntelligenceDashboard({
                       <span>{d.title}</span>
                     </div>
                     <p className="mt-1.5 text-[#E2E8F0]">
-                      <strong className="text-[#A5B4FC]">Evidence:</strong> {d.evidence}
+                      <strong className="text-[#7DD3FC]">Evidence:</strong> {d.evidence}
                     </p>
                     <p className="mt-1 text-[#CBD5E1]">
-                      <strong className="text-[#A5B4FC]">Diagnosis:</strong> {d.diagnosis}
+                      <strong className="text-[#7DD3FC]">Diagnosis:</strong> {d.diagnosis}
                     </p>
                     <p className="mt-1 text-[#F8FAFC]">
                       <strong className="text-[#6EE7B7]">Investigate First:</strong> {d.investigateFirst}
@@ -1682,7 +1682,7 @@ export function LeadIntelligenceDashboard({
           </section>
 
           {/* Module 09: Smart Recommendation Engine (User Approval Required) */}
-          <section className="rounded-xl border border-[#818CF8]/22 bg-[#110E35]/88 p-5">
+          <section className="rounded-xl border border-[#38BDF8]/22 bg-[#0E3B82]/88 p-5">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <div>
                 <h2 className="text-sm font-bold text-[#F8FAFC]">
@@ -1692,7 +1692,7 @@ export function LeadIntelligenceDashboard({
                   Active Meta campaigns are NEVER automatically modified. Review each prioritized action and approve explicitly before applying changes.
                 </p>
               </div>
-              <span className="font-mono text-xs text-[#A5B4FC]">
+              <span className="font-mono text-xs text-[#7DD3FC]">
                 {recommendations.length} prioritized actions
               </span>
             </div>
@@ -1708,7 +1708,7 @@ export function LeadIntelligenceDashboard({
                   return (
                     <article
                       key={rec.id}
-                      className="rounded-xl border border-[#818CF8]/24 bg-[#0B092A]/90 p-4 text-xs"
+                      className="rounded-xl border border-[#38BDF8]/24 bg-[#0B3C96]/90 p-4 text-xs"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div>
@@ -1734,7 +1734,7 @@ export function LeadIntelligenceDashboard({
                                 onClick={() =>
                                   setRecApprovals((prev) => ({ ...prev, [rec.id]: 'approved' }))
                                 }
-                                className="rounded-md bg-[#6366F1] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#4F46E5]"
+                                className="rounded-md canva-wave-btn px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#2563EB]"
                               >
                                 Approve Action
                               </button>
@@ -1743,7 +1743,7 @@ export function LeadIntelligenceDashboard({
                                 onClick={() =>
                                   setRecApprovals((prev) => ({ ...prev, [rec.id]: 'dismissed' }))
                                 }
-                                className="rounded-md border border-[#818CF8]/25 bg-[#181447] px-2.5 py-1.5 text-xs text-[#CBD5E1] hover:text-white"
+                                className="rounded-md border border-[#38BDF8]/25 bg-[#124899] px-2.5 py-1.5 text-xs text-[#CBD5E1] hover:text-white"
                               >
                                 Dismiss
                               </button>
@@ -1754,15 +1754,15 @@ export function LeadIntelligenceDashboard({
 
                       <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                         <div>
-                          <span className="font-semibold text-[#A5B4FC]">Supporting Data: </span>
+                          <span className="font-semibold text-[#7DD3FC]">Supporting Data: </span>
                           <span className="text-[#CBD5E1]">{rec.supportingData}</span>
                         </div>
                         <div>
-                          <span className="font-semibold text-[#A5B4FC]">Root Cause Hypothesis: </span>
+                          <span className="font-semibold text-[#7DD3FC]">Root Cause Hypothesis: </span>
                           <span className="text-[#CBD5E1]">{rec.rootCauseHypothesis}</span>
                         </div>
                         <div>
-                          <span className="font-semibold text-[#A5B4FC]">Recommended Solution: </span>
+                          <span className="font-semibold text-[#7DD3FC]">Recommended Solution: </span>
                           <span className="text-[#F8FAFC]">{rec.recommendedSolution}</span>
                         </div>
                         <div>
@@ -1771,7 +1771,7 @@ export function LeadIntelligenceDashboard({
                         </div>
                       </div>
 
-                      <div className="mt-3 border-t border-[#818CF8]/15 pt-2.5">
+                      <div className="mt-3 border-t border-[#38BDF8]/15 pt-2.5">
                         <div className="font-semibold text-[#E2E8F0]">Implementation Steps:</div>
                         <ol className="mt-1.5 list-decimal space-y-1 pl-4 text-[#CBD5E1]">
                           {rec.implementationSteps.map((step, i) => (

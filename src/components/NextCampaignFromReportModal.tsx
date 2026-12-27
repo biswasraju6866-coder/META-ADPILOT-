@@ -162,11 +162,11 @@ export function NextCampaignFromReportModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="next-campaign-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#040214]/82 p-3 backdrop-blur-xs sm:p-5"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B3C96]/82 p-3 backdrop-blur-xs sm:p-5"
     >
-      <div className="flex max-h-[93vh] w-full max-w-[1020px] flex-col overflow-hidden rounded-2xl border border-[#818CF8]/32 bg-[#110E35] text-[#F8FAFC] shadow-[0_28px_76px_rgba(0,0,0,0.75)]">
+      <div className="flex max-h-[93vh] w-full max-w-[1020px] flex-col overflow-hidden rounded-2xl border border-[#38BDF8]/32 bg-[#0E3B82] text-[#F8FAFC] shadow-[0_28px_76px_rgba(0,0,0,0.75)]">
         {/* Header */}
-        <div className="flex items-start justify-between gap-3 border-b border-[#818CF8]/22 bg-[#0D0A2E] px-5 py-4">
+        <div className="flex items-start justify-between gap-3 border-b border-[#38BDF8]/22 bg-[#0B3C96] px-5 py-4">
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <Sparkles className="h-4 w-4 text-[#34D399]" />
@@ -190,7 +190,7 @@ export function NextCampaignFromReportModal({
             type="button"
             onClick={onClose}
             aria-label="Close next campaign builder"
-            className="rounded-md p-1.5 text-[#94A3B8] hover:bg-[#1E1957] hover:text-white"
+            className="rounded-md p-1.5 text-[#94A3B8] hover:bg-[#185AC0] hover:text-white"
           >
             <X className="h-5 w-5" />
           </button>
@@ -201,7 +201,7 @@ export function NextCampaignFromReportModal({
           {!blueprint ? (
             <div className="space-y-4">
               {/* Step 1: Paste Report */}
-              <div className="rounded-xl border border-[#818CF8]/25 bg-[#0B092A]/90 p-4">
+              <div className="rounded-xl border border-[#38BDF8]/25 bg-[#0B3C96]/90 p-4">
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                   <label htmlFor="pasted-meta-report" className="text-xs font-bold text-[#F8FAFC]">
                     {L(
@@ -215,7 +215,7 @@ export function NextCampaignFromReportModal({
                       <button
                         type="button"
                         onClick={() => setReportText(intelligenceSummaryReport)}
-                        className="rounded-md border border-[#34D399]/40 bg-[#10B981]/15 px-2.5 py-1 text-[11px] font-semibold text-[#6EE7B7] hover:bg-[#10B981] hover:text-[#042F2E]"
+                        className="rounded-md border border-[#34D399]/40 bg-[#10B981]/15 px-2.5 py-1 text-[11px] font-semibold text-[#6EE7B7] hover:bg-[#10B981] hover:text-[#0B3C96]"
                       >
                         {L(
                           'ইন্টেলিজেন্স রিপোর্ট বসান',
@@ -228,7 +228,7 @@ export function NextCampaignFromReportModal({
                       <button
                         type="button"
                         onClick={() => onOpenSetupGuides('reporting')}
-                        className="text-[11px] font-semibold text-[#A5B4FC] hover:underline"
+                        className="text-[11px] font-semibold text-[#7DD3FC] hover:underline"
                       >
                         {L('কোন রিপোর্ট আনবেন?', 'कौन सी रिपोर्ट लाएँ?', 'Which report to copy?')}
                       </button>
@@ -245,12 +245,12 @@ export function NextCampaignFromReportModal({
                     'यहाँ Meta Ads Reporting से कॉपी किया डेटा या Lead Intelligence रिपोर्ट पेस्ट करें...',
                     'Paste your copied Meta Ads report rows, CSV metrics (Amount spent, Results, CPL, CPC, CTR, CPM, Frequency, ROAS), or Lead Intelligence Summary here...'
                   )}
-                  className="w-full rounded-lg border border-[#818CF8]/30 bg-[#110E35] p-3 text-xs leading-relaxed text-[#F8FAFC] placeholder:text-[#64748B] focus:border-[#818CF8] focus:outline-none"
+                  className="w-full rounded-lg border border-[#38BDF8]/30 bg-[#0E3B82] p-3 text-xs leading-relaxed text-[#F8FAFC] placeholder:text-[#64748B] focus:border-[#38BDF8] focus:outline-none"
                 />
               </div>
 
               {/* Step 2: Previous Ad Script / Offer (explicitly asked, never auto-filled from unrelated campaign!) */}
-              <div className="rounded-xl border border-[#F59E0B]/30 bg-[#0B092A]/90 p-4">
+              <div className="rounded-xl border border-[#F59E0B]/30 bg-[#0B3C96]/90 p-4">
                 <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
                   <label htmlFor="previous-ad-script" className="text-xs font-bold text-[#FDE68A]">
                     {L(
@@ -290,7 +290,7 @@ export function NextCampaignFromReportModal({
                     'जिस कंपनी की रिपोर्ट है, उसका असली ऑफर और ऐड स्क्रिप्ट यहाँ पेस्ट करें...',
                     'Paste the exact offer / ad copy / video script belonging to this report. If it is a different brand from your open tab, AI creates a brand-new campaign strictly for this brand...'
                   )}
-                  className="w-full rounded-lg border border-[#F59E0B]/30 bg-[#110E35] p-3 text-xs leading-relaxed text-[#F8FAFC] placeholder:text-[#64748B] focus:border-[#F59E0B] focus:outline-none"
+                  className="w-full rounded-lg border border-[#F59E0B]/30 bg-[#0E3B82] p-3 text-xs leading-relaxed text-[#F8FAFC] placeholder:text-[#64748B] focus:border-[#F59E0B] focus:outline-none"
                 />
               </div>
 
@@ -314,7 +314,7 @@ export function NextCampaignFromReportModal({
                         className={`rounded-xl border p-3 text-left transition-all ${
                           active
                             ? 'border-[#34D399] bg-[#10B981]/18 text-white shadow-[0_0_16px_rgba(16,185,129,0.22)]'
-                            : 'border-[#818CF8]/22 bg-[#0B092A]/85 text-[#CBD5E1] hover:border-[#818CF8]/55 hover:text-white'
+                            : 'border-[#38BDF8]/22 bg-[#0B3C96]/85 text-[#CBD5E1] hover:border-[#38BDF8]/55 hover:text-white'
                         }`}
                       >
                         <div className="text-xs font-bold">{opt.title}</div>
@@ -343,7 +343,7 @@ export function NextCampaignFromReportModal({
                       {blueprint.chosenTypeLabel}
                     </span>
                     {blueprint.extractedBusiness?.companyName && (
-                      <span className="inline-flex items-center gap-1 rounded border border-[#818CF8]/40 bg-[#6366F1]/25 px-2 py-0.5 text-[10px] font-bold text-[#E0E7FF]">
+                      <span className="inline-flex items-center gap-1 rounded border border-[#38BDF8]/40 bg-[#0EA5E9]/25 px-2 py-0.5 text-[10px] font-bold text-[#E0F7FA]">
                         {blueprint.isDifferentCompany
                           ? L('নতুন কোম্পানি:', 'नई कंपनी:', 'New Brand:')
                           : L('কোম্পানি:', 'कंपनी:', 'Brand:')}{' '}
@@ -375,14 +375,14 @@ export function NextCampaignFromReportModal({
                 <button
                   type="button"
                   onClick={() => setBlueprint(null)}
-                  className="shrink-0 rounded-md border border-[#818CF8]/30 bg-[#161242] px-3 py-1.5 text-[11px] font-semibold text-[#E2E8F0] hover:bg-[#1E1957]"
+                  className="shrink-0 rounded-md border border-[#38BDF8]/30 bg-[#0E3B82] px-3 py-1.5 text-[11px] font-semibold text-[#E2E8F0] hover:bg-[#185AC0]"
                 >
                   {L('রিপোর্ট বদলান', 'रिपोर्ट बदलें', 'Edit Report')}
                 </button>
               </div>
 
               {/* Result Tabs */}
-              <div className="flex flex-wrap gap-1.5 border-b border-[#818CF8]/20 pb-2">
+              <div className="flex flex-wrap gap-1.5 border-b border-[#38BDF8]/20 pb-2">
                 {(
                   [
                     { id: 'summary' as const, icon: Sparkles, label: L('উইনিং স্ক্রিপ্ট ও বিশ্লেষণ', 'विनिंग स्क्रिप्ट', 'Winning Script & Why') },
@@ -399,8 +399,8 @@ export function NextCampaignFromReportModal({
                       onClick={() => setResultTab(t.id)}
                       className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                         resultTab === t.id
-                          ? 'bg-[#6366F1] text-white'
-                          : 'border border-[#818CF8]/20 bg-[#0B092A] text-[#CBD5E1] hover:text-white'
+                          ? 'bg-[#0EA5E9] text-white'
+                          : 'border border-[#38BDF8]/20 bg-[#0B3C96] text-[#CBD5E1] hover:text-white'
                       }`}
                     >
                       <Icon className="h-3.5 w-3.5" />
@@ -412,8 +412,8 @@ export function NextCampaignFromReportModal({
 
               {resultTab === 'summary' && (
                 <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-                  <div className="rounded-xl border border-[#818CF8]/25 bg-[#0B092A]/90 p-4">
-                    <h3 className="text-xs font-bold text-[#A5B4FC]">
+                  <div className="rounded-xl border border-[#38BDF8]/25 bg-[#0B3C96]/90 p-4">
+                    <h3 className="text-xs font-bold text-[#7DD3FC]">
                       {L('কেন এই ক্যাম্পেইন এখন সেরা?', 'यह अगला कैंपेन क्यों?', 'Why Launch This Campaign Next')}
                     </h3>
                     <ul className="mt-2.5 space-y-1.5 text-xs leading-relaxed text-[#E2E8F0]">
@@ -426,7 +426,7 @@ export function NextCampaignFromReportModal({
                     </ul>
                   </div>
 
-                  <div className="rounded-xl border border-[#F59E0B]/30 bg-[#0B092A]/90 p-4 space-y-2.5">
+                  <div className="rounded-xl border border-[#F59E0B]/30 bg-[#0B3C96]/90 p-4 space-y-2.5">
                     <h3 className="text-xs font-bold text-[#FDE68A]">
                       {L('আগের স্ক্রিপ্ট বিশ্লেষণ (Winning Script)', 'पिछली स्क्रिप्ट विश्लेषण', 'Previous Script & Winner Analysis')}
                     </h3>
@@ -466,7 +466,7 @@ export function NextCampaignFromReportModal({
                   {blueprint.customAudienceSteps.map((aud, idx) => (
                     <div
                       key={`${aud.audienceName}-${idx}`}
-                      className="rounded-xl border border-[#818CF8]/25 bg-[#0B092A]/90 p-4"
+                      className="rounded-xl border border-[#38BDF8]/25 bg-[#0B3C96]/90 p-4"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
@@ -474,7 +474,7 @@ export function NextCampaignFromReportModal({
                             <span className="font-mono-num text-sm font-bold text-[#F8FAFC]">
                               {aud.audienceName}
                             </span>
-                            <span className="rounded bg-[#6366F1]/25 px-2 py-0.5 text-[10px] font-bold text-[#C7D2FE]">
+                            <span className="rounded bg-[#0EA5E9]/25 px-2 py-0.5 text-[10px] font-bold text-[#BAE6FD]">
                               {aud.audienceType}
                             </span>
                           </div>
@@ -485,7 +485,7 @@ export function NextCampaignFromReportModal({
                         <button
                           type="button"
                           onClick={() => handleCopy(`aud-${idx}`, aud.audienceName)}
-                          className="inline-flex items-center gap-1 rounded-md border border-[#818CF8]/30 bg-[#161242] px-2.5 py-1 text-[11px] font-semibold text-[#C7D2FE] hover:bg-[#6366F1] hover:text-white"
+                          className="inline-flex items-center gap-1 rounded-md border border-[#38BDF8]/30 bg-[#0E3B82] px-2.5 py-1 text-[11px] font-semibold text-[#BAE6FD] hover:bg-[#0EA5E9] hover:text-white"
                         >
                           {copiedId === `aud-${idx}` ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
                           <span>Copy name</span>
@@ -510,11 +510,11 @@ export function NextCampaignFromReportModal({
                     {blueprint.automatedRules.map((rule, idx) => (
                       <div
                         key={idx}
-                        className="rounded-xl border border-[#818CF8]/25 bg-[#0B092A]/90 p-3.5"
+                        className="rounded-xl border border-[#38BDF8]/25 bg-[#0B3C96]/90 p-3.5"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-xs font-bold text-[#F8FAFC]">{rule.ruleName}</span>
-                          <span className="rounded bg-[#161242] px-1.5 py-0.5 text-[10px] font-semibold text-[#A5B4FC]">
+                          <span className="rounded bg-[#0E3B82] px-1.5 py-0.5 text-[10px] font-semibold text-[#7DD3FC]">
                             {rule.level}
                           </span>
                         </div>
@@ -526,7 +526,7 @@ export function NextCampaignFromReportModal({
                             <strong className="text-[#6EE7B7]">Then:</strong> {rule.action}
                           </div>
                           <div>
-                            <strong className="text-[#A5B4FC]">Run:</strong> {rule.schedule}
+                            <strong className="text-[#7DD3FC]">Run:</strong> {rule.schedule}
                           </div>
                         </div>
                         <p className="mt-2 text-[11px] text-[#94A3B8]">{rule.explanation}</p>
@@ -535,15 +535,15 @@ export function NextCampaignFromReportModal({
                   </div>
 
                   <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                    <div className="rounded-xl border border-[#818CF8]/22 bg-[#0B092A]/90 p-3.5">
-                      <h4 className="text-xs font-bold text-[#C7D2FE]">Advertising Settings Check</h4>
+                    <div className="rounded-xl border border-[#38BDF8]/22 bg-[#0B3C96]/90 p-3.5">
+                      <h4 className="text-xs font-bold text-[#BAE6FD]">Advertising Settings Check</h4>
                       <ul className="mt-2 space-y-1.5 text-[11px] text-[#E2E8F0]">
                         {blueprint.advertisingSettingsChecklist.map((item, i) => (
                           <li key={i}>✓ {item}</li>
                         ))}
                       </ul>
                     </div>
-                    <div className="rounded-xl border border-[#34D399]/25 bg-[#0B092A]/90 p-3.5">
+                    <div className="rounded-xl border border-[#34D399]/25 bg-[#0B3C96]/90 p-3.5">
                       <h4 className="text-xs font-bold text-[#6EE7B7]">Billing & Payments Check</h4>
                       <ul className="mt-2 space-y-1.5 text-[11px] text-[#E2E8F0]">
                         {blueprint.billingPreLaunchChecks.map((item, i) => (
@@ -560,10 +560,10 @@ export function NextCampaignFromReportModal({
                   {blueprint.newAdScripts.map((script, idx) => (
                     <div
                       key={idx}
-                      className="rounded-xl border border-[#818CF8]/25 bg-[#0B092A]/90 p-4 space-y-2"
+                      className="rounded-xl border border-[#38BDF8]/25 bg-[#0B3C96]/90 p-4 space-y-2"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h3 className="text-xs font-bold text-[#A5B4FC]">{script.label}</h3>
+                        <h3 className="text-xs font-bold text-[#7DD3FC]">{script.label}</h3>
                         <button
                           type="button"
                           onClick={() =>
@@ -572,7 +572,7 @@ export function NextCampaignFromReportModal({
                               `Hook: ${script.hook}\n\nPrimary Text:\n${script.primaryText}\n\nHeadline: ${script.headline}`
                             )
                           }
-                          className="inline-flex items-center gap-1 rounded-md border border-[#818CF8]/30 bg-[#161242] px-2.5 py-1 text-[11px] font-semibold text-[#E0E7FF] hover:bg-[#6366F1] hover:text-white"
+                          className="inline-flex items-center gap-1 rounded-md border border-[#38BDF8]/30 bg-[#0E3B82] px-2.5 py-1 text-[11px] font-semibold text-[#E0F7FA] hover:bg-[#0EA5E9] hover:text-white"
                         >
                           {copiedId === `script-${idx}` ? (
                             <Check className="h-3 w-3" />
@@ -585,7 +585,7 @@ export function NextCampaignFromReportModal({
                       <div className="text-xs text-[#FDE68A]">
                         <strong>3-Sec Hook:</strong> {script.hook}
                       </div>
-                      <div className="rounded-lg bg-[#110E35] p-3 text-xs leading-relaxed text-[#F8FAFC] whitespace-pre-line">
+                      <div className="rounded-lg bg-[#0E3B82] p-3 text-xs leading-relaxed text-[#F8FAFC] whitespace-pre-line">
                         {script.primaryText}
                       </div>
                       <div className="text-xs text-[#6EE7B7]">
@@ -603,11 +603,11 @@ export function NextCampaignFromReportModal({
         </div>
 
         {/* Footer */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#818CF8]/22 bg-[#0D0A2E] px-5 py-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#38BDF8]/22 bg-[#0B3C96] px-5 py-3.5">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md border border-[#818CF8]/30 bg-[#161242] px-4 py-2 text-xs font-semibold text-[#E2E8F0] hover:bg-[#1E1957]"
+            className="rounded-md border border-[#38BDF8]/30 bg-[#0E3B82] px-4 py-2 text-xs font-semibold text-[#E2E8F0] hover:bg-[#185AC0]"
           >
             {L('বন্ধ করুন', 'बंद करें', 'Cancel')}
           </button>
@@ -617,7 +617,7 @@ export function NextCampaignFromReportModal({
               type="button"
               disabled={isLoading || !reportText.trim()}
               onClick={handleGenerate}
-              className="inline-flex items-center gap-2 rounded-md bg-[#6366F1] px-5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#4F46E5] disabled:cursor-not-allowed disabled:opacity-45"
+              className="inline-flex items-center gap-2 rounded-md canva-wave-btn px-5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#2563EB] disabled:cursor-not-allowed disabled:opacity-45"
             >
               {isLoading ? (
                 <>

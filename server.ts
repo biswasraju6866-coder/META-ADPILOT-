@@ -7,9 +7,10 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI, Modality, ThinkingLevel, Type } from '@google/genai';
 import type { GenerateContentParameters, GenerateContentResponse, LiveServerMessage } from '@google/genai';
-import type { BusinessProfile, CampaignPlan, GuideLanguage, StageId } from './src/types/campaign.ts';
+import type { BusinessGoal, BusinessProfile, CampaignPlan, GuideLanguage, StageId } from './src/types/campaign.ts';
 import type { LeadIntelligenceSnapshot } from './src/types/leadIntelligence.ts';
 import type { AdsReportSnapshotForChat } from './src/types/metaSuite.ts';
+import { formatLearnedStrategiesForPrompt } from './src/types/strategyBrain.ts';
 import { normalizeCampaignPlan } from './src/utils/normalizePlan.ts';
 import {
   getAdCopyLanguageInstruction,
@@ -31,9 +32,13 @@ import {
 } from './src/data/marketingStrategies.ts';
 import { createLeadIntelligenceRouter } from './server/leadIntelligenceRoutes.ts';
 import { createMetaSuiteRouter } from './server/metaSuiteRoutes.ts';
+import { createPostPublishRouter } from './server/postPublishRoutes.ts';
 import {
   getActiveClient,
   getConfiguredKeyCount,
+  getModelCooldownRemainingMs,
+  isRateLimitOrQuotaError,
+  parseRetryCooldownMs,
   runWithKeyFailover,
 } from './server/geminiKeyPool.ts';
 
@@ -43,6 +48,7 @@ const __dirname = path.dirname(__filename);
 const PRIMARY_MODEL = 'gemini-4-hydrogen';
 const FALLBACK_MODEL = 'gemini-3.5-flash-lite';
 const LIVE_VOICE_MODEL = 'gemini-4-live';
+const TTS_MODEL = 'gemini-3.8-flash-lite-tts';
 const TRANSCRIBE_MODEL = 'gemini-3.5-transcribe';
 
 process.on('unhandledRejection', (reason) => {
@@ -51,7 +57,11 @@ process.on('unhandledRejection', (reason) => {
 
 const ttsCache = new Map<string, string>();
 const inFlightTts = new Map<string, Promise<string>>();
-const MAX_TTS_CACHE = 240;
+let ttsCooldownUntil = 0;
+let ttsBurstTimestamps: number[] = [];
+const TTS_MAX_PER_WINDOW = 6;
+const TTS_WINDOW_MS = 12_000;
+const MAX_TTS_CACHE = 320;
 const TTS_DISK_CACHE_DIR = path.join(os.tmpdir(), 'adpilot-tts-cache-v2');
 
 try {
@@ -123,6 +133,51 @@ function pcm24kMonoToWavBase64(pcm: Buffer): string {
 
 let liveSynthQueue: Promise<void> = Promise.resolve();
 
+async function synthesizeSpeechWithTtsModel(text: string, langKey: GuideLanguage): Promise<string> {
+  const langMeta = getLanguageMeta(langKey);
+  const style = `Warm, clear, friendly narrator speaking ${getTtsLanguageInstruction(langKey)}. Read ONLY the exact text verbatim.`;
+
+  return runWithKeyFailover(
+    async (audioAi) => {
+      const interaction = await withTimeout(
+        audioAi.interactions.create({
+          model: TTS_MODEL,
+          input: [
+            {
+              type: 'text',
+              text,
+              annotations: [
+                {
+                  type: 'speech_metadata',
+                  style,
+                },
+              ],
+            },
+          ],
+          response_format: { type: 'audio' },
+          generation_config: {
+            speech_config: [
+              {
+                language: langMeta.speechLocale || 'en-US',
+                voice: 'Kore',
+              },
+            ],
+          },
+          store: false,
+        }),
+        18000
+      );
+
+      const audioData = interaction.output_audio?.data;
+      if (!audioData) {
+        throw new Error('Empty audio payload returned from TTS model.');
+      }
+      return audioData;
+    },
+    { liveApi: true, model: TTS_MODEL, skipIfAllCooling: true }
+  );
+}
+
 async function synthesizeNaturalVoiceWithLive(text: string, langKey: GuideLanguage): Promise<string> {
   const runSynthesis = async (): Promise<string> =>
     runWithKeyFailover(
@@ -152,36 +207,39 @@ async function synthesizeNaturalVoiceWithLive(text: string, langKey: GuideLangua
     // Prevent Node unhandledRejection if socket errors after timeout
     donePromise.catch(() => {});
 
-    const session = await liveAi.live.connect({
-      model: LIVE_VOICE_MODEL,
-      config: {
-        responseModalities: [Modality.AUDIO],
-        speechConfig: {
-          voiceConfig: {
-            prebuiltVoiceConfig: { voiceName: 'Kore' },
+    const session = await withTimeout(
+      liveAi.live.connect({
+        model: LIVE_VOICE_MODEL,
+        config: {
+          responseModalities: [Modality.AUDIO],
+          speechConfig: {
+            voiceConfig: {
+              prebuiltVoiceConfig: { voiceName: 'Kore' },
+            },
+          },
+          systemInstruction: `You are a voice narrator for a Meta Ads beginner guide. ${langInstruction} Read aloud ONLY the exact text provided by the user verbatim—do not add any greeting, extra words, translation, or commentary.`,
+        },
+        callbacks: {
+          onmessage: (message: LiveServerMessage) => {
+            for (const part of message.serverContent?.modelTurn?.parts ?? []) {
+              if (part.inlineData?.data) {
+                pcmChunks.push(Buffer.from(part.inlineData.data, 'base64'));
+              }
+            }
+            if (message.serverContent?.turnComplete) {
+              finishResolve?.();
+            }
+          },
+          onerror: (err: unknown) => {
+            finishReject?.(err);
+          },
+          onclose: () => {
+            finishResolve?.();
           },
         },
-        systemInstruction: `You are a voice narrator for a Meta Ads beginner guide. ${langInstruction} Read aloud ONLY the exact text provided by the user verbatim—do not add any greeting, extra words, translation, or commentary.`,
-      },
-      callbacks: {
-        onmessage: (message: LiveServerMessage) => {
-          for (const part of message.serverContent?.modelTurn?.parts ?? []) {
-            if (part.inlineData?.data) {
-              pcmChunks.push(Buffer.from(part.inlineData.data, 'base64'));
-            }
-          }
-          if (message.serverContent?.turnComplete) {
-            finishResolve?.();
-          }
-        },
-        onerror: (err: unknown) => {
-          finishReject?.(err);
-        },
-        onclose: () => {
-          finishResolve?.();
-        },
-      },
-    });
+      }),
+      10000
+    );
 
     try {
       session.sendClientContent({
@@ -214,7 +272,7 @@ async function synthesizeNaturalVoiceWithLive(text: string, langKey: GuideLangua
 
         return pcm24kMonoToWavBase64(combinedPcm);
       },
-      { liveApi: true }
+      { liveApi: true, model: LIVE_VOICE_MODEL, skipIfAllCooling: true }
     );
 
   // Serialize live voice turns gently so rapid hover requests stay clean and reliable
@@ -231,15 +289,18 @@ function createAiClient(): GoogleGenAI {
 }
 
 function isTransientError(err: unknown): boolean {
-  const raw = err instanceof Error ? err.message : String(err);
+  const raw = (err instanceof Error ? err.message : String(err)).toLowerCase();
   return (
     raw.includes('503') ||
-    raw.includes('UNAVAILABLE') ||
+    raw.includes('502') ||
+    raw.includes('504') ||
+    raw.includes('unavailable') ||
     raw.includes('high demand') ||
-    raw.includes('DEADLINE_EXCEEDED') ||
-    raw.includes('REQUEST_TIMEOUT') ||
+    raw.includes('overloaded') ||
+    raw.includes('deadline_exceeded') ||
+    raw.includes('request_timeout') ||
     raw.includes('500') ||
-    raw.includes('INTERNAL') ||
+    raw.includes('internal') ||
     raw.includes('fetch failed')
   );
 }
@@ -272,72 +333,145 @@ async function generateWithRetry(
   options?: { preferFast?: boolean; timeoutMs?: number }
 ): Promise<GenerateContentResponse> {
   const timeoutMs = options?.timeoutMs ?? 25000;
-  const attempts: Array<{ model: string; delayMs: number }> = options?.preferFast
+  // Deduplicate model sequence cleanly: on rate-limit, immediately switch to FALLBACK_MODEL
+  // instead of hammering the same rate-limited model over and over.
+  const modelPlan: Array<{ model: string; delayMs: number }> = options?.preferFast
     ? [
         { model: FALLBACK_MODEL, delayMs: 0 },
-        { model: PRIMARY_MODEL, delayMs: 400 },
-        { model: FALLBACK_MODEL, delayMs: 900 },
+        { model: PRIMARY_MODEL, delayMs: 250 },
       ]
     : [
         { model: PRIMARY_MODEL, delayMs: 0 },
-        { model: FALLBACK_MODEL, delayMs: 400 },
-        { model: FALLBACK_MODEL, delayMs: 1200 },
+        { model: FALLBACK_MODEL, delayMs: 250 },
       ];
 
-  return runWithKeyFailover(async (client) => {
-    let lastError: unknown;
-    for (const attempt of attempts) {
-      if (attempt.delayMs > 0) {
-        await sleep(attempt.delayMs);
-      }
-      try {
-        const config = { ...(params.config ?? {}) };
-        if (attempt.model === PRIMARY_MODEL) {
-          config.thinkingConfig = { thinkingLevel: ThinkingLevel.LOW };
-        } else {
-          delete config.thinkingConfig;
-        }
+  let lastError: unknown;
+  for (const step of modelPlan) {
+    // Skip model immediately if all keys are currently cooling down for it (unless it's our final option)
+    const isLastModel = step === modelPlan[modelPlan.length - 1];
+    if (!isLastModel && getModelCooldownRemainingMs(step.model) > 0) {
+      continue;
+    }
 
+    if (step.delayMs > 0) {
+      await sleep(step.delayMs + Math.floor(Math.random() * 200));
+    }
+
+    try {
+      return await runWithKeyFailover(
+        async (client) => {
+          const config = { ...(params.config ?? {}) };
+          if (step.model === PRIMARY_MODEL) {
+            config.thinkingConfig = { thinkingLevel: ThinkingLevel.LOW };
+          } else {
+            delete config.thinkingConfig;
+          }
+
+          return await withTimeout(
+            client.models.generateContent({
+              ...params,
+              model: step.model,
+              config,
+            }),
+            timeoutMs
+          );
+        },
+        { model: step.model, skipIfAllCooling: !isLastModel }
+      );
+    } catch (err) {
+      lastError = err;
+      if (isRateLimitOrQuotaError(err) || isTransientError(err)) {
+        // Move immediately to the fallback model on a fresh per-model cooldown bucket
+        continue;
+      }
+      throw err;
+    }
+  }
+
+  throw lastError;
+}
+
+/**
+ * Calls Interactions API (`gemini-helium`) with automatic per-model cooldown tracking
+ * and seamless fallback to `generateWithRetry` (`gemini-4-hydrogen` -> `gemini-3.5-flash-lite`)
+ * whenever `gemini-helium` hits a rate limit or transient outage.
+ */
+async function runStructuredJsonWithHeliumFallback(params: {
+  systemInstruction: string;
+  input: string;
+  schema: Record<string, unknown>;
+  timeoutMs?: number;
+}): Promise<string> {
+  const timeoutMs = params.timeoutMs ?? 28000;
+  try {
+    const interaction = await runWithKeyFailover(
+      async (client) => {
         return await withTimeout(
-          client.models.generateContent({
-            ...params,
-            model: attempt.model,
-            config,
+          client.interactions.create({
+            model: 'gemini-helium',
+            store: false,
+            system_instruction: params.systemInstruction,
+            input: params.input,
+            response_format: {
+              type: 'text',
+              mime_type: 'application/json',
+              schema: params.schema,
+            },
           }),
           timeoutMs
         );
-      } catch (err) {
-        lastError = err;
-        if (!isTransientError(err)) {
-          throw err;
-        }
-      }
+      },
+      { model: 'gemini-helium', skipIfAllCooling: true }
+    );
+    const out = (interaction.output_text ?? '').trim();
+    if (out) return out;
+    throw new Error('Empty output returned from gemini-helium');
+  } catch (err) {
+    if (!isRateLimitOrQuotaError(err) && !isTransientError(err) && !(err instanceof Error && err.message.includes('Empty output'))) {
+      throw err;
     }
-
-    throw lastError;
-  });
+    console.warn(
+      '[AdPilot] gemini-helium rate-limited or busy; falling back to gemini-3.5-flash-lite:',
+      err instanceof Error ? err.message : err
+    );
+    const ai = createAiClient();
+    const fallbackResponse = await generateWithRetry(
+      ai,
+      {
+        contents: `${params.input}\n\nRespond strictly with valid JSON matching this schema:\n${JSON.stringify(params.schema)}`,
+        config: {
+          systemInstruction: params.systemInstruction,
+          responseMimeType: 'application/json',
+        },
+      },
+      { preferFast: true, timeoutMs }
+    );
+    return (fallbackResponse.text ?? '').trim();
+  }
 }
 
 function formatGeminiError(err: unknown): { status: number; message: string } {
   const raw = err instanceof Error ? err.message : String(err);
-  if (raw.includes('API_KEY_INVALID') || raw.includes('PERMISSION_DENIED') || raw.includes('403')) {
+  const lower = raw.toLowerCase();
+  if (lower.includes('api_key_invalid') || lower.includes('permission_denied') || /\b403\b/.test(lower)) {
     return {
       status: 403,
       message:
         'Gemini API key is invalid or missing permissions. Please verify GEMINI_API_KEY (or GEMINI_API_KEY_1..10) in .env / Secrets.',
     };
   }
-  if (raw.includes('RESOURCE_EXHAUSTED') || raw.includes('429')) {
+  if (isRateLimitOrQuotaError(err) || lower.includes('rate_limit_cooldown')) {
     const totalKeys = getConfiguredKeyCount();
+    const waitSec = Math.max(5, Math.min(60, Math.round(parseRetryCooldownMs(err) / 1000)));
     return {
       status: 429,
       message:
         totalKeys > 1
-          ? `All ${totalKeys} configured Gemini API keys reached their quota limit. Please wait a moment or add another key in .env.`
-          : 'Rate limit reached on Gemini API. Add backup keys (GEMINI_API_KEY_1..10) in .env or wait a few seconds and try again.',
+          ? `Rate limit reached across ${totalKeys} configured Gemini keys. Please wait ~${waitSec}s and try again.`
+          : `Gemini API rate limit reached. Please wait ~${waitSec}s and try again (or add backup keys GEMINI_API_KEY_1..10 in .env).`,
     };
   }
-  if (raw.includes('503') || raw.includes('UNAVAILABLE') || raw.includes('high demand')) {
+  if (lower.includes('503') || lower.includes('unavailable') || lower.includes('high demand') || lower.includes('overloaded')) {
     return {
       status: 503,
       message: 'AI সার্ভার এখন সাময়িকভাবে ব্যস্ত আছে (High demand)। অনুগ্রহ করে ৫–১০ সেকেন্ড পর আবার চেষ্টা করুন।',
@@ -623,6 +757,393 @@ async function startServer() {
     })
   );
 
+  // Post-Publish Daily Tracker & Optimized v2 Setup Generator
+  app.use(
+    '/api/post-publish',
+    createPostPublishRouter({
+      createAiClient,
+      generateWithRetry,
+      formatGeminiError,
+      campaignPlanSchema,
+      normalizeObjective,
+      normalizeGender,
+      normalizeAdFormat,
+    })
+  );
+
+  // Self-Learning Strategy Brain: Analyze any user-supplied raw strategy (BN/HI/EN/mixed) and extract structured rules for reuse
+  app.post('/api/agent/learn-strategy', async (req, res) => {
+    try {
+      const { rawText, guideLanguage, currentBusiness } = (req.body ?? {}) as {
+        rawText?: string;
+        guideLanguage?: GuideLanguage;
+        currentBusiness?: Partial<BusinessProfile>;
+      };
+
+      const trimmed = typeof rawText === 'string' ? rawText.trim() : '';
+      if (trimmed.length < 20) {
+        res.status(400).json({
+          error: 'Please paste a meaningful strategy, playbook, or case study (at least 20 characters).',
+        });
+        return;
+      }
+
+      const lang = normalizeGuideLanguage(guideLanguage);
+      const langLabel = getLanguagePromptInstruction(lang);
+
+      const validContentIds = CONTENT_STRATEGIES.map((c) => c.id);
+      const validBudgetIds = BUDGET_STRATEGIES.map((b) => b.id);
+      const validGoals: BusinessGoal[] = [
+        'leads',
+        'sales',
+        'messages',
+        'traffic',
+        'awareness',
+        'app_installs',
+      ];
+
+      const learnSchema = {
+        type: 'object',
+        properties: {
+          title: {
+            type: 'string',
+            description: 'Short, punchy strategy title (max 7 words).',
+          },
+          coreThesis: {
+            type: 'string',
+            description: '1-2 sentence sharp summary of why this strategy works.',
+          },
+          bestForIndustries: {
+            type: 'array',
+            items: { type: 'string' },
+            description:
+              '3-8 lowercase English keywords for matching businesses (e.g. "real estate", "marble", "salon", "b2b", "clinic", "fashion", or "all" if truly universal).',
+          },
+          bestForGoals: {
+            type: 'array',
+            items: { type: 'string', enum: validGoals },
+            description: 'Best matching campaign goals.',
+          },
+          budgetTier: {
+            type: 'string',
+            enum: ['any', 'low', 'mid', 'high'],
+            description: 'low (<500 INR/day), mid (500-2000), high (2000+), or any.',
+          },
+          rulesToApply: {
+            type: 'array',
+            items: { type: 'string' },
+            description: '3-6 crisp, concrete execution rules extracted from the strategy.',
+          },
+          doNotDo: {
+            type: 'array',
+            items: { type: 'string' },
+            description: '2-4 specific mistakes or actions to avoid.',
+          },
+          funnelSteps: {
+            type: 'array',
+            items: { type: 'string' },
+            description: '2-5 sequential funnel stages from cold audience to closing/retargeting.',
+          },
+          recommendedContentStrategy: {
+            type: 'string',
+            enum: validContentIds,
+          },
+          recommendedBudgetStrategy: {
+            type: 'string',
+            enum: validBudgetIds,
+          },
+          recommendedObjective: {
+            type: 'string',
+            description: 'Exact Meta ODAX objective (Awareness, Traffic, Engagement, Leads, App promotion, or Sales).',
+          },
+          retargetingNote: {
+            type: 'string',
+            description: 'Concrete retargeting instruction (window, audience source, angle).',
+          },
+          scalingRule: {
+            type: 'string',
+            description: 'Realistic budget scaling condition and ramp rule (no hype or overnight doubling).',
+          },
+        },
+        required: [
+          'title',
+          'coreThesis',
+          'bestForIndustries',
+          'bestForGoals',
+          'budgetTier',
+          'rulesToApply',
+          'doNotDo',
+          'funnelSteps',
+          'recommendedContentStrategy',
+          'recommendedBudgetStrategy',
+          'recommendedObjective',
+          'retargetingNote',
+          'scalingRule',
+        ],
+      };
+
+      const systemInstruction = `You are a Principal Performance Marketing Strategist and Meta Ads Architect.
+Read the user's raw marketing strategy, notes, SOP, or case study (it may be in Bengali, Hindi, English, or mixed).
+Distill it into a realistic, practical, reusable rule-set that our AI Strategy Brain can automatically match and apply to suitable businesses in the future.
+
+Strict rules:
+- Write title, coreThesis, rulesToApply, doNotDo, funnelSteps, retargetingNote, and scalingRule in ${langLabel}.
+- Keep bestForIndustries as lowercase English matching keywords (include both broad category and specific product terms so auto-matching works reliably).
+- Keep recommendedObjective in exact Meta Ads Manager English (Awareness, Traffic, Engagement, Leads, App promotion, Sales).
+- Be realistic and grounded — never invent futuristic claims, guaranteed ROI, or generic filler. Extract the real operational logic from what the user gave you.`;
+
+      const contextLine =
+        currentBusiness?.companyName || currentBusiness?.productOrService
+          ? `\n(Context: the user currently has "${currentBusiness.companyName || ''} - ${currentBusiness.productOrService || ''}" open, though this strategy may apply to other businesses too.)`
+          : '';
+
+      const rawOutput = await runStructuredJsonWithHeliumFallback({
+        systemInstruction,
+        input: `Analyze and store this marketing strategy into the Strategy Brain:${contextLine}\n\n"""\n${trimmed.slice(0, 12000)}\n"""`,
+        schema: learnSchema,
+        timeoutMs: 28000,
+      });
+      if (!rawOutput) {
+        res.status(502).json({
+          error: 'The AI returned an empty response while analyzing this strategy. Please try again.',
+        });
+        return;
+      }
+
+      const parsed = JSON.parse(rawOutput) as Record<string, unknown>;
+      const asStringArray = (val: unknown, fallback: string[] = []): string[] =>
+        Array.isArray(val)
+          ? val.map((item) => String(item ?? '').trim()).filter(Boolean)
+          : fallback;
+
+      const bestForGoals = Array.isArray(parsed.bestForGoals)
+        ? (parsed.bestForGoals.filter((g) => validGoals.includes(g as BusinessGoal)) as BusinessGoal[])
+        : [];
+      const budgetTier =
+        parsed.budgetTier === 'low' ||
+        parsed.budgetTier === 'mid' ||
+        parsed.budgetTier === 'high' ||
+        parsed.budgetTier === 'any'
+          ? parsed.budgetTier
+          : 'any';
+      const recommendedContentStrategy = validContentIds.includes(
+        parsed.recommendedContentStrategy as ContentStrategyId
+      )
+        ? (parsed.recommendedContentStrategy as ContentStrategyId)
+        : undefined;
+      const recommendedBudgetStrategy = validBudgetIds.includes(
+        parsed.recommendedBudgetStrategy as BudgetStrategyId
+      )
+        ? (parsed.recommendedBudgetStrategy as BudgetStrategyId)
+        : undefined;
+
+      res.json({
+        learned: {
+          title: String(parsed.title || 'Custom Learned Strategy').trim(),
+          coreThesis: String(parsed.coreThesis || '').trim(),
+          bestForIndustries: asStringArray(parsed.bestForIndustries, ['all']).map((k) =>
+            k.toLowerCase()
+          ),
+          bestForGoals: bestForGoals.length > 0 ? bestForGoals : (['leads'] as BusinessGoal[]),
+          budgetTier,
+          rulesToApply: asStringArray(parsed.rulesToApply),
+          doNotDo: asStringArray(parsed.doNotDo),
+          funnelSteps: asStringArray(parsed.funnelSteps),
+          recommendedContentStrategy,
+          recommendedBudgetStrategy,
+          recommendedObjective: String(parsed.recommendedObjective || '').trim() || undefined,
+          retargetingNote: String(parsed.retargetingNote || '').trim() || undefined,
+          scalingRule: String(parsed.scalingRule || '').trim() || undefined,
+        },
+      });
+    } catch (err) {
+      const formatted = formatGeminiError(err);
+      res.status(formatted.status).json({ error: formatted.message });
+    }
+  });
+
+  // Synced Meta Business Suite & Business Dashboard Plan Generator (Post + Reel + Bulk Upload + Ad Sync)
+  app.post('/api/agent/generate-business-suite-plan', async (req, res) => {
+    try {
+      const { business, plan, guideLanguage } = (req.body ?? {}) as {
+        business?: Partial<BusinessProfile>;
+        plan?: CampaignPlan | null;
+        guideLanguage?: GuideLanguage;
+      };
+
+      if (!business || (!business.companyName?.trim() && !business.productOrService?.trim())) {
+        res.status(400).json({
+          error: 'Please enter your company name or product/service first to generate a synced Business Suite plan.',
+        });
+        return;
+      }
+
+      const lang = normalizeGuideLanguage(guideLanguage || business.guideLanguage);
+      const guideLangDesc = getLanguagePromptInstruction(lang);
+      const adCopyLangDesc = getAdCopyLanguageInstruction(
+        business.adCopyLanguage ?? lang,
+        business.additionalAdLanguages
+      );
+
+      const suiteSchema = {
+        type: 'object',
+        properties: {
+          executiveSummary: {
+            type: 'string',
+            description: '2-3 sentence overview of how the organic Business Suite posts sync with the paid campaign.',
+          },
+          syncStrategyVerdict: {
+            type: 'string',
+            description: 'Specific rule for which tools to prioritize right now based on this business stage and budget.',
+          },
+          existingPostVsUploadNewGuide: {
+            type: 'string',
+            description: 'Practical rule explaining which posts should be used in Ads Manager via Use Existing Post vs uploaded fresh as dark ads.',
+          },
+          instagramConnectTip: {
+            type: 'string',
+            description: '1 practical tip for linking Instagram & WhatsApp to maximize Content Library sync.',
+          },
+          playlists: {
+            type: 'array',
+            items: { type: 'string' },
+            description: '2-4 themed Facebook Reel playlist names tailored to the business.',
+          },
+          recommendedWeeklyRhythm: {
+            type: 'array',
+            items: { type: 'string' },
+            description: '3-5 concise weekly posting & ad-sync habits.',
+          },
+          inboxAutomations: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                trigger: { type: 'string' },
+                reply: { type: 'string' },
+                goal: { type: 'string' },
+              },
+              required: ['trigger', 'reply', 'goal'],
+            },
+            description: '3 practical Inbox Instant Reply / FAQ automation templates.',
+          },
+          posts: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                type: { type: 'string', enum: ['post', 'reel', 'story', 'ad_post'] },
+                status: { type: 'string', enum: ['published', 'scheduled', 'draft', 'ad_post'] },
+                title: { type: 'string' },
+                hookLine: { type: 'string' },
+                caption: { type: 'string' },
+                ctaType: {
+                  type: 'string',
+                  enum: ['Get messages', 'Get WhatsApp messages', 'Get calls', 'Learn more', 'None'],
+                },
+                dayOffset: {
+                  type: 'integer',
+                  description: '0 for today, 1 for tomorrow, 2-7 for the next week, -1 for recently published.',
+                },
+                scheduledTime: {
+                  type: 'string',
+                  description: '24-hour HH:mm format like "19:00" or "11:30".',
+                },
+                playlistName: { type: 'string' },
+                useAsAd: { type: 'boolean' },
+                boostRecommended: { type: 'boolean' },
+                shareToStory: { type: 'boolean' },
+                shareToGroups: { type: 'boolean' },
+                strategyReason: { type: 'string' },
+              },
+              required: [
+                'type',
+                'status',
+                'title',
+                'hookLine',
+                'caption',
+                'ctaType',
+                'dayOffset',
+                'scheduledTime',
+                'playlistName',
+                'useAsAd',
+                'boostRecommended',
+                'shareToStory',
+                'shareToGroups',
+                'strategyReason',
+              ],
+            },
+            description: 'Exactly 7 campaign-synced items: 4 reels (for Bulk Upload Reels), 1 feed post, 1 story, and 1 ad_post.',
+          },
+        },
+        required: [
+          'executiveSummary',
+          'syncStrategyVerdict',
+          'existingPostVsUploadNewGuide',
+          'instagramConnectTip',
+          'playlists',
+          'recommendedWeeklyRhythm',
+          'inboxAutomations',
+          'posts',
+        ],
+      };
+
+      const systemInstruction = `You are a Meta Business Suite & Facebook Ads Growth Architect.
+Create a realistic, synced Meta Business Suite + Business Dashboard organic content plan that runs side-by-side with the user's paid Meta Ads campaign.
+Strict rules:
+- Write explanations, strategy reasons, executiveSummary, syncStrategyVerdict, existingPostVsUploadNewGuide, instagramConnectTip, recommendedWeeklyRhythm, and inboxAutomations goals in: ${guideLangDesc}.
+- Write customer-facing post captions, hookLines, and Inbox auto-reply message texts in: ${adCopyLangDesc}.
+- Generate EXACTLY 7 items in "posts":
+  • 4 "reel" items ideal for Meta's "Bulk upload reels" workflow (scheduled across the next 7 days at peak local hours).
+  • 1 "post" (authority/trust or offer feed post).
+  • 1 "story" (behind-the-scenes or quick CTA story).
+  • 1 "ad_post" (representing the paid campaign creative synced into Content -> Ad posts tab).
+- Be specific to the company, product, offer, and location. Never use "[Your Brand]" placeholders.
+- Remember Meta's update: starting 31 October 2026 Facebook Reach is replaced by Viewers as the primary metric; prioritize Viewers & Watch time when advising insights.`;
+
+      const campaignContext = plan
+        ? `
+ACTIVE PAID CAMPAIGN TO SYNC WITH:
+- Objective: ${plan.objectiveStep?.recommendedObjective || business.goal}
+- Campaign Name: ${plan.campaignStep?.campaignName || 'N/A'}
+- Daily Budget: ${plan.campaignStep?.recommendedDailyBudget || `${business.currency || 'INR'} ${business.dailyBudget || 500}`}
+- Core Headline: ${plan.adStep?.headlineVariations?.[0]?.text || 'N/A'}
+- Primary Offer Copy: ${(plan.adStep?.primaryTextVariations?.[0]?.text || '').slice(0, 350)}
+- CTA: ${plan.adStep?.callToAction || 'Send Message'}`
+        : '\n(No paid campaign generated yet — design the Business Suite plan to warm up the Page before launching ads.)';
+
+      const userPrompt = `Create a synced Meta Business Suite & Business Dashboard content plan for:
+- Company / Brand: ${business.companyName || 'Not specified'}
+- Facebook Page Name: ${business.facebookPageName || business.companyName || 'Business Page'}
+- Product / Service: ${business.productOrService || 'Not specified'}
+- Key Offer / USP: ${business.keyOffer || 'Not specified'}
+- Target Audience: ${business.targetAudience || 'Local buyers'}
+- Target Location: ${business.targetLocation || 'India'}
+- Goal: ${business.goal || 'leads'}
+- Daily Ad Budget: ${business.currency || 'INR'} ${business.dailyBudget || 500}/day
+${campaignContext}${formatLearnedStrategiesForPrompt(business.learnedStrategies)}`;
+
+      const rawOutput = await runStructuredJsonWithHeliumFallback({
+        systemInstruction,
+        input: userPrompt,
+        schema: suiteSchema,
+        timeoutMs: 32000,
+      });
+      if (!rawOutput) {
+        res.status(502).json({
+          error: 'AI returned an empty Business Suite plan. Please try again.',
+        });
+        return;
+      }
+
+      const parsed = JSON.parse(rawOutput) as Record<string, unknown>;
+      res.json({ suitePlan: parsed });
+    } catch (err) {
+      const formatted = formatGeminiError(err);
+      res.status(formatted.status).json({ error: formatted.message });
+    }
+  });
+
   // AI Strategy Auto-Selector: AI picks the best Meta algorithm strategy, budget pacing, aspect ratios & retargeting layers for the specific business & product
   app.post('/api/agent/recommend-strategy', async (req, res) => {
     try {
@@ -710,7 +1231,7 @@ AVAILABLE OPTIONS (pick exact IDs):
    - "video_viewers_50pct"
    - "broad_exclude_buyers"
 
-Write all explanation strings in ${langLabel}. Specifically reference their business/product and budget, and clearly state the max days to run each ad before refreshing.`;
+Write all explanation strings in ${langLabel}. Specifically reference their business/product and budget, and clearly state the max days to run each ad before refreshing.${formatLearnedStrategiesForPrompt(business.learnedStrategies)}`;
 
       const response = await generateWithRetry(
         ai,
@@ -932,7 +1453,7 @@ CRITICAL RULES:
 - Desired Mentor Guide Language: ${guideLangDesc}
 
 SELECTED MODERN META ADS STRATEGY & RETARGETING SYSTEM (Apply these choices explicitly into scheduleTip, budgetStrategy, aspectRatios, creativeBlueprint, adSetStep, and first72HoursTips — including max run days per ad and retargeting setup instructions):
-${strategyBrief}`;
+${strategyBrief}${formatLearnedStrategiesForPrompt(business.learnedStrategies)}`;
 
       const response = await generateWithRetry(ai, {
         contents: userPrompt,
@@ -1165,34 +1686,80 @@ Lead Intelligence Real Data: ${leadIntelContext}`;
         return;
       }
 
+      // Circuit breaker: if TTS recently hit a rate limit, tell client to use free browser speech immediately
+      const now = Date.now();
+      if (ttsCooldownUntil > now) {
+        res.status(429).json({
+          error: 'Voice synthesis cooling down',
+          useBrowserVoice: true,
+          retryAfterMs: ttsCooldownUntil - now,
+        });
+        return;
+      }
+
+      // Sliding-window burst cap so rapid mouse hovers can never trip Gemini RPM limits
+      ttsBurstTimestamps = ttsBurstTimestamps.filter((ts) => now - ts < TTS_WINDOW_MS);
+      if (ttsBurstTimestamps.length >= TTS_MAX_PER_WINDOW) {
+        res.status(429).json({
+          error: 'Voice burst throttled',
+          useBrowserVoice: true,
+          retryAfterMs: 10_000,
+        });
+        return;
+      }
+
       let pending = inFlightTts.get(cacheKey);
       if (!pending) {
+        ttsBurstTimestamps.push(now);
         pending = (async () => {
-          let lastErr: unknown;
-          for (let attempt = 0; attempt < 2; attempt++) {
-            if (attempt > 0) {
-              await sleep(600);
+          try {
+            const base64Audio = await synthesizeSpeechWithTtsModel(cleanText, langKey);
+            writeTtsCache(cacheKey, base64Audio);
+            return base64Audio;
+          } catch (ttsErr) {
+            // Do NOT double-spend quota on Live voice when primary TTS is rate-limited!
+            if (isRateLimitOrQuotaError(ttsErr)) {
+              const cooldownMs = Math.max(60_000, Math.min(parseRetryCooldownMs(ttsErr), 5 * 60_000));
+              ttsCooldownUntil = Date.now() + cooldownMs;
+              console.warn(
+                `[AdPilot TTS] Rate-limited; pausing Gemini TTS for ${Math.round(cooldownMs / 1000)}s and using browser voice.`
+              );
+              throw ttsErr;
             }
-            try {
-              const base64Audio = await synthesizeNaturalVoiceWithLive(cleanText, langKey);
-              writeTtsCache(cacheKey, base64Audio);
-              return base64Audio;
-            } catch (err) {
-              lastErr = err;
-            }
+            console.warn(
+              '[AdPilot TTS] Primary TTS failed, trying Live voice fallback:',
+              ttsErr instanceof Error ? ttsErr.message : ttsErr
+            );
+            const fallbackAudio = await synthesizeNaturalVoiceWithLive(cleanText, langKey);
+            writeTtsCache(cacheKey, fallbackAudio);
+            return fallbackAudio;
           }
-          throw lastErr;
         })();
 
         inFlightTts.set(cacheKey, pending);
-        pending.finally(() => {
-          inFlightTts.delete(cacheKey);
-        });
+        // Use two-handler .then() instead of .finally() so rejections are never re-emitted as unhandledRejection
+        pending.then(
+          () => {
+            inFlightTts.delete(cacheKey);
+          },
+          () => {
+            inFlightTts.delete(cacheKey);
+          }
+        );
       }
 
       const base64Audio = await pending;
       res.json({ audioBase64: base64Audio, mimeType: 'audio/wav' });
     } catch (err) {
+      if (isRateLimitOrQuotaError(err)) {
+        const retryAfterMs = Math.max(15_000, ttsCooldownUntil - Date.now());
+        res.status(429).json({
+          error: 'Voice rate limit reached; using browser voice temporarily.',
+          useBrowserVoice: true,
+          retryAfterMs,
+        });
+        return;
+      }
       const formatted = formatGeminiError(err);
       res.status(formatted.status).json({ error: formatted.message });
     }

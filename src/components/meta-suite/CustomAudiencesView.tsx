@@ -158,10 +158,10 @@ export function CustomAudiencesView({
   return (
     <div className="space-y-6">
       {/* Top Interactive Selector Header */}
-      <section data-voice-zone="suite-audiences-sources" className="rounded-xl border border-[#818CF8]/22 bg-[#110E35]/90 p-5">
-        <div className="flex flex-col justify-between gap-3 border-b border-[#818CF8]/18 pb-4 sm:flex-row sm:items-center">
+      <section data-voice-zone="suite-audiences-sources" className="rounded-xl border border-[#38BDF8]/22 bg-[#0E3B82]/90 p-5">
+        <div className="flex flex-col justify-between gap-3 border-b border-[#38BDF8]/18 pb-4 sm:flex-row sm:items-center">
           <div>
-            <p className="text-xs font-medium text-[#A5B4FC]">
+            <p className="text-xs font-medium text-[#7DD3FC]">
               {L(
                 'Meta Audiences · কাস্টম ও লুকঅ্যালাইক অডিয়েন্স গাইড',
                 'Meta Audiences · कस्टम और लुकअलाइक ऑडियंस गाइड',
@@ -193,7 +193,7 @@ export function CustomAudiencesView({
               href="https://adsmanager.facebook.com/adsmanager/audiences"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-md border border-[#818CF8]/30 bg-[#181447] px-3 py-1.5 text-xs font-semibold text-[#C7D2FE] hover:border-[#818CF8] hover:bg-[#231D63] hover:text-white whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#38BDF8]/30 bg-[#124899] px-3 py-1.5 text-xs font-semibold text-[#BAE6FD] hover:border-[#38BDF8] hover:bg-[#185AC0] hover:text-white whitespace-nowrap shrink-0"
             >
               <span>{L('Meta Audiences খুলুন', 'Meta Audiences खोलें', 'Open Meta Audiences')}</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -214,13 +214,13 @@ export function CustomAudiencesView({
                 onClick={() => setSelectedSource(src.id)}
                 className={`flex items-start gap-3 rounded-lg border p-3.5 text-left transition-colors ${
                   active
-                    ? 'border-[#6366F1] bg-[#1C1757]'
-                    : 'border-[#818CF8]/18 bg-[#0D0A2E]/80 hover:border-[#818CF8]/45 hover:bg-[#141040]'
+                    ? 'border-[#0EA5E9] bg-[#124899]'
+                    : 'border-[#38BDF8]/18 bg-[#0B3C96]/80 hover:border-[#38BDF8]/45 hover:bg-[#1D6CE0]'
                 }`}
               >
                 <div
                   className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md ${
-                    active ? 'bg-[#6366F1] text-white' : 'bg-[#181447] text-[#A5B4FC]'
+                    active ? 'bg-[#0EA5E9] text-white' : 'bg-[#124899] text-[#7DD3FC]'
                   }`}
                 >
                   <Icon className="h-4 w-4" />
@@ -235,7 +235,7 @@ export function CustomAudiencesView({
                   <p className="mt-0.5 text-[11px] text-[#94A3B8]">
                     {L(src.subBn, src.subHi, src.subEn)}
                   </p>
-                  <div className="mt-1 text-[11px] font-medium text-[#A5B4FC]">
+                  <div className="mt-1 text-[11px] font-medium text-[#7DD3FC]">
                     {src.noWebsiteOk
                       ? L('ওয়েবসাইট লাগবে না', 'वेबसाइट ज़रूरी नहीं', 'No website required')
                       : L('Meta Pixel প্রয়োজন', 'Meta Pixel ज़रूरी', 'Requires Meta Pixel')}
@@ -247,7 +247,7 @@ export function CustomAudiencesView({
         </div>
 
         {/* Customizer Controls: Retention Days & Use Case */}
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-[#818CF8]/18 pt-4">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-[#38BDF8]/18 pt-4">
           <div>
             <div className="text-[11px] font-semibold text-[#94A3B8]">
               {L('কত দিনের ডেটা নেবেন (Retention Window)', 'कितने दिनों का डेटा (Retention)', 'Retention Window (Days)')}
@@ -260,8 +260,8 @@ export function CustomAudiencesView({
                   onClick={() => setRetentionDays(d)}
                   className={`font-mono rounded-md px-2.5 py-1 text-xs font-semibold tabular-nums transition-colors ${
                     retentionDays === d
-                      ? 'bg-[#6366F1] text-white'
-                      : 'border border-[#818CF8]/22 bg-[#0D0A2E] text-[#CBD5E1] hover:bg-[#1B174D]'
+                      ? 'bg-[#0EA5E9] text-white'
+                      : 'border border-[#38BDF8]/22 bg-[#0B3C96] text-[#CBD5E1] hover:bg-[#1D6CE0]'
                   }`}
                 >
                   {d}d
@@ -298,7 +298,7 @@ export function CustomAudiencesView({
                   className={`rounded-md px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
                     useCase === u.id
                       ? 'bg-[#10B981] text-[#042F2E]'
-                      : 'border border-[#818CF8]/22 bg-[#0D0A2E] text-[#CBD5E1] hover:bg-[#1B174D]'
+                      : 'border border-[#38BDF8]/22 bg-[#0B3C96] text-[#CBD5E1] hover:bg-[#1D6CE0]'
                   }`}
                 >
                   {u.label}
@@ -310,10 +310,10 @@ export function CustomAudiencesView({
       </section>
 
       {/* Generated Blueprint + Step-by-Step Meta Walkthrough */}
-      <section data-voice-zone="suite-audiences-steps" className="rounded-xl border border-[#818CF8]/22 bg-[#110E35]/90 p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#818CF8]/18 pb-4">
+      <section data-voice-zone="suite-audiences-steps" className="rounded-xl border border-[#38BDF8]/22 bg-[#0E3B82]/90 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#38BDF8]/18 pb-4">
           <div>
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-[#A5B4FC]">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-[#7DD3FC]">
               <Compass className="h-3.5 w-3.5 shrink-0" />
               <span>{blueprint.whereInMeta}</span>
             </div>
@@ -328,7 +328,7 @@ export function CustomAudiencesView({
             className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
               isSourceDone
                 ? 'border-[#34D399]/50 bg-[#10B981]/20 text-[#6EE7B7]'
-                : 'border-[#818CF8]/30 bg-[#181447] text-[#E0E7FF] hover:bg-[#231D63]'
+                : 'border-[#38BDF8]/30 bg-[#124899] text-[#E0F7FA] hover:bg-[#185AC0]'
             }`}
           >
             <Check className="h-3.5 w-3.5" />
@@ -342,7 +342,7 @@ export function CustomAudiencesView({
 
         {/* Copy-Paste Fields */}
         <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <div className="rounded-lg bg-[#0B092A] p-3.5">
+          <div className="rounded-lg bg-[#0B3C96] p-3.5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[11px] font-semibold text-[#94A3B8]">
                 {L('কপি-রেডি Custom Audience নাম', 'कॉपी-रेडी Custom Audience नाम', 'Copy-Paste Custom Audience Name')}
@@ -356,12 +356,12 @@ export function CustomAudiencesView({
                 compact
               />
             </div>
-            <div className="font-mono mt-1.5 break-all text-sm font-semibold text-[#E0E7FF]">
+            <div className="font-mono mt-1.5 break-all text-sm font-semibold text-[#E0F7FA]">
               {blueprint.audienceName}
             </div>
           </div>
 
-          <div className="rounded-lg bg-[#0B092A] p-3.5">
+          <div className="rounded-lg bg-[#0B3C96] p-3.5">
             <div className="text-[11px] font-semibold text-[#94A3B8]">
               {L('Meta-তে যে Event সিলেক্ট করবেন', 'Meta में कौन सा Event चुनें', 'Exact Event to Select in Meta')}
             </div>
@@ -383,7 +383,7 @@ export function CustomAudiencesView({
           <ol className="mt-3 space-y-2.5 text-xs leading-relaxed text-[#E2E8F0]">
             {activeSteps.map((step, i) => (
               <li key={i} className="flex items-start gap-3">
-                <span className="font-mono flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#6366F1]/25 text-[11px] font-bold text-[#C7D2FE]">
+                <span className="font-mono flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0EA5E9]/25 text-[11px] font-bold text-[#BAE6FD]">
                   {i + 1}
                 </span>
                 <span>{step}</span>
@@ -393,8 +393,8 @@ export function CustomAudiencesView({
         </div>
 
         {/* How to attach in Ad Set + Beginner Mistake */}
-        <div className="mt-5 grid grid-cols-1 gap-4 border-t border-[#818CF8]/18 pt-4 md:grid-cols-2">
-          <div className="rounded-lg bg-[#0D1E26]/85 p-3.5">
+        <div className="mt-5 grid grid-cols-1 gap-4 border-t border-[#38BDF8]/18 pt-4 md:grid-cols-2">
+          <div className="rounded-lg bg-[#0E3B82]/85 p-3.5">
             <div className="flex items-center gap-1.5 text-xs font-bold text-[#6EE7B7]">
               <Layers className="h-3.5 w-3.5 shrink-0" />
               <span>
@@ -423,10 +423,10 @@ export function CustomAudiencesView({
       </section>
 
       {/* Lookalike Audience 1% Scaling Guide */}
-      <section data-voice-zone="suite-audiences-lookalike" className="rounded-xl border border-[#818CF8]/22 bg-[#110E35]/90 p-5">
-        <div className="flex flex-col justify-between gap-3 border-b border-[#818CF8]/18 pb-4 sm:flex-row sm:items-center">
+      <section data-voice-zone="suite-audiences-lookalike" className="rounded-xl border border-[#38BDF8]/22 bg-[#0E3B82]/90 p-5">
+        <div className="flex flex-col justify-between gap-3 border-b border-[#38BDF8]/18 pb-4 sm:flex-row sm:items-center">
           <div className="flex items-start gap-2.5">
-            <UserPlus className="mt-0.5 h-5 w-5 shrink-0 text-[#A5B4FC]" />
+            <UserPlus className="mt-0.5 h-5 w-5 shrink-0 text-[#7DD3FC]" />
             <div>
               <h3 className="text-base font-bold text-[#F8FAFC]">
                 {L(
@@ -456,8 +456,8 @@ export function CustomAudiencesView({
         </div>
 
         <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
-          <div className="rounded-lg bg-[#0B092A] p-3.5">
-            <div className="text-xs font-bold text-[#A5B4FC]">1. Select Source</div>
+          <div className="rounded-lg bg-[#0B3C96] p-3.5">
+            <div className="text-xs font-bold text-[#7DD3FC]">1. Select Source</div>
             <p className="mt-1 text-xs leading-relaxed text-[#CBD5E1]">
               {L(
                 `Audiences → "Create audience" → "Lookalike audience" → Source-এ "${blueprint.audienceName}" বেছে নিন।`,
@@ -466,8 +466,8 @@ export function CustomAudiencesView({
               )}
             </p>
           </div>
-          <div className="rounded-lg bg-[#0B092A] p-3.5">
-            <div className="text-xs font-bold text-[#A5B4FC]">2. Location & 1% Size</div>
+          <div className="rounded-lg bg-[#0B3C96] p-3.5">
+            <div className="text-xs font-bold text-[#7DD3FC]">2. Location & 1% Size</div>
             <p className="mt-1 text-xs leading-relaxed text-[#CBD5E1]">
               {L(
                 'Audience Location-এ আপনার দেশ দিন এবং Audience Size স্লাইডার 1% রাখুন (সবচেয়ে নির্ভুল ম্যাচ)।',
@@ -476,9 +476,9 @@ export function CustomAudiencesView({
               )}
             </p>
           </div>
-          <div className="rounded-lg bg-[#0B092A] p-3.5">
+          <div className="rounded-lg bg-[#0B3C96] p-3.5">
             <div className="text-xs font-bold text-[#6EE7B7]">3. Copy-Paste Name</div>
-            <div className="font-mono mt-1 break-all text-xs font-semibold text-[#E0E7FF]">
+            <div className="font-mono mt-1 break-all text-xs font-semibold text-[#E0F7FA]">
               {blueprint.lookalikeName}
             </div>
           </div>
@@ -496,7 +496,7 @@ export function CustomAudiencesView({
                 )
               )
             }
-            className="inline-flex items-center gap-1.5 rounded-md border border-[#818CF8]/35 bg-[#1B174D] px-3.5 py-2 text-xs font-semibold text-[#E0E7FF] hover:bg-[#262068]"
+            className="inline-flex items-center gap-1.5 rounded-md border border-[#38BDF8]/35 bg-[#124899] px-3.5 py-2 text-xs font-semibold text-[#E0F7FA] hover:bg-[#1D6CE0]"
           >
             <Sparkles className="h-3.5 w-3.5" />
             <span>{L('AI কোচ থেকে অডিয়েন্স সাজেশন নিন', 'AI कोच से ऑडियंस सलाह लें', 'Ask AI Coach Which Audience to Build First')}</span>

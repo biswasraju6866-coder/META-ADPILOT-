@@ -102,7 +102,7 @@ export function AdLevelView({
       {/* Left Column: Meta Ad Setup Form Cards (7 cols) */}
       <div className="space-y-4 lg:col-span-7">
         {onLaunchFullPublish && (
-          <div className="flex flex-col gap-2.5 rounded-xl border border-[#34D399]/35 bg-[#0D0A2E]/95 p-3.5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-2.5 rounded-xl border border-[#34D399]/35 bg-[#0B3C96]/95 p-3.5 sm:flex-row sm:items-center sm:justify-between">
             <div className="text-xs">
               <div className="font-bold text-[#F8FAFC]">
                 {L(
@@ -135,7 +135,7 @@ export function AdLevelView({
         {/* Card 1: Ad name */}
         <section
           data-voice-zone="ad-name"
-          className="rounded-xl border border-[#818CF8]/22 bg-[#110E35]/88 p-4 backdrop-blur-md sm:p-5"
+          className="rounded-xl border border-[#818CF8]/22 bg-[#0E3B82]/88 p-4 backdrop-blur-md sm:p-5"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
@@ -154,22 +154,22 @@ export function AdLevelView({
             type="text"
             value={ad.adName}
             onChange={(e) => onUpdateAdStep((prev) => ({ ...prev, adName: e.target.value }))}
-            className="mt-3 w-full rounded-lg border border-[#818CF8]/30 bg-[#0B092A] px-3 py-2 text-sm text-[#F8FAFC] focus:border-[#818CF8] focus:outline-none"
+            className="mt-3 w-full rounded-lg border border-[#818CF8]/30 bg-[#0B3C96] px-3 py-2 text-sm text-[#F8FAFC] focus:border-[#818CF8] focus:outline-none"
           />
         </section>
 
         {/* Card 2: Identity & Ad setup */}
-        <section className="rounded-xl border border-[#818CF8]/22 bg-[#110E35]/88 p-4 backdrop-blur-md sm:p-5">
+        <section className="rounded-xl border border-[#818CF8]/22 bg-[#0E3B82]/88 p-4 backdrop-blur-md sm:p-5">
           <div className="flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4 text-[#34D399]" />
             <h3 className="text-sm font-bold text-[#F8FAFC]">Identity & Ad setup</h3>
           </div>
           <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="rounded-lg border border-[#818CF8]/18 bg-[#161242]/75 p-3">
+            <div className="rounded-lg border border-[#818CF8]/18 bg-[#124899]/75 p-3">
               <div className="text-[11px] font-semibold text-[#94A3B8]">Facebook Page</div>
               <div className="mt-1 text-xs font-bold text-[#F8FAFC]">{pageDisplay}</div>
             </div>
-            <div className="rounded-lg border border-[#818CF8]/18 bg-[#161242]/75 p-3">
+            <div className="rounded-lg border border-[#818CF8]/18 bg-[#124899]/75 p-3">
               <div className="text-[11px] font-semibold text-[#94A3B8]">Format</div>
               <div className="mt-1 text-xs font-bold text-[#F8FAFC]">{ad.adFormat}</div>
             </div>
@@ -177,7 +177,7 @@ export function AdLevelView({
         </section>
 
         {/* Card 3: Ad creative (Primary text, Headline, Description, CTA) */}
-        <section className="rounded-xl border border-[#818CF8]/22 bg-[#110E35]/88 p-4 backdrop-blur-md sm:p-5">
+        <section className="rounded-xl border border-[#818CF8]/22 bg-[#0E3B82]/88 p-4 backdrop-blur-md sm:p-5">
           <div className="flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4 text-[#34D399]" />
             <h3 className="text-sm font-bold text-[#F8FAFC]">Ad creative — Text & Copy</h3>
@@ -203,7 +203,7 @@ export function AdLevelView({
               </div>
 
               {/* Variation switcher */}
-              <div className="mt-2 flex flex-wrap gap-1 rounded-lg border border-[#818CF8]/20 bg-[#0B092A] p-1">
+              <div className="mt-2 flex flex-wrap gap-1 rounded-lg border border-[#818CF8]/20 bg-[#0B3C96] p-1">
                 {ad.primaryTextVariations.map((v, i) => (
                   <button
                     key={i}
@@ -212,7 +212,7 @@ export function AdLevelView({
                     className={`rounded px-2.5 py-1 text-[11px] font-semibold transition-colors whitespace-nowrap ${
                       primaryIdx === i
                         ? 'bg-[#6366F1] text-white'
-                        : 'text-[#94A3B8] hover:bg-[#181447] hover:text-white'
+                        : 'text-[#94A3B8] hover:bg-[#185AC0] hover:text-white'
                     }`}
                   >
                     {i + 1}. {v.label}
@@ -224,7 +224,7 @@ export function AdLevelView({
                 rows={5}
                 value={activePrimary?.text ?? ''}
                 onChange={(e) => updatePrimaryText(e.target.value)}
-                className="mt-2 w-full rounded-lg border border-[#818CF8]/30 bg-[#0B092A] px-3 py-2.5 text-sm leading-relaxed text-[#F8FAFC] focus:border-[#818CF8] focus:outline-none focus:ring-2 focus:ring-[#6366F1]/25"
+                className="mt-2 w-full rounded-lg border border-[#818CF8]/30 bg-[#0B3C96] px-3 py-2.5 text-sm leading-relaxed text-[#F8FAFC] focus:border-[#818CF8] focus:outline-none focus:ring-2 focus:ring-[#6366F1]/25"
               />
               <div className="mt-1 flex items-center justify-between text-[11px] text-[#94A3B8]">
                 <span>
@@ -256,7 +256,7 @@ export function AdLevelView({
                 />
               </div>
 
-              <div className="mt-2 flex flex-wrap gap-1 rounded-lg border border-[#818CF8]/20 bg-[#0B092A] p-1">
+              <div className="mt-2 flex flex-wrap gap-1 rounded-lg border border-[#818CF8]/20 bg-[#0B3C96] p-1">
                 {ad.headlineVariations.map((v, i) => (
                   <button
                     key={i}
@@ -265,7 +265,7 @@ export function AdLevelView({
                     className={`rounded px-2.5 py-1 text-[11px] font-semibold transition-colors whitespace-nowrap ${
                       headlineIdx === i
                         ? 'bg-[#6366F1] text-white'
-                        : 'text-[#94A3B8] hover:bg-[#181447] hover:text-white'
+                        : 'text-[#94A3B8] hover:bg-[#185AC0] hover:text-white'
                     }`}
                   >
                     {i + 1}. {v.label}
@@ -277,7 +277,7 @@ export function AdLevelView({
                 type="text"
                 value={activeHeadline?.text ?? ''}
                 onChange={(e) => updateHeadlineText(e.target.value)}
-                className="mt-2 w-full rounded-lg border border-[#818CF8]/30 bg-[#0B092A] px-3 py-2 text-sm font-semibold text-[#F8FAFC] focus:border-[#818CF8] focus:outline-none"
+                className="mt-2 w-full rounded-lg border border-[#818CF8]/30 bg-[#0B3C96] px-3 py-2 text-sm font-semibold text-[#F8FAFC] focus:border-[#818CF8] focus:outline-none"
               />
             </div>
 
@@ -299,7 +299,7 @@ export function AdLevelView({
                 />
               </div>
 
-              <div className="mt-2 flex flex-wrap gap-1 rounded-lg border border-[#818CF8]/20 bg-[#0B092A] p-1">
+              <div className="mt-2 flex flex-wrap gap-1 rounded-lg border border-[#818CF8]/20 bg-[#0B3C96] p-1">
                 {ad.descriptionVariations.map((v, i) => (
                   <button
                     key={i}
@@ -308,7 +308,7 @@ export function AdLevelView({
                     className={`rounded px-2.5 py-1 text-[11px] font-semibold transition-colors whitespace-nowrap ${
                       descIdx === i
                         ? 'bg-[#6366F1] text-white'
-                        : 'text-[#94A3B8] hover:bg-[#181447] hover:text-white'
+                        : 'text-[#94A3B8] hover:bg-[#185AC0] hover:text-white'
                     }`}
                   >
                     {i + 1}. {v.label}
@@ -320,7 +320,7 @@ export function AdLevelView({
                 type="text"
                 value={activeDesc?.text ?? ''}
                 onChange={(e) => updateDescText(e.target.value)}
-                className="mt-2 w-full rounded-lg border border-[#818CF8]/30 bg-[#0B092A] px-3 py-2 text-sm text-[#F8FAFC] focus:border-[#818CF8] focus:outline-none"
+                className="mt-2 w-full rounded-lg border border-[#818CF8]/30 bg-[#0B3C96] px-3 py-2 text-sm text-[#F8FAFC] focus:border-[#818CF8] focus:outline-none"
               />
             </div>
 
@@ -342,7 +342,7 @@ export function AdLevelView({
                 onChange={(e) =>
                   onUpdateAdStep((prev) => ({ ...prev, callToAction: e.target.value }))
                 }
-                className="mt-2 w-full rounded-lg border border-[#818CF8]/30 bg-[#0B092A] px-3 py-2 text-sm font-medium text-[#F8FAFC] focus:border-[#818CF8] focus:outline-none"
+                className="mt-2 w-full rounded-lg border border-[#818CF8]/30 bg-[#0B3C96] px-3 py-2 text-sm font-medium text-[#F8FAFC] focus:border-[#818CF8] focus:outline-none"
               >
                 {!CTA_OPTIONS.includes(ad.callToAction) && (
                   <option value={ad.callToAction}>{ad.callToAction}</option>
@@ -360,7 +360,7 @@ export function AdLevelView({
         {/* Card 4: Ad Creative Visual & Video Script Blueprint */}
         <section
           data-voice-zone="ad-creative"
-          className="rounded-xl border border-[#818CF8]/22 bg-[#110E35]/88 p-4 backdrop-blur-md sm:p-5"
+          className="rounded-xl border border-[#818CF8]/22 bg-[#0E3B82]/88 p-4 backdrop-blur-md sm:p-5"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
@@ -410,13 +410,13 @@ export function AdLevelView({
 
           <div className="mt-4 space-y-3.5 text-xs">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="rounded-lg border border-[#818CF8]/18 bg-[#161242]/75 p-3">
+              <div className="rounded-lg border border-[#818CF8]/18 bg-[#124899]/75 p-3">
                 <div className="text-[11px] font-semibold text-[#94A3B8]">Recommended Format</div>
                 <div className="mt-1 font-semibold text-[#F8FAFC]">
                   {ad.creativeBlueprint.recommendedFormat}
                 </div>
               </div>
-              <div className="rounded-lg border border-[#818CF8]/18 bg-[#161242]/75 p-3">
+              <div className="rounded-lg border border-[#818CF8]/18 bg-[#124899]/75 p-3">
                 <div className="text-[11px] font-semibold text-[#94A3B8]">Image / Video Dimensions</div>
                 <div className="font-mono-num mt-1 font-semibold text-[#F8FAFC]">
                   {ad.creativeBlueprint.aspectRatios}
@@ -434,7 +434,7 @@ export function AdLevelView({
             </div>
 
             {/* Banner Text Overlay Copy Box */}
-            <div className="rounded-lg border border-[#818CF8]/20 bg-[#161242]/75 p-3.5">
+            <div className="rounded-lg border border-[#818CF8]/20 bg-[#124899]/75 p-3.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-bold text-[#F8FAFC]">
                   {L(
@@ -471,7 +471,7 @@ export function AdLevelView({
             </div>
 
             {/* 15s Video / Reels Script */}
-            <div className="rounded-lg border border-[#818CF8]/20 bg-[#14103D]/70 p-3.5">
+            <div className="rounded-lg border border-[#818CF8]/20 bg-[#0E3B82]/70 p-3.5">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 font-bold text-[#F8FAFC]">
                   <Video className="h-3.5 w-3.5 text-[#A5B4FC]" />
@@ -502,7 +502,7 @@ export function AdLevelView({
         {/* Card 5: Destination / Instant Form / WhatsApp Setup */}
         <section
           data-voice-zone="ad-destination"
-          className="rounded-xl border border-[#818CF8]/22 bg-[#110E35]/88 p-4 backdrop-blur-md sm:p-5"
+          className="rounded-xl border border-[#818CF8]/22 bg-[#0E3B82]/88 p-4 backdrop-blur-md sm:p-5"
         >
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
@@ -525,7 +525,7 @@ export function AdLevelView({
             {ad.destinationSetup.setupInstructions}
           </p>
 
-          <div className="mt-3 space-y-2.5 rounded-lg border border-[#818CF8]/20 bg-[#161242]/75 p-3.5 text-xs">
+          <div className="mt-3 space-y-2.5 rounded-lg border border-[#818CF8]/20 bg-[#124899]/75 p-3.5 text-xs">
             <div>
               <div className="text-[11px] font-semibold text-[#94A3B8]">
                 {L(
@@ -582,10 +582,10 @@ export function AdLevelView({
 
       {/* Right Column: Authentic Live Ad Preview (5 cols) */}
       <div data-voice-zone="ad-preview" className="lg:sticky lg:top-4 lg:col-span-5">
-        <div className="rounded-xl border border-[#818CF8]/25 bg-[#110E35]/90 p-4 shadow-[0_14px_40px_rgba(3,2,18,0.6)] backdrop-blur-md">
+        <div className="rounded-xl border border-[#818CF8]/25 bg-[#0E3B82]/90 p-4 shadow-[0_14px_40px_rgba(3,2,18,0.6)] backdrop-blur-md">
           <div className="flex items-center justify-between gap-2 border-b border-[#818CF8]/20 pb-3">
             <h4 className="text-xs font-bold text-[#F8FAFC]">Ad preview</h4>
-            <div className="flex items-center gap-1 rounded-md border border-[#818CF8]/20 bg-[#0B092A] p-0.5">
+            <div className="flex items-center gap-1 rounded-md border border-[#818CF8]/20 bg-[#0B3C96] p-0.5">
               {(
                 [
                   { id: 'facebook', label: 'FB Feed' },

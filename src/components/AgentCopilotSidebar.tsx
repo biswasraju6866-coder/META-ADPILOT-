@@ -7,6 +7,7 @@ import {
   MessageSquare,
   Mic,
   MicOff,
+  PanelRightClose,
   RefreshCw,
   Send,
   X,
@@ -38,6 +39,7 @@ interface AgentCopilotSidebarProps {
   isChatLoading: boolean;
   chatError: string | null;
   onCloseMobile?: () => void;
+  onCollapseDesktop?: () => void;
   isIntelligenceMode?: boolean;
   activeTabOverride?: 'guide' | 'chat';
   tabSignal?: number;
@@ -57,6 +59,7 @@ export function AgentCopilotSidebar({
   isChatLoading,
   chatError,
   onCloseMobile,
+  onCollapseDesktop,
   isIntelligenceMode = false,
   activeTabOverride,
   tabSignal,
@@ -303,9 +306,9 @@ export function AgentCopilotSidebar({
   };
 
   return (
-    <aside className="flex h-full w-full flex-col border-l border-[#818CF8]/20 bg-[#0D0A2E]/95 backdrop-blur-md lg:w-[360px] xl:w-[390px]">
+    <aside className="flex h-full w-full flex-col border-l border-white/[0.16] bg-[#0E3B82]/88 backdrop-blur-md lg:w-[360px] xl:w-[390px]">
       {/* Copilot Header */}
-      <div className="flex items-center justify-between border-b border-[#818CF8]/20 px-4 py-2.5">
+      <div className="flex items-center justify-between border-b border-[#38BDF8]/20 px-4 py-2.5">
         <div className="flex min-w-0 items-center gap-2.5">
           <RobotAvatarFace size={36} isThinking={isChatLoading || isRefining} className="shrink-0" />
           <div className="min-w-0">
@@ -327,12 +330,23 @@ export function AgentCopilotSidebar({
             compact
             ariaLabel="Coach language"
           />
+          {onCollapseDesktop && (
+            <button
+              type="button"
+              onClick={onCollapseDesktop}
+              title={L('AI Ads Coach মিনিমাইজ করুন', 'AI Ads Coach छोटा करें', 'Minimize AI Ads Coach')}
+              aria-label="Minimize AI Ads Coach"
+              className="hidden items-center justify-center rounded-md border border-white/15 bg-white/5 p-1.5 text-[#7DD3FC] transition-colors hover:bg-white/15 hover:text-white lg:inline-flex"
+            >
+              <PanelRightClose className="h-4 w-4" />
+            </button>
+          )}
           {onCloseMobile && (
             <button
               type="button"
               onClick={onCloseMobile}
               aria-label="Close coach panel"
-              className="rounded-md p-1.5 text-[#94A3B8] hover:bg-[#1B174D] hover:text-white lg:hidden"
+              className="rounded-md p-1.5 text-[#94A3B8] hover:bg-[#1D6CE0] hover:text-white lg:hidden"
             >
               <X className="h-4 w-4" />
             </button>
@@ -341,13 +355,13 @@ export function AgentCopilotSidebar({
       </div>
 
       {/* Mode Switcher Tabs: Step Guide | Ask Agent */}
-      <div className="grid grid-cols-2 border-b border-[#818CF8]/20 bg-[#0A0826] p-1">
+      <div className="grid grid-cols-2 border-b border-[#38BDF8]/20 bg-[#0B3C96] p-1">
         <button
           type="button"
           onClick={() => setActiveTab('guide')}
           className={`inline-flex items-center justify-center gap-1.5 rounded-md py-2 text-xs font-semibold transition-colors whitespace-nowrap ${
             activeTab === 'guide'
-              ? 'bg-[#1B174D] text-[#E0E7FF] shadow-[0_0_12px_rgba(99,102,241,0.25)]'
+              ? 'bg-[#124899] text-[#E0F7FA] shadow-[0_0_12px_rgba(0,196,204,0.25)]'
               : 'text-[#94A3B8] hover:text-white'
           }`}
         >
@@ -359,7 +373,7 @@ export function AgentCopilotSidebar({
           onClick={() => setActiveTab('chat')}
           className={`inline-flex items-center justify-center gap-1.5 rounded-md py-2 text-xs font-semibold transition-colors whitespace-nowrap ${
             activeTab === 'chat'
-              ? 'bg-[#1B174D] text-[#E0E7FF] shadow-[0_0_12px_rgba(99,102,241,0.25)]'
+              ? 'bg-[#124899] text-[#E0F7FA] shadow-[0_0_12px_rgba(0,196,204,0.25)]'
               : 'text-[#94A3B8] hover:text-white'
           }`}
         >
@@ -376,12 +390,12 @@ export function AgentCopilotSidebar({
           </div>
 
           {/* Where to find in Real Meta Ads */}
-          <div className="rounded-lg border border-[#818CF8]/30 bg-[#6366F1]/15 p-3">
-            <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#A5B4FC]">
+          <div className="rounded-lg border border-[#38BDF8]/30 bg-[#0EA5E9]/15 p-3">
+            <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#7DD3FC]">
               <Compass className="h-3.5 w-3.5 shrink-0" />
               <span>{t.whereInMetaLabel}</span>
             </div>
-            <p className="mt-1 text-xs font-medium text-[#E0E7FF]">{guidance.whereInMeta}</p>
+            <p className="mt-1 text-xs font-medium text-[#E0F7FA]">{guidance.whereInMeta}</p>
           </div>
 
           {/* What to do now */}
@@ -390,7 +404,7 @@ export function AgentCopilotSidebar({
             <ol className="mt-2.5 space-y-2.5 text-xs leading-relaxed text-[#CBD5E1]">
               {guidance.whatToDo.map((stepText, idx) => (
                 <li key={idx} className="flex items-start gap-2.5">
-                  <span className="font-mono-num flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#6366F1]/25 text-[11px] font-bold text-[#C7D2FE]">
+                  <span className="font-mono-num flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0EA5E9]/25 text-[11px] font-bold text-[#BAE6FD]">
                     {idx + 1}
                   </span>
                   <span>{stepText}</span>
@@ -412,9 +426,9 @@ export function AgentCopilotSidebar({
 
           {/* Interactive Refine This Step Box */}
           {canRefine && (
-            <div className="border-t border-[#818CF8]/20 pt-4">
+            <div className="border-t border-[#38BDF8]/20 pt-4">
               <div className="flex items-center gap-1.5 text-xs font-bold text-[#E2E8F0]">
-                <RefreshCw className="h-3.5 w-3.5 text-[#A5B4FC]" />
+                <RefreshCw className="h-3.5 w-3.5 text-[#7DD3FC]" />
                 <span>{t.refineThisStep}</span>
               </div>
 
@@ -425,7 +439,7 @@ export function AgentCopilotSidebar({
                     type="button"
                     disabled={isRefining}
                     onClick={() => onRefineStep(currentStage, preset)}
-                    className="rounded-md border border-[#818CF8]/25 bg-[#161242] px-2.5 py-1 text-left text-[11px] font-medium text-[#CBD5E1] transition-colors hover:border-[#818CF8] hover:bg-[#1E1957] hover:text-white disabled:opacity-50"
+                    className="rounded-md border border-[#38BDF8]/25 bg-[#0E3B82] px-2.5 py-1 text-left text-[11px] font-medium text-[#CBD5E1] transition-colors hover:border-[#38BDF8] hover:bg-[#185AC0] hover:text-white disabled:opacity-50"
                   >
                     {preset}
                   </button>
@@ -442,7 +456,7 @@ export function AgentCopilotSidebar({
                   className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md transition-colors ${
                     voiceTyping.isListening && voiceTarget === 'refine'
                       ? 'bg-[#EF4444] text-white'
-                      : 'border border-[#818CF8]/30 bg-[#161242] text-[#C7D2FE] hover:bg-[#6366F1] hover:text-white'
+                      : 'border border-[#38BDF8]/30 bg-[#0E3B82] text-[#BAE6FD] hover:bg-[#0EA5E9] hover:text-white'
                   }`}
                 >
                   {voiceTyping.isListening && voiceTarget === 'refine' ? (
@@ -460,12 +474,12 @@ export function AgentCopilotSidebar({
                     'जैसे: और आसान हिन्दी में लिखें...',
                     'e.g. Make tone friendlier...'
                   )}
-                  className="min-w-0 flex-1 rounded-md border border-[#818CF8]/30 bg-[#0B092A] px-2.5 py-1.5 text-xs text-[#F8FAFC] placeholder:text-[#64748B] focus:border-[#818CF8] focus:outline-none"
+                  className="min-w-0 flex-1 rounded-md border border-[#38BDF8]/30 bg-[#0B3C96]/90 px-2.5 py-1.5 text-xs text-[#F8FAFC] placeholder:text-[#64748B] focus:border-[#38BDF8] focus:outline-none"
                 />
                 <button
                   type="submit"
                   disabled={isRefining || !refineInput.trim()}
-                  className="inline-flex items-center justify-center rounded-md bg-[#6366F1] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#4F46E5] disabled:opacity-50"
+                  className="inline-flex items-center justify-center rounded-md canva-wave-btn px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#2563EB] disabled:opacity-50"
                 >
                   {isRefining ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -500,7 +514,7 @@ export function AgentCopilotSidebar({
                       key={q}
                       type="button"
                       onClick={() => onSendChat(q)}
-                      className="block w-full rounded-lg border border-[#818CF8]/25 bg-[#161242] px-3 py-2 text-left text-xs font-medium text-[#E2E8F0] transition-colors hover:border-[#818CF8] hover:bg-[#1E1957] hover:text-white"
+                      className="block w-full rounded-lg border border-[#38BDF8]/25 bg-[#0E3B82] px-3 py-2 text-left text-xs font-medium text-[#E2E8F0] transition-colors hover:border-[#38BDF8] hover:bg-[#185AC0] hover:text-white"
                     >
                       {q}
                     </button>
@@ -516,8 +530,8 @@ export function AgentCopilotSidebar({
                   <div
                     className={`max-w-[90%] rounded-lg px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-line ${
                       msg.role === 'user'
-                        ? 'bg-[#6366F1] text-white'
-                        : 'border border-[#818CF8]/25 bg-[#161242] text-[#E2E8F0]'
+                        ? 'bg-[#0EA5E9] text-white'
+                        : 'border border-[#38BDF8]/25 bg-[#0E3B82] text-[#E2E8F0]'
                     }`}
                   >
                     {msg.text}
@@ -527,8 +541,8 @@ export function AgentCopilotSidebar({
             )}
 
             {isChatLoading && (
-              <div className="flex items-center gap-2 text-xs text-[#A5B4FC]">
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#818CF8]" />
+              <div className="flex items-center gap-2 text-xs text-[#7DD3FC]">
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#38BDF8]" />
                 <span>{L('এজেন্ট উত্তর লিখছে...', 'एजेंट जवाब लिख रहा है...', 'Coach is typing...')}</span>
               </div>
             )}
@@ -541,7 +555,7 @@ export function AgentCopilotSidebar({
             <div ref={chatEndRef} />
           </div>
 
-          <form onSubmit={handleChatSubmit} className="border-t border-[#818CF8]/20 p-3">
+          <form onSubmit={handleChatSubmit} className="border-t border-[#38BDF8]/20 p-3">
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -552,7 +566,7 @@ export function AgentCopilotSidebar({
                 className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md transition-colors ${
                   voiceTyping.isListening && voiceTarget === 'chat'
                     ? 'bg-[#EF4444] text-white'
-                    : 'border border-[#818CF8]/30 bg-[#161242] text-[#C7D2FE] hover:bg-[#6366F1] hover:text-white'
+                    : 'border border-[#38BDF8]/30 bg-[#0E3B82] text-[#BAE6FD] hover:bg-[#0EA5E9] hover:text-white'
                 }`}
               >
                 {voiceTyping.isListening && voiceTarget === 'chat' ? (
@@ -566,13 +580,13 @@ export function AgentCopilotSidebar({
                 value={chatInput}
                 onChange={(e) => setChatInput(e.target.value)}
                 placeholder={t.askPlaceholder}
-                className="min-w-0 flex-1 rounded-md border border-[#818CF8]/30 bg-[#0B092A] px-3 py-2 text-xs text-[#F8FAFC] placeholder:text-[#64748B] focus:border-[#818CF8] focus:outline-none"
+                className="min-w-0 flex-1 rounded-md border border-[#38BDF8]/30 bg-[#0B3C96]/90 px-3 py-2 text-xs text-[#F8FAFC] placeholder:text-[#64748B] focus:border-[#38BDF8] focus:outline-none"
               />
               <button
                 type="submit"
                 disabled={isChatLoading || !chatInput.trim()}
                 aria-label="Send message"
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#6366F1] text-white transition-colors hover:bg-[#4F46E5] disabled:opacity-50"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#0EA5E9] text-white transition-colors hover:bg-[#2563EB] disabled:opacity-50"
               >
                 <Send className="h-3.5 w-3.5" />
               </button>
