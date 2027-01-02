@@ -196,14 +196,10 @@ export function buildProCampaignStructure(
   const warmAudience = `CA_${brandSlug}_Engagers_Video50_30d`;
   const lalAudience = `LAL_${brandSlug}_1pct_Engagers_Leads`;
 
-  const campaigns: ProCampaignNode[] = [];
-
-  if (tier === 'starter') {
-    const b1 = Math.round(rawBudget * 0.6);
-    const b2 = Math.max(rawBudget - b1, 1);
-    campaigns.push({
-      id: 'cmp_cold_test',
-      campaignName: `${brandSlug}_COLD_Testing_${obj}_${currency}${rawBudget}`,
+  const campaigns: ProCampaignNode[] = [
+    {
+      id: 'cmp_primary',
+      campaignName: `${brandSlug}_${obj}_${locSlug}_${currency}${rawBudget}`,
       phase: 'Cold Testing (ABO)',
       objective: obj,
       buyingType: plan.objectiveStep.buyingType,
@@ -214,265 +210,39 @@ export function buildProCampaignStructure(
       specialAdCategory: plan.campaignStep.specialAdCategory || 'None (Leave unchecked)',
       whyThisCampaign:
         lang === 'bn'
-          ? 'শুরুর বাজেট কম হওয়ায় ১টি ABO টেস্টিং ক্যাম্পেইনে ২টি অ্যাড সেট এবং প্রতিটি অ্যাড সেটে ৩টি করে ভিন্ন অ্যাড (মোট ৬টি অ্যাড) চালানো সবচেয়ে নিরাপদ ও কার্যকর।'
-          : 'With a starter daily budget, running 1 ABO Testing campaign with 2 Ad Sets × 3 distinct Ads (6 Ads total) avoids spreading spend too thin while still testing winners properly.',
+          ? 'বাজেট ভাগ না করে ১টি ক্যাম্পেইন, ১টি অ্যাড সেট এবং ৩টি ভিন্ন ক্রিয়েটিভ (মোট ৩টি অ্যাড) চালালে মেটা অ্যালগরিদম দ্রুত ভালো অ্যাড খুঁজে বের করে এবং খরচ কম রাখে।'
+          : lang === 'hi'
+            ? 'बजट बिना बाँटे 1 कैंपेन, 1 एड सेट और 3 अलग क्रिएटिव (कुल 3 एड) चलाने से मेटा एल्गोरिदम जल्दी विनर चुनता है और लागत कम रहती है।'
+            : 'Keeping 100% of your daily budget in 1 Campaign → 1 Ad Set → 3 distinct Ad Creatives lets Meta optimize faster without splitting spend thin.',
       adSets: [
         {
-          id: 'adset_broad',
-          adSetName: `${brandSlug}_AS01_Broad_${locSlug}_${plan.adSetStep.ageMin}-${plan.adSetStep.ageMax}`,
-          audienceType: 'Broad Advantage+',
-          dailyBudgetAmount: b1,
-          dailyBudgetLabel: `${formatMoney(currency, b1)}/day`,
+          id: 'adset_primary',
+          adSetName: `${brandSlug}_AS01_${locSlug}_${plan.adSetStep.ageMin}-${plan.adSetStep.ageMax}`,
+          audienceType: baseInterests.length > 0 && baseInterests[0] !== 'Relevant local buyers'
+            ? 'Core Interest Stack'
+            : 'Broad Advantage+',
+          dailyBudgetAmount: rawBudget,
+          dailyBudgetLabel: `${formatMoney(currency, rawBudget)}/day`,
           conversionLocation: plan.adSetStep.conversionLocation,
           performanceGoal: plan.adSetStep.performanceGoal,
           locations: baseLocations,
           ageMin: plan.adSetStep.ageMin,
           ageMax: plan.adSetStep.ageMax,
           gender: plan.adSetStep.gender,
-          targetingNote: 'Leave Detailed Targeting EMPTY — let Meta Andromeda match buyers from your 3 creative angles.',
-          interests: [],
-          excludeCustomAudience: exclusionAudience,
-          placements: 'Advantage+ placements (Recommended)',
-          ads: buildThreeAds('AS01_Broad'),
-        },
-        {
-          id: 'adset_interest',
-          adSetName: `${brandSlug}_AS02_Interest_${locSlug}_${plan.adSetStep.ageMin}-${plan.adSetStep.ageMax}`,
-          audienceType: 'Core Interest Stack',
-          dailyBudgetAmount: b2,
-          dailyBudgetLabel: `${formatMoney(currency, b2)}/day`,
-          conversionLocation: plan.adSetStep.conversionLocation,
-          performanceGoal: plan.adSetStep.performanceGoal,
-          locations: baseLocations,
-          ageMin: plan.adSetStep.ageMin,
-          ageMax: plan.adSetStep.ageMax,
-          gender: plan.adSetStep.gender,
-          targetingNote: 'Stack focused buyer interests to compare against Broad after 5–7 days.',
+          targetingNote:
+            lang === 'bn'
+              ? 'সব দৈনিক বাজেট এই ১টি অ্যাড সেটে রাখুন এবং ৩টি আলাদা ক্রিয়েটিভ (Hook Reel + Offer Banner + Proof) একসাথে টেস্ট করুন।'
+              : lang === 'hi'
+                ? 'पूरा दैनिक बजट इसी 1 एड सेट में रखें और 3 अलग क्रिएटिव (Hook Reel + Offer Banner + Proof) एक साथ टेस्ट करें।'
+                : 'Keep 100% of daily budget in this single Ad Set and test all 3 distinct creative concepts together (Hook Reel, Offer Banner, and Social Proof).',
           interests: baseInterests,
           excludeCustomAudience: exclusionAudience,
           placements: 'Advantage+ placements (Recommended)',
-          ads: buildThreeAds('AS02_Int'),
+          ads: buildThreeAds('AS01'),
         },
       ],
-    });
-  } else if (tier === 'growth') {
-    const retargetBudget = Math.round(rawBudget * 0.25);
-    const coldBudget = Math.max(rawBudget - retargetBudget, 1);
-    const coldA = Math.round(coldBudget * 0.5);
-    const coldB = Math.max(coldBudget - coldA, 1);
-
-    campaigns.push(
-      {
-        id: 'cmp_cold_test',
-        campaignName: `${brandSlug}_COLD_Testing_${obj}_${currency}${coldBudget}`,
-        phase: 'Cold Testing (ABO)',
-        objective: obj,
-        buyingType: plan.objectiveStep.buyingType,
-        budgetStrategy: 'Ad set budget (ABO)',
-        totalDailyBudget: coldBudget,
-        totalDailyBudgetLabel: `${formatMoney(currency, coldBudget)}/day`,
-        bidStrategy: 'Highest volume',
-        specialAdCategory: plan.campaignStep.specialAdCategory || 'None (Leave unchecked)',
-        whyThisCampaign:
-          lang === 'bn'
-            ? 'নতুন ক্রেতা খোঁজার জন্য ৭৫% বাজেট ২টি আলাদা অ্যাড সেটে (Broad + Interest) ভাগ করা হয়েছে, প্রতিটিতে ৩টি ভিন্ন কনসেপ্টের অ্যাড।'
-            : '75% of daily budget tests Cold audiences across 2 Ad Sets (Broad vs Core Interests), each with 3 distinct creative concepts.',
-        adSets: [
-          {
-            id: 'adset_broad',
-            adSetName: `${brandSlug}_AS01_Broad_${locSlug}_${plan.adSetStep.ageMin}-${plan.adSetStep.ageMax}`,
-            audienceType: 'Broad Advantage+',
-            dailyBudgetAmount: coldA,
-            dailyBudgetLabel: `${formatMoney(currency, coldA)}/day`,
-            conversionLocation: plan.adSetStep.conversionLocation,
-            performanceGoal: plan.adSetStep.performanceGoal,
-            locations: baseLocations,
-            ageMin: plan.adSetStep.ageMin,
-            ageMax: plan.adSetStep.ageMax,
-            gender: plan.adSetStep.gender,
-            targetingNote: 'Broad Advantage+ audience — let Meta AI find best converters using your 3 creatives.',
-            interests: [],
-            excludeCustomAudience: `${warmAudience}, ${exclusionAudience}`,
-            placements: 'Advantage+ placements (Recommended)',
-            ads: buildThreeAds('AS01_Broad'),
-          },
-          {
-            id: 'adset_interest',
-            adSetName: `${brandSlug}_AS02_Interest_${locSlug}_${plan.adSetStep.ageMin}-${plan.adSetStep.ageMax}`,
-            audienceType: 'Core Interest Stack',
-            dailyBudgetAmount: coldB,
-            dailyBudgetLabel: `${formatMoney(currency, coldB)}/day`,
-            conversionLocation: plan.adSetStep.conversionLocation,
-            performanceGoal: plan.adSetStep.performanceGoal,
-            locations: baseLocations,
-            ageMin: plan.adSetStep.ageMin,
-            ageMax: plan.adSetStep.ageMax,
-            gender: plan.adSetStep.gender,
-            targetingNote: 'Focused interest stack to validate high-intent buyer segments.',
-            interests: baseInterests,
-            excludeCustomAudience: `${warmAudience}, ${exclusionAudience}`,
-            placements: 'Advantage+ placements (Recommended)',
-            ads: buildThreeAds('AS02_Int'),
-          },
-        ],
-      },
-      {
-        id: 'cmp_retarget',
-        campaignName: `${brandSlug}_RETARGET_Warm30d_${obj}_${currency}${retargetBudget}`,
-        phase: 'Warm Retargeting (ABO)',
-        objective: obj,
-        buyingType: plan.objectiveStep.buyingType,
-        budgetStrategy: 'Ad set budget (ABO)',
-        totalDailyBudget: retargetBudget,
-        totalDailyBudgetLabel: `${formatMoney(currency, retargetBudget)}/day`,
-        bidStrategy: 'Highest volume',
-        specialAdCategory: plan.campaignStep.specialAdCategory || 'None (Leave unchecked)',
-        whyThisCampaign:
-          lang === 'bn'
-            ? 'যারা ভিডিও দেখেছে বা পেজে মেসেজ/এঙ্গেজ করেও কিনেনি, তাদেরকে ২৫% বাজেটে রিটার্গেট করে সবচেয়ে কম খরচে কনভার্ট করার জন্য আলাদা ক্যাম্পেইন।'
-            : '25% of budget recaptures warm engagers, 50% video viewers, and unanswered leads at a much lower Cost Per Result.',
-        adSets: [
-          {
-            id: 'adset_warm',
-            adSetName: `${brandSlug}_AS03_WarmRetarget_30d_${locSlug}`,
-            audienceType: 'Warm Retargeting 30d',
-            dailyBudgetAmount: retargetBudget,
-            dailyBudgetLabel: `${formatMoney(currency, retargetBudget)}/day`,
-            conversionLocation: plan.adSetStep.conversionLocation,
-            performanceGoal: plan.adSetStep.performanceGoal,
-            locations: baseLocations,
-            ageMin: plan.adSetStep.ageMin,
-            ageMax: plan.adSetStep.ageMax,
-            gender: plan.adSetStep.gender,
-            targetingNote: 'Target ONLY your Custom Audience (Page/IG Engagers + Video Viewers 50% last 30 days).',
-            interests: [],
-            includeCustomAudience: warmAudience,
-            excludeCustomAudience: exclusionAudience,
-            placements: 'Advantage+ placements (Recommended)',
-            ads: buildThreeAds('AS03_Warm'),
-          },
-        ],
-      }
-    );
-  } else {
-    const retargetBudget = Math.round(rawBudget * 0.2);
-    const coldBudget = Math.max(rawBudget - retargetBudget, 1);
-    const perCold = Math.round(coldBudget / 3);
-    const coldLast = Math.max(coldBudget - perCold * 2, 1);
-
-    campaigns.push(
-      {
-        id: 'cmp_cold_scale',
-        campaignName: `${brandSlug}_COLD_ProTesting_${obj}_${currency}${coldBudget}`,
-        phase: 'Cold Testing (ABO)',
-        objective: obj,
-        buyingType: plan.objectiveStep.buyingType,
-        budgetStrategy: 'Ad set budget (ABO)',
-        totalDailyBudget: coldBudget,
-        totalDailyBudgetLabel: `${formatMoney(currency, coldBudget)}/day`,
-        bidStrategy: 'Highest volume',
-        specialAdCategory: plan.campaignStep.specialAdCategory || 'None (Leave unchecked)',
-        whyThisCampaign:
-          lang === 'bn'
-            ? 'বড় বাজেটে প্রফেশনাল মিডিয়া বায়াররা Broad, Interest Stack ও Lookalike 1%—এই ৩টি আলাদা অ্যাড সেটে (প্রতিটিতে ৩টি ক্রিয়েটিভ = ৯টি অ্যাড) টেস্ট করে উইনার স্কেল করে।'
-            : 'Professional media buyers split scale budgets across Broad, Interest Stack, and Lookalike 1% (3 Ad Sets × 3 Ads = 9 Cold Ads) to find scalable winners fast.',
-        adSets: [
-          {
-            id: 'adset_broad',
-            adSetName: `${brandSlug}_AS01_Broad_${locSlug}_${plan.adSetStep.ageMin}-${plan.adSetStep.ageMax}`,
-            audienceType: 'Broad Advantage+',
-            dailyBudgetAmount: perCold,
-            dailyBudgetLabel: `${formatMoney(currency, perCold)}/day`,
-            conversionLocation: plan.adSetStep.conversionLocation,
-            performanceGoal: plan.adSetStep.performanceGoal,
-            locations: baseLocations,
-            ageMin: plan.adSetStep.ageMin,
-            ageMax: plan.adSetStep.ageMax,
-            gender: plan.adSetStep.gender,
-            targetingNote: 'Pure Broad Advantage+ — widest scale potential.',
-            interests: [],
-            excludeCustomAudience: `${warmAudience}, ${exclusionAudience}`,
-            placements: 'Advantage+ placements (Recommended)',
-            ads: buildThreeAds('AS01_Broad'),
-          },
-          {
-            id: 'adset_interest',
-            adSetName: `${brandSlug}_AS02_Interest_${locSlug}_${plan.adSetStep.ageMin}-${plan.adSetStep.ageMax}`,
-            audienceType: 'Core Interest Stack',
-            dailyBudgetAmount: perCold,
-            dailyBudgetLabel: `${formatMoney(currency, perCold)}/day`,
-            conversionLocation: plan.adSetStep.conversionLocation,
-            performanceGoal: plan.adSetStep.performanceGoal,
-            locations: baseLocations,
-            ageMin: plan.adSetStep.ageMin,
-            ageMax: plan.adSetStep.ageMax,
-            gender: plan.adSetStep.gender,
-            targetingNote: 'Tight interest stack tailored to your core buyers.',
-            interests: baseInterests,
-            excludeCustomAudience: `${warmAudience}, ${exclusionAudience}`,
-            placements: 'Advantage+ placements (Recommended)',
-            ads: buildThreeAds('AS02_Int'),
-          },
-          {
-            id: 'adset_lal',
-            adSetName: `${brandSlug}_AS03_Lookalike1pct_${locSlug}`,
-            audienceType: 'Lookalike 1%',
-            dailyBudgetAmount: coldLast,
-            dailyBudgetLabel: `${formatMoney(currency, coldLast)}/day`,
-            conversionLocation: plan.adSetStep.conversionLocation,
-            performanceGoal: plan.adSetStep.performanceGoal,
-            locations: baseLocations,
-            ageMin: plan.adSetStep.ageMin,
-            ageMax: plan.adSetStep.ageMax,
-            gender: plan.adSetStep.gender,
-            targetingNote: '1% Lookalike built from your warm engagers / past leads.',
-            interests: [],
-            includeCustomAudience: lalAudience,
-            excludeCustomAudience: `${warmAudience}, ${exclusionAudience}`,
-            placements: 'Advantage+ placements (Recommended)',
-            ads: buildThreeAds('AS03_LAL'),
-          },
-        ],
-      },
-      {
-        id: 'cmp_retarget',
-        campaignName: `${brandSlug}_RETARGET_Warm30d_${obj}_${currency}${retargetBudget}`,
-        phase: 'Warm Retargeting (ABO)',
-        objective: obj,
-        buyingType: plan.objectiveStep.buyingType,
-        budgetStrategy: 'Ad set budget (ABO)',
-        totalDailyBudget: retargetBudget,
-        totalDailyBudgetLabel: `${formatMoney(currency, retargetBudget)}/day`,
-        bidStrategy: 'Highest volume',
-        specialAdCategory: plan.campaignStep.specialAdCategory || 'None (Leave unchecked)',
-        whyThisCampaign:
-          lang === 'bn'
-            ? '২০% বাজেটে আলাদা রিটার্গেটিং ক্যাম্পেইন চালু রাখলে যারা আগে ক্লিক/ভিডিও দেখেছে তাদেরকে অফার ও রিভিউ দেখিয়ে বেশি ROI পাওয়া যায়।'
-            : '20% dedicated retargeting budget converts warm viewers and message drop-offs with proof & urgency ads.',
-        adSets: [
-          {
-            id: 'adset_warm',
-            adSetName: `${brandSlug}_AS04_WarmRetarget_30d_${locSlug}`,
-            audienceType: 'Warm Retargeting 30d',
-            dailyBudgetAmount: retargetBudget,
-            dailyBudgetLabel: `${formatMoney(currency, retargetBudget)}/day`,
-            conversionLocation: plan.adSetStep.conversionLocation,
-            performanceGoal: plan.adSetStep.performanceGoal,
-            locations: baseLocations,
-            ageMin: plan.adSetStep.ageMin,
-            ageMax: plan.adSetStep.ageMax,
-            gender: plan.adSetStep.gender,
-            targetingNote: 'Target warm Page/IG engagers + 50% Video Viewers (last 30 days).',
-            interests: [],
-            includeCustomAudience: warmAudience,
-            excludeCustomAudience: exclusionAudience,
-            placements: 'Advantage+ placements (Recommended)',
-            ads: buildThreeAds('AS04_Warm'),
-          },
-        ],
-      }
-    );
-  }
+    },
+  ];
 
   const totalAdSets = campaigns.reduce((acc, c) => acc + c.adSets.length, 0);
   const totalAds = campaigns.reduce(
@@ -481,22 +251,18 @@ export function buildProCampaignStructure(
   );
 
   const tierLabel =
-    tier === 'starter'
-      ? lang === 'bn'
-        ? 'প্রো স্টার্টার সেটআপ'
-        : 'Pro Starter Setup'
-      : tier === 'growth'
-        ? lang === 'bn'
-          ? 'প্রো গ্রোথ + রিটার্গেট সেটআপ'
-          : 'Pro Growth + Retarget Setup'
-        : lang === 'bn'
-          ? 'প্রো স্কেলিং সেটআপ (Full Funnel)'
-          : 'Pro Full-Funnel Scale Setup';
+    lang === 'bn'
+      ? 'ফোকাসড সেটআপ (1C · 1AS · 3 Ads)'
+      : lang === 'hi'
+        ? 'फोकस्ड सेटअप (1C · 1AS · 3 Ads)'
+        : 'Focused Setup (1C · 1AS · 3 Ads)';
 
   const recommendationReason =
     lang === 'bn'
-      ? `আপনার দৈনিক বাজেট ${formatMoney(currency, rawBudget)} অনুযায়ী প্রফেশনাল মিডিয়া বায়ার স্ট্যান্ডার্ডে ${campaigns.length}টি ক্যাম্পেইন, ${totalAdSets}টি অ্যাড সেট এবং প্রতিটি অ্যাড সেটে ৩টি ভিন্ন ক্রিয়েটিভ কনসেপ্ট (মোট ${totalAds}টি অ্যাড) সাজানো হয়েছে।`
-      : `Based on your ${formatMoney(currency, rawBudget)}/day budget, this professional structure uses ${campaigns.length} Campaign${campaigns.length > 1 ? 's' : ''}, ${totalAdSets} Ad Sets, and 3 distinct creative angles per Ad Set (${totalAds} Ads total).`;
+      ? `আপনার দৈনিক বাজেট ${formatMoney(currency, rawBudget)} অনুযায়ী ১টি ক্যাম্পেইন, ১টি অ্যাড সেট এবং ৩টি ভিন্ন ক্রিয়েটিভ কনসেপ্ট (মোট ৩টি অ্যাড) সাজানো হয়েছে।`
+      : lang === 'hi'
+        ? `आपके ${formatMoney(currency, rawBudget)}/दिन बजट के अनुसार 1 कैंपेन, 1 एड सेट और 3 अलग क्रिएटिव (कुल 3 एड) तैयार किए गए हैं।`
+        : `Using ${formatMoney(currency, rawBudget)}/day in a focused structure: 1 Campaign, 1 Ad Set, and 3 distinct Ad Creatives (3 Ads total).`;
 
   return {
     tier,

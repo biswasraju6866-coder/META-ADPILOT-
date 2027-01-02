@@ -26,6 +26,59 @@ app.commandLine.appendSwitch('in-process-gpu');
 app.commandLine.appendSwitch('disable-gpu-cache');
 
 const secretFile = (name) => path.join(app.getPath('userData'), name);
+const memoryFile = () => path.join(app.getPath('userData'), 'adpilot-memory.json');
+const memoryBackupFile = () => path.join(app.getPath('userData'), 'adpilot-memory.bak.json');
+const PREFERRED_PORT = 41729;
+
+function readPersistentMemory() {
+  for (const file of [memoryFile(), memoryBackupFile()]) {
+    try {
+      if (!fs.existsSync(file)) continue;
+      const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        return parsed;
+      }
+    } catch (error) {
+      console.error(`Could not read persistent memory file ${file}:`, error);
+    }
+  }
+  return {};
+}
+
+function writePersistentMemory(data) {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
+  try {
+    const dir = app.getPath('userData');
+    fs.mkdirSync(dir, { recursive: true });
+    const target = memoryFile();
+    const tmp = `${target}.tmp`;
+    const serialized = JSON.stringify(data);
+    fs.writeFileSync(tmp, serialized, 'utf8');
+    if (fs.existsSync(target)) {
+      try {
+        fs.copyFileSync(target, memoryBackupFile());
+      } catch {
+        // Ignore backup copy failure
+      }
+    }
+    fs.renameSync(tmp, target);
+    return true;
+  } catch (error) {
+    console.error('Could not write persistent memory file:', error);
+    return false;
+  }
+}
+
+function registerMemoryIpc() {
+  ipcMain.removeHandler('memory:save');
+  ipcMain.removeAllListeners('memory:load-sync');
+  ipcMain.on('memory:load-sync', (event) => {
+    event.returnValue = readPersistentMemory();
+  });
+  ipcMain.handle('memory:save', (_event, snapshot) => {
+    return writePersistentMemory(snapshot);
+  });
+}
 
 function readSecret(name) {
   try {
@@ -67,15 +120,27 @@ function saveSecrets({ geminiKeys, geminiKey, pageToken }) {
   metaPageToken = String(pageToken || '').trim();
 }
 
-function choosePort() {
-  return new Promise((resolve, reject) => {
+function tryBindPort(candidate) {
+  return new Promise((resolve) => {
     const probe = net.createServer();
-    probe.once('error', reject);
-    probe.listen(0, '127.0.0.1', () => {
+    probe.once('error', () => resolve(null));
+    probe.listen(candidate, '127.0.0.1', () => {
       const selected = probe.address().port;
-      probe.close((err) => (err ? reject(err) : resolve(selected)));
+      probe.close(() => resolve(selected));
     });
   });
+}
+
+async function choosePort() {
+  // Always prefer a deterministic localhost port so Chromium localStorage origin stays
+  // identical across restarts & updates (in addition to disk-backed adpilot-memory.json).
+  for (let p = PREFERRED_PORT; p < PREFERRED_PORT + 16; p += 1) {
+    const bound = await tryBindPort(p);
+    if (bound !== null) return bound;
+  }
+  const fallback = await tryBindPort(0);
+  if (fallback === null) throw new Error('Could not bind a local port for AdPilot Pro Studio.');
+  return fallback;
 }
 
 function startBackend() {
@@ -90,6 +155,7 @@ function startBackend() {
   }
   process.env.META_PAGE_ACCESS_TOKEN = metaPageToken;
   process.env.APP_URL = `http://127.0.0.1:${port}`;
+  process.env.WA_AUTH_DIR = path.join(app.getPath('userData'), 'wa_sessions');
   serverModule = import(pathToFileURL(entry).href);
   return serverModule.then(waitForBackend);
 }
@@ -201,7 +267,12 @@ function createMainWindow() {
     minHeight: 720,
     title: 'AdPilot Pro Studio',
     backgroundColor: '#070520',
-    webPreferences: { contextIsolation: true, nodeIntegration: false },
+    webPreferences: {
+      contextIsolation: true,
+      nodeIntegration: false,
+      partition: 'persist:adpilot-studio',
+      preload: path.join(__dirname, 'preload.cjs'),
+    },
   });
   mainWindow.webContents.on('did-fail-load', (_event, errorCode, errorDescription) => {
     if (errorCode === -3) return; // Aborted navigation
@@ -234,6 +305,7 @@ function createMainWindow() {
 
 async function launch() {
   buildAppMenu();
+  registerMemoryIpc();
   apiKey = readSecret('gemini-key.enc');
   apiKeys = apiKey ? [apiKey] : [];
   if (apiKey) {
@@ -274,7 +346,25 @@ app.on('before-quit', (event) => {
   if (serverModule && !isQuitting) {
     event.preventDefault();
     isQuitting = true;
-    serverModule.then((server) => server.stopServer()).catch(() => undefined).finally(() => app.exit(0));
+    const flushMemory =
+      mainWindow && !mainWindow.isDestroyed()
+        ? mainWindow.webContents
+            .executeJavaScript(
+              `(() => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k !== null) o[k] = localStorage.getItem(k); } return o; })()`,
+              true
+            )
+            .then((snap) => {
+              if (snap && typeof snap === 'object' && Object.keys(snap).length > 0) {
+                writePersistentMemory(snap);
+              }
+            })
+            .catch(() => undefined)
+        : Promise.resolve();
+    flushMemory
+      .then(() => serverModule)
+      .then((server) => server.stopServer())
+      .catch(() => undefined)
+      .finally(() => app.exit(0));
   }
 });
 app.on('window-all-closed', () => app.quit());

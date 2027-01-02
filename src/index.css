@@ -273,6 +273,301 @@
   animation: metaBlinkBadge 0.95s ease-in-out infinite;
 }
 
+/* =====================================================================
+   WhatsApp Suite — Emerald Glassmorphism, Gradients & Shiny Glow System
+   Mirrors Meta Guide's .studio-backdrop / .canva-wave-btn glass style
+   ===================================================================== */
+.wa-backdrop {
+  background-color: #053e31;
+  background-image:
+    radial-gradient(ellipse 68% 55% at 8% 0%, rgba(167, 243, 208, 0.34), transparent 58%),
+    radial-gradient(ellipse 62% 52% at 58% -4%, rgba(37, 211, 102, 0.40), transparent 62%),
+    radial-gradient(ellipse 64% 56% at 96% 96%, rgba(16, 185, 129, 0.52), transparent 64%),
+    radial-gradient(ellipse 46% 42% at 18% 88%, rgba(52, 211, 153, 0.30), transparent 62%),
+    linear-gradient(135deg, #04332a 0%, #065f46 38%, #047857 70%, #059669 100%);
+  background-attachment: local;
+}
+
+@keyframes waWaveShadow {
+  0%, 100% {
+    box-shadow:
+      0 6px 20px -4px rgba(5, 150, 105, 0.62),
+      0 0 16px 0 rgba(37, 211, 102, 0.42),
+      inset 0 1px 0 rgba(255, 255, 255, 0.48);
+    transform: translateY(0px);
+  }
+  50% {
+    box-shadow:
+      0 10px 30px -3px rgba(16, 185, 129, 0.72),
+      0 0 26px 3px rgba(110, 231, 183, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.62);
+    transform: translateY(-1px);
+  }
+}
+
+@keyframes waQrGlow {
+  0%, 100% {
+    box-shadow:
+      0 0 0 2px rgba(110, 231, 183, 0.75),
+      0 14px 36px -6px rgba(4, 47, 46, 0.55),
+      0 0 28px 2px rgba(37, 211, 102, 0.42),
+      inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  }
+  50% {
+    box-shadow:
+      0 0 0 3px rgba(167, 243, 208, 0.92),
+      0 18px 44px -4px rgba(5, 150, 105, 0.65),
+      0 0 40px 6px rgba(52, 211, 153, 0.58),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  }
+}
+
+.wa-glass-header {
+  background: linear-gradient(
+    180deg,
+    rgba(6, 95, 70, 0.66) 0%,
+    rgba(4, 78, 56, 0.54) 100%
+  );
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border-bottom: 1px solid rgba(167, 243, 208, 0.34);
+  box-shadow:
+    0 12px 32px -10px rgba(2, 44, 34, 0.58),
+    0 1px 22px rgba(37, 211, 102, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+
+.wa-glass-card {
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.15) 0%,
+    rgba(16, 185, 129, 0.10) 48%,
+    rgba(2, 44, 34, 0.34) 100%
+  );
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgba(167, 243, 208, 0.32);
+  box-shadow:
+    0 14px 36px -12px rgba(2, 44, 34, 0.55),
+    0 0 24px -8px rgba(37, 211, 102, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(16, 185, 129, 0.16);
+}
+
+.wa-glass-inset {
+  background: linear-gradient(
+    160deg,
+    rgba(2, 44, 34, 0.44) 0%,
+    rgba(6, 78, 59, 0.30) 100%
+  );
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  border: 1px solid rgba(167, 243, 208, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.wa-wave-btn {
+  background: linear-gradient(115deg, #059669 0%, #10b981 36%, #25d366 72%, #6ee7b7 100%);
+  background-size: 220% 220%;
+  color: #022c22;
+  border: 1px solid rgba(255, 255, 255, 0.48);
+  animation: canvaGradientFlow 4.8s ease infinite, waWaveShadow 2.8s ease-in-out infinite;
+  transition: filter 0.18s ease, transform 0.18s ease;
+}
+
+.wa-wave-btn:hover:not(:disabled) {
+  filter: brightness(1.07);
+  transform: translateY(-1.5px);
+}
+
+.wa-wave-btn:disabled {
+  animation: none;
+  box-shadow: none;
+  opacity: 0.52;
+}
+
+.wa-wave-pill {
+  background: linear-gradient(120deg, rgba(16, 185, 129, 0.34), rgba(37, 211, 102, 0.24), rgba(110, 231, 183, 0.28));
+  background-size: 220% 220%;
+  border: 1px solid rgba(167, 243, 208, 0.72);
+  color: #f0fdf4;
+  box-shadow:
+    0 4px 16px -4px rgba(16, 185, 129, 0.45),
+    0 0 14px rgba(52, 211, 153, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.38);
+  animation: canvaGradientFlow 6s ease infinite;
+}
+
+.wa-text-gradient {
+  background: linear-gradient(110deg, #ffffff 0%, #d1fae5 48%, #6ee7b7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.wa-qr-pedestal {
+  background: linear-gradient(145deg, #ffffff 0%, #ecfdf5 100%);
+  border: 3px solid rgba(110, 231, 183, 0.85);
+  animation: waQrGlow 3s ease-in-out infinite;
+}
+
+.wa-icon-badge {
+  background: linear-gradient(135deg, #10b981 0%, #25d366 55%, #a7f3d0 100%);
+  color: #022c22;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow:
+    0 6px 20px -2px rgba(37, 211, 102, 0.58),
+    0 0 16px rgba(110, 231, 183, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+/* Emerald glossy left scrollbar for WhatsApp Suite */
+.wa-left-scrollbar {
+  scrollbar-color: rgba(52, 211, 153, 0.86) rgba(2, 44, 34, 0.38);
+}
+
+.wa-left-scrollbar::-webkit-scrollbar-track {
+  background: linear-gradient(
+    180deg,
+    rgba(2, 44, 34, 0.48) 0%,
+    rgba(6, 95, 70, 0.30) 50%,
+    rgba(5, 150, 105, 0.32) 100%
+  );
+  border-right: 1px solid rgba(167, 243, 208, 0.24);
+}
+
+.wa-left-scrollbar::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #059669 0%, #25d366 50%, #a7f3d0 100%);
+  box-shadow: 0 0 12px rgba(37, 211, 102, 0.60);
+}
+
+.wa-left-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #10b981 0%, #34d399 50%, #d1fae5 100%);
+  box-shadow: 0 0 16px rgba(110, 231, 183, 0.78);
+}
+
+/* Automatically elevate all inner WhatsApp Suite cards, inputs & buttons into luminous glass */
+.wa-suite-glass select option {
+  background-color: #064e3b;
+  color: #f0fdf4;
+}
+
+.wa-suite-glass .bg-\[\#111B21\] {
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(16, 185, 129, 0.09) 50%,
+    rgba(2, 44, 34, 0.36) 100%
+  );
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  box-shadow:
+    0 12px 32px -12px rgba(2, 44, 34, 0.52),
+    0 0 22px -8px rgba(37, 211, 102, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.30);
+}
+
+.wa-suite-glass .bg-\[\#0B141A\],
+.wa-suite-glass .bg-\[\#0D1A21\],
+.wa-suite-glass .bg-\[\#182229\] {
+  background: linear-gradient(
+    160deg,
+    rgba(2, 44, 34, 0.42) 0%,
+    rgba(6, 78, 59, 0.28) 100%
+  );
+  backdrop-filter: blur(10px) saturate(140%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.wa-suite-glass .bg-\[\#202C33\] {
+  background: linear-gradient(
+    135deg,
+    rgba(16, 185, 129, 0.24) 0%,
+    rgba(6, 78, 59, 0.42) 100%
+  );
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.wa-suite-glass .bg-\[\#075E54\] {
+  background: linear-gradient(125deg, rgba(6, 95, 70, 0.78) 0%, rgba(16, 185, 129, 0.52) 100%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow:
+    0 6px 18px -6px rgba(4, 47, 46, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.wa-suite-glass .bg-\[\#005C4B\] {
+  background: linear-gradient(135deg, rgba(5, 150, 105, 0.78) 0%, rgba(16, 185, 129, 0.58) 100%);
+  border: 1px solid rgba(167, 243, 208, 0.34);
+  box-shadow:
+    0 8px 20px -6px rgba(2, 44, 34, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.wa-suite-glass .bg-\[\#25D366\],
+.wa-suite-glass .bg-\[\#00A884\] {
+  background: linear-gradient(115deg, #059669 0%, #10b981 36%, #25d366 72%, #6ee7b7 100%);
+  background-size: 200% 200%;
+  border-color: rgba(255, 255, 255, 0.45);
+  box-shadow:
+    0 6px 20px -4px rgba(5, 150, 105, 0.56),
+    0 0 16px -2px rgba(37, 211, 102, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.48);
+  transition: filter 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.wa-suite-glass button.bg-\[\#25D366\]:hover:not(:disabled),
+.wa-suite-glass button.bg-\[\#00A884\]:hover:not(:disabled),
+.wa-suite-glass a.bg-\[\#25D366\]:hover {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+  box-shadow:
+    0 10px 26px -4px rgba(16, 185, 129, 0.68),
+    0 0 24px 0 rgba(110, 231, 183, 0.54),
+    inset 0 1px 0 rgba(255, 255, 255, 0.62);
+}
+
+.wa-suite-glass .border-\[\#2A3942\] {
+  border-color: rgba(167, 243, 208, 0.24);
+}
+
+.wa-suite-glass .border-\[\#00A884\]\/35,
+.wa-suite-glass .border-\[\#00A884\]\/45,
+.wa-suite-glass .border-\[\#00A884\]\/30,
+.wa-suite-glass .border-\[\#00A884\]\/40 {
+  border-color: rgba(167, 243, 208, 0.34);
+}
+
+.wa-suite-glass .text-\[\#8696A0\] {
+  color: rgba(209, 250, 229, 0.78);
+}
+
+.wa-suite-glass .text-\[\#DCF8C6\] {
+  color: #ecfdf5;
+}
+
+.wa-suite-glass .text-\[\#25D366\] {
+  color: #6ee7b7;
+}
+
+.wa-suite-glass input:not([type="checkbox"]):not([type="radio"]):focus,
+.wa-suite-glass textarea:focus,
+.wa-suite-glass select:focus {
+  border-color: rgba(110, 231, 183, 0.85);
+  box-shadow: 0 0 0 2px rgba(37, 211, 102, 0.28), 0 0 16px rgba(52, 211, 153, 0.24);
+}
+
+/* Keep crisp contrast for badges & text sitting on bright green gradient buttons */
+.wa-suite-glass .bg-\[\#25D366\].text-\[\#0B141A\],
+.wa-suite-glass .bg-\[\#00A884\].text-\[\#0B141A\],
+.wa-suite-glass .wa-wave-btn {
+  color: #022c22;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

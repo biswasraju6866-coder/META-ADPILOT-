@@ -33,6 +33,10 @@ import {
 import { createLeadIntelligenceRouter } from './server/leadIntelligenceRoutes.ts';
 import { createMetaSuiteRouter } from './server/metaSuiteRoutes.ts';
 import { createPostPublishRouter } from './server/postPublishRoutes.ts';
+import { createAdLibraryRouter } from './server/adLibraryRoutes.ts';
+import { createViralVideoRouter } from './server/viralVideoRoutes.ts';
+import { createCreativeAiRouter } from './server/creativeAiRoutes.ts';
+import { createWhatsAppSuiteRouter } from './server/whatsappSuiteRoutes.ts';
 import {
   getActiveClient,
   getConfiguredKeyCount,
@@ -45,8 +49,8 @@ import {
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const PRIMARY_MODEL = 'gemini-4-hydrogen';
-const FALLBACK_MODEL = 'gemini-3.5-flash-lite';
+const PRIMARY_MODEL = 'gemini-3.5-flash-lite';
+const FALLBACK_MODEL = 'gemini-4-hydrogen';
 const LIVE_VOICE_MODEL = 'gemini-4-live';
 const TTS_MODEL = 'gemini-3.8-flash-lite-tts';
 const TRANSCRIBE_MODEL = 'gemini-3.5-transcribe';
@@ -327,41 +331,59 @@ function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
   });
 }
 
+function extractJsonString(raw: string): string {
+  const cleaned = (raw || '')
+    .replace(/^```json\s*/i, '')
+    .replace(/^```\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+  if (!cleaned) return '';
+  if ((cleaned.startsWith('{') && cleaned.endsWith('}')) || (cleaned.startsWith('[') && cleaned.endsWith(']'))) {
+    return cleaned;
+  }
+  const objStart = cleaned.indexOf('{');
+  const objEnd = cleaned.lastIndexOf('}');
+  if (objStart >= 0 && objEnd > objStart) {
+    return cleaned.slice(objStart, objEnd + 1);
+  }
+  const arrStart = cleaned.indexOf('[');
+  const arrEnd = cleaned.lastIndexOf(']');
+  if (arrStart >= 0 && arrEnd > arrStart) {
+    return cleaned.slice(arrStart, arrEnd + 1);
+  }
+  return cleaned;
+}
+
 async function generateWithRetry(
   _ai: GoogleGenAI,
   params: Omit<GenerateContentParameters, 'model'>,
   options?: { preferFast?: boolean; timeoutMs?: number }
 ): Promise<GenerateContentResponse> {
-  const timeoutMs = options?.timeoutMs ?? 25000;
-  // Deduplicate model sequence cleanly: on rate-limit, immediately switch to FALLBACK_MODEL
-  // instead of hammering the same rate-limited model over and over.
-  const modelPlan: Array<{ model: string; delayMs: number }> = options?.preferFast
-    ? [
-        { model: FALLBACK_MODEL, delayMs: 0 },
-        { model: PRIMARY_MODEL, delayMs: 250 },
-      ]
-    : [
-        { model: PRIMARY_MODEL, delayMs: 0 },
-        { model: FALLBACK_MODEL, delayMs: 250 },
-      ];
+  // Primary fast model (gemini-3.5-flash-lite ~1-5s) runs first so requests never stall at 70s+.
+  // gemini-4-hydrogen acts as secondary fallback with a generous timeout when needed.
+  const primaryTimeout = options?.timeoutMs ?? 45000;
+  const fallbackTimeout = Math.max(primaryTimeout, 85000);
+  const modelPlan: Array<{ model: string; delayMs: number; timeoutMs: number }> = [
+    { model: PRIMARY_MODEL, delayMs: 0, timeoutMs: primaryTimeout },
+    { model: FALLBACK_MODEL, delayMs: 200, timeoutMs: fallbackTimeout },
+  ];
 
   let lastError: unknown;
   for (const step of modelPlan) {
-    // Skip model immediately if all keys are currently cooling down for it (unless it's our final option)
     const isLastModel = step === modelPlan[modelPlan.length - 1];
     if (!isLastModel && getModelCooldownRemainingMs(step.model) > 0) {
       continue;
     }
 
     if (step.delayMs > 0) {
-      await sleep(step.delayMs + Math.floor(Math.random() * 200));
+      await sleep(step.delayMs + Math.floor(Math.random() * 150));
     }
 
     try {
       return await runWithKeyFailover(
         async (client) => {
           const config = { ...(params.config ?? {}) };
-          if (step.model === PRIMARY_MODEL) {
+          if (step.model === 'gemini-4-hydrogen') {
             config.thinkingConfig = { thinkingLevel: ThinkingLevel.LOW };
           } else {
             delete config.thinkingConfig;
@@ -373,15 +395,18 @@ async function generateWithRetry(
               model: step.model,
               config,
             }),
-            timeoutMs
+            step.timeoutMs
           );
         },
         { model: step.model, skipIfAllCooling: !isLastModel }
       );
     } catch (err) {
       lastError = err;
+      console.warn(
+        `[AdPilot] generateWithRetry model=${step.model} failed:`,
+        err instanceof Error ? err.message.slice(0, 220) : err
+      );
       if (isRateLimitOrQuotaError(err) || isTransientError(err)) {
-        // Move immediately to the fallback model on a fresh per-model cooldown bucket
         continue;
       }
       throw err;
@@ -392,9 +417,9 @@ async function generateWithRetry(
 }
 
 /**
- * Calls Interactions API (`gemini-helium`) with automatic per-model cooldown tracking
- * and seamless fallback to `generateWithRetry` (`gemini-4-hydrogen` -> `gemini-3.5-flash-lite`)
- * whenever `gemini-helium` hits a rate limit or transient outage.
+ * Generates structured JSON using fast `gemini-3.5-flash-lite` via Interactions API (~2-5s),
+ * falling back seamlessly to `generateWithRetry` (`gemini-3.5-flash-lite` -> `gemini-4-hydrogen`)
+ * if needed so requests stay responsive and never falsely time out.
  */
 async function runStructuredJsonWithHeliumFallback(params: {
   systemInstruction: string;
@@ -402,13 +427,13 @@ async function runStructuredJsonWithHeliumFallback(params: {
   schema: Record<string, unknown>;
   timeoutMs?: number;
 }): Promise<string> {
-  const timeoutMs = params.timeoutMs ?? 28000;
+  const timeoutMs = Math.max(params.timeoutMs ?? 40000, 35000);
   try {
     const interaction = await runWithKeyFailover(
       async (client) => {
         return await withTimeout(
           client.interactions.create({
-            model: 'gemini-helium',
+            model: PRIMARY_MODEL,
             store: false,
             system_instruction: params.systemInstruction,
             input: params.input,
@@ -421,19 +446,23 @@ async function runStructuredJsonWithHeliumFallback(params: {
           timeoutMs
         );
       },
-      { model: 'gemini-helium', skipIfAllCooling: true }
+      { model: PRIMARY_MODEL, skipIfAllCooling: true }
     );
-    const out = (interaction.output_text ?? '').trim();
+    const out = extractJsonString(interaction.output_text ?? '');
     if (out) return out;
-    throw new Error('Empty output returned from gemini-helium');
+    throw new Error('Empty output returned from gemini-3.5-flash-lite');
   } catch (err) {
-    if (!isRateLimitOrQuotaError(err) && !isTransientError(err) && !(err instanceof Error && err.message.includes('Empty output'))) {
+    console.warn(
+      '[AdPilot] Primary Interactions JSON call failed; falling back to generateWithRetry:',
+      err instanceof Error ? err.message.slice(0, 220) : err
+    );
+    if (
+      !isRateLimitOrQuotaError(err) &&
+      !isTransientError(err) &&
+      !(err instanceof Error && (err.message.includes('Empty output') || err.message.toLowerCase().includes('400')))
+    ) {
       throw err;
     }
-    console.warn(
-      '[AdPilot] gemini-helium rate-limited or busy; falling back to gemini-3.5-flash-lite:',
-      err instanceof Error ? err.message : err
-    );
     const ai = createAiClient();
     const fallbackResponse = await generateWithRetry(
       ai,
@@ -446,18 +475,20 @@ async function runStructuredJsonWithHeliumFallback(params: {
       },
       { preferFast: true, timeoutMs }
     );
-    return (fallbackResponse.text ?? '').trim();
+    return extractJsonString(fallbackResponse.text ?? '');
   }
 }
 
 function formatGeminiError(err: unknown): { status: number; message: string } {
   const raw = err instanceof Error ? err.message : String(err);
   const lower = raw.toLowerCase();
+  console.error('[AdPilot Gemini Error]', raw.slice(0, 500));
+
   if (lower.includes('api_key_invalid') || lower.includes('permission_denied') || /\b403\b/.test(lower)) {
     return {
       status: 403,
       message:
-        'Gemini API key is invalid or missing permissions. Please verify GEMINI_API_KEY (or GEMINI_API_KEY_1..10) in .env / Secrets.',
+        'Gemini API key is invalid or missing permissions. Please verify GEMINI_API_KEY in Settings > Secrets.',
     };
   }
   if (isRateLimitOrQuotaError(err) || lower.includes('rate_limit_cooldown')) {
@@ -468,13 +499,31 @@ function formatGeminiError(err: unknown): { status: number; message: string } {
       message:
         totalKeys > 1
           ? `Rate limit reached across ${totalKeys} configured Gemini keys. Please wait ~${waitSec}s and try again.`
-          : `Gemini API rate limit reached. Please wait ~${waitSec}s and try again (or add backup keys GEMINI_API_KEY_1..10 in .env).`,
+          : `Gemini API rate/quota limit reached. Please wait ~${waitSec}s and try again (or check billing/quota in Settings > Secrets).`,
+    };
+  }
+  if (lower.includes('request_timeout') || lower.includes('deadline_exceeded') || lower.includes('timed out')) {
+    return {
+      status: 504,
+      message: 'AI সার্ভার থেকে উত্তর আসতে দেরি হচ্ছে (Timeout)। অনুগ্রহ করে আবার চেষ্টা করুন।',
+    };
+  }
+  if (lower.includes('unexpected token') || lower.includes('unexpected end of json') || lower.includes('json')) {
+    return {
+      status: 502,
+      message: 'AI থেকে অসম্পূর্ণ ডেটা এসেছে। অনুগ্রহ করে আরেকবার চেষ্টা করুন।',
     };
   }
   if (lower.includes('503') || lower.includes('unavailable') || lower.includes('high demand') || lower.includes('overloaded')) {
     return {
       status: 503,
       message: 'AI সার্ভার এখন সাময়িকভাবে ব্যস্ত আছে (High demand)। অনুগ্রহ করে ৫–১০ সেকেন্ড পর আবার চেষ্টা করুন।',
+    };
+  }
+  if (lower.includes('not_found') || /\b404\b/.test(lower)) {
+    return {
+      status: 404,
+      message: 'AI model configuration not found. Please refresh the preview and try again.',
     };
   }
   if (raw.includes('GEMINI_API_KEY is not configured')) {
@@ -485,7 +534,7 @@ function formatGeminiError(err: unknown): { status: number; message: string } {
   }
   return {
     status: 500,
-    message: 'AI Agent সাময়িকভাবে উত্তর দিতে পারেনি। অনুগ্রহ করে আবার চেষ্টা করুন।',
+    message: `AI Agent সাময়িকভাবে উত্তর দিতে পারেনি: ${raw.slice(0, 140)}`,
   };
 }
 
@@ -768,6 +817,45 @@ async function startServer() {
       normalizeObjective,
       normalizeGender,
       normalizeAdFormat,
+    })
+  );
+
+  // Meta Ad Library Winner Extractor & Reverse-Engineer Analyzer
+  app.use(
+    '/api/ad-library',
+    createAdLibraryRouter({
+      runWithKeyFailover,
+      runStructuredJsonWithHeliumFallback,
+      formatGeminiError,
+    })
+  );
+
+  // Real-Time Viral Video Content Finder (Google Search Grounded) + Brand Remix Script Generator
+  app.use(
+    '/api/viral-videos',
+    createViralVideoRouter({
+      runWithKeyFailover,
+      runStructuredJsonWithHeliumFallback,
+      formatGeminiError,
+    })
+  );
+
+  // Creative AI: Viral Video + Ad Creative Discovery -> Unified Brand Style across Script, Edit, Music, Motion Graphics, SFX & Caption
+  app.use(
+    '/api/creative-ai',
+    createCreativeAiRouter({
+      runWithKeyFailover,
+      runStructuredJsonWithHeliumFallback,
+      formatGeminiError,
+    })
+  );
+
+  // WhatsApp Automation & Business Suite (AI Writer, Auto-Reply, Agreement, Catalog, Cloud API Proxy)
+  app.use(
+    '/api/whatsapp-suite',
+    createWhatsAppSuiteRouter({
+      runStructuredJsonWithHeliumFallback,
+      formatGeminiError,
     })
   );
 

@@ -10,16 +10,22 @@
     "start": "node server.ts",
     "build": "vite build",
     "build:server": "esbuild server.ts --bundle --platform=node --format=esm --packages=external --outfile=server.bundle.mjs",
-    "build:desktop": "npm run build && npm run build:server && electron-builder --win nsis portable",
+    "build:desktop": "npm run build && npm run build:server && electron-builder --win nsis portable --x64 --publish never -c.win.signAndEditExecutable=false",
     "preview": "vite preview",
     "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true});require('node:fs').rmSync('server.bundle.mjs',{force:true})\"",
     "lint": "tsc --noEmit",
     "test": "node --import tsx --test tests/*.test.ts"
   },
+  "author": "AdPilot Pro Studio",
   "dependencies": {
     "@google/genai": "^3.9.0",
+    "@types/qrcode": "^1.5.6",
+    "@whiskeysockets/baileys": "^7.3.1",
     "dotenv": "^17.2.3",
-    "express": "^4.21.2"
+    "express": "^4.21.2",
+    "firebase": "^13.5.1",
+    "pino": "^10.4.0",
+    "qrcode": "^1.5.4"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.3",
@@ -45,6 +51,7 @@
     "appId": "com.adpilotpro.studioworkspace.desktop",
     "productName": "AdPilot Pro Studio",
     "asar": false,
+    "publish": null,
     "files": [
       "dist/**/*",
       "server.bundle.mjs",
@@ -55,9 +62,21 @@
       "output": "release"
     },
     "win": {
+      "signAndEditExecutable": false,
+      "verifyUpdateCodeSignature": false,
       "target": [
-        "nsis",
-        "portable"
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
       ]
     },
     "portable": {

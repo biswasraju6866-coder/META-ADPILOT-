@@ -4,15 +4,19 @@ import {
   BookOpen,
   CalendarClock,
   Check,
+  Flame,
   FolderKanban,
   HelpCircle,
   LayoutDashboard,
   LayoutGrid,
+  MessageCircle,
   PanelRightOpen,
   Plus,
   Rocket,
   SquarePlay,
+  Trophy,
   Users,
+  Wand2,
 } from 'lucide-react';
 import type {
   BusinessProfile,
@@ -65,6 +69,10 @@ import {
 import { InteractiveFullPublishSimulator } from './components/InteractiveFullPublishSimulator';
 import { MetaAdsExactSimulator } from './components/MetaAdsExactSimulator';
 import { BusinessSuiteReplicaWorkspace } from './components/BusinessSuiteReplicaWorkspace';
+import { AdLibraryExtractorWorkspace } from './components/AdLibraryExtractorWorkspace';
+import { ViralVideoFinderWorkspace } from './components/ViralVideoFinderWorkspace';
+import { CreativeAiWorkspace } from './components/CreativeAiWorkspace';
+import { WhatsAppSuiteWorkspace } from './components/WhatsAppSuiteWorkspace';
 import { buildDefaultCustomAudienceSteps } from './components/CampaignAndAudiencePrepCard';
 import type { ExtractedReportBusiness } from './types/nextCampaign';
 import { safeParseJsonResponse } from './utils/safeFetchJson';
@@ -90,13 +98,6 @@ const INTEL_CREATIVE_KEY = 'adpilot_lead_intel_creative_v1';
 
 const DEFAULT_PROFILE: BusinessProfile = {
   ...BUSINESS_PRESETS[0].profile,
-  companyName: '',
-  facebookPageName: '',
-  productOrService: '',
-  keyOffer: '',
-  targetAudience: '',
-  targetLocation: '',
-  websiteOrPhone: '',
   strategySelection: DEFAULT_STRATEGY_SELECTION,
 };
 
@@ -159,7 +160,14 @@ function readInitialSavedCampaigns(): SavedCampaignRecord[] {
 export default function App() {
   const [guideLanguage, setGuideLanguage] = useState<GuideLanguage>(DEFAULT_GUIDE_LANGUAGE);
   const [activeWorkspace, setActiveWorkspace] = useState<
-    'campaign' | 'intelligence' | 'tracker' | 'business_suite'
+    | 'campaign'
+    | 'intelligence'
+    | 'tracker'
+    | 'business_suite'
+    | 'ad_library'
+    | 'viral_videos'
+    | 'creative_ai'
+    | 'whatsapp_suite'
   >('campaign');
 
   const [savedCampaigns, setSavedCampaigns] = useState<SavedCampaignRecord[]>(readInitialSavedCampaigns);
@@ -963,8 +971,8 @@ export default function App() {
           AdPilot
         </button>
 
-        {/* Zone 2: Clean single-line nav links (5 concise destinations) */}
-        <nav className="hidden items-center gap-6 text-sm font-medium text-[#A1A1AA] md:flex">
+        {/* Zone 2: Clean single-line nav links */}
+        <nav className="hidden items-center gap-3 text-[13px] font-medium text-[#A1A1AA] md:flex lg:gap-4">
           <button
             type="button"
             onClick={() => handleJumpCampaignStage('intake')}
@@ -1021,6 +1029,48 @@ export default function App() {
           >
             <LayoutDashboard className="h-3.5 w-3.5" />
             <span>Business Suite</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveWorkspace('ad_library')}
+            className={`inline-flex items-center gap-1.5 transition-colors hover:text-white whitespace-nowrap shrink-0 ${
+              activeWorkspace === 'ad_library' ? 'canva-text-gradient font-semibold' : ''
+            }`}
+          >
+            <Trophy className="h-3.5 w-3.5" />
+            <span>Ad Library</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveWorkspace('viral_videos')}
+            className={`inline-flex items-center gap-1.5 transition-colors hover:text-white whitespace-nowrap shrink-0 ${
+              activeWorkspace === 'viral_videos' ? 'canva-text-gradient font-semibold' : ''
+            }`}
+          >
+            <Flame className="h-3.5 w-3.5" />
+            <span>Viral Videos</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveWorkspace('creative_ai')}
+            className={`inline-flex items-center gap-1.5 transition-colors hover:text-white whitespace-nowrap shrink-0 ${
+              activeWorkspace === 'creative_ai' ? 'canva-text-gradient font-semibold' : ''
+            }`}
+          >
+            <Wand2 className="h-3.5 w-3.5" />
+            <span>Creative AI</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveWorkspace('whatsapp_suite')}
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 transition-all whitespace-nowrap shrink-0 ${
+              activeWorkspace === 'whatsapp_suite'
+                ? 'wa-wave-btn font-extrabold'
+                : 'border border-emerald-300/35 bg-emerald-500/15 text-emerald-200 backdrop-blur-md hover:border-emerald-200/70 hover:bg-emerald-400/25 hover:text-white hover:shadow-[0_0_16px_rgba(37,211,102,0.38)]'
+            }`}
+          >
+            <MessageCircle className="h-3.5 w-3.5" />
+            <span>WhatsApp Suite</span>
           </button>
         </nav>
 
@@ -1113,6 +1163,54 @@ export default function App() {
         >
           <LayoutDashboard className="h-3 w-3" />
           <span>Suite</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveWorkspace('ad_library')}
+          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap ${
+            activeWorkspace === 'ad_library'
+              ? 'canva-wave-pill'
+              : 'text-[#7DD3FC]'
+          }`}
+        >
+          <Trophy className="h-3 w-3" />
+          <span>Ad Lib</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveWorkspace('viral_videos')}
+          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap ${
+            activeWorkspace === 'viral_videos'
+              ? 'canva-wave-pill'
+              : 'text-[#7DD3FC]'
+          }`}
+        >
+          <Flame className="h-3 w-3" />
+          <span>Viral</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveWorkspace('creative_ai')}
+          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap ${
+            activeWorkspace === 'creative_ai'
+              ? 'canva-wave-pill'
+              : 'text-[#7DD3FC]'
+          }`}
+        >
+          <Wand2 className="h-3 w-3" />
+          <span>Creative AI</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveWorkspace('whatsapp_suite')}
+          className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-extrabold whitespace-nowrap transition-all ${
+            activeWorkspace === 'whatsapp_suite'
+              ? 'wa-wave-btn'
+              : 'wa-wave-pill'
+          }`}
+        >
+          <MessageCircle className="h-3 w-3" />
+          <span>WhatsApp</span>
         </button>
       </div>
 
@@ -1302,6 +1400,38 @@ export default function App() {
             }}
           />
         </main>
+      ) : activeWorkspace === 'ad_library' ? (
+        <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
+          <AdLibraryExtractorWorkspace
+            business={business}
+            guideLanguage={guideLanguage}
+            onOpenStrategyBrief={() => handleJumpCampaignStage('intake')}
+          />
+        </main>
+      ) : activeWorkspace === 'viral_videos' ? (
+        <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
+          <ViralVideoFinderWorkspace
+            business={business}
+            guideLanguage={guideLanguage}
+          />
+        </main>
+      ) : activeWorkspace === 'creative_ai' ? (
+        <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
+          <CreativeAiWorkspace
+            business={business}
+            guideLanguage={guideLanguage}
+          />
+        </main>
+      ) : activeWorkspace === 'whatsapp_suite' ? (
+        <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
+          <WhatsAppSuiteWorkspace
+            business={business}
+            guideLanguage={guideLanguage}
+            onSyncBusiness={(partial) =>
+              setBusiness((prev) => ({ ...prev, ...partial }))
+            }
+          />
+        </main>
       ) : stage === 'intake' || !plan ? (
         <main className="left-scrollbar flex-1 overflow-y-auto">
           <BusinessIntakeForm
@@ -1406,6 +1536,30 @@ export default function App() {
               className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#38BDF8]/40 bg-[#38BDF8]/15 text-[#7DD3FC] transition-colors hover:bg-[#38BDF8] hover:text-[#0B3C96]"
             >
               <LayoutDashboard className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              title={tr(guideLanguage, 'Meta Ad Library উইনার এক্সট্র্যাক্টর', 'Meta Ad Library विनर एक्सट्रैक्टर', 'Meta Ad Library Winner Extractor')}
+              onClick={() => setActiveWorkspace('ad_library')}
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-amber-300/45 bg-amber-400/15 text-amber-200 transition-colors hover:bg-amber-400 hover:text-[#0B3C96]"
+            >
+              <Trophy className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              title={tr(guideLanguage, 'রিয়েল ভাইরাল ভিডিও কন্টেন্ট ফাইন্ডার', 'रियल वायरल वीडियो फाइंडर', 'Viral Video Content Finder')}
+              onClick={() => setActiveWorkspace('viral_videos')}
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-rose-300/45 bg-rose-400/15 text-rose-200 transition-colors hover:bg-rose-400 hover:text-[#0B3C96]"
+            >
+              <Flame className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              title={tr(guideLanguage, 'Creative AI — ব্র্যান্ড স্টাইল ও প্রোডাকশন প্যাক', 'Creative AI — ब्रांड स्टाइल पैक', 'Creative AI — Brand Style & Production Studio')}
+              onClick={() => setActiveWorkspace('creative_ai')}
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-fuchsia-300/45 bg-fuchsia-400/15 text-fuchsia-200 transition-colors hover:bg-fuchsia-400 hover:text-[#0B3C96]"
+            >
+              <Wand2 className="h-4 w-4" />
             </button>
             <button
               type="button"

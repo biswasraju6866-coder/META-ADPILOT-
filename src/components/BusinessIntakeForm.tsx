@@ -489,12 +489,7 @@ export function BusinessIntakeForm({
   const score = Math.round((scoreChecks.filter((c) => c.ok).length / scoreChecks.length) * 100);
   const dailyBudgetNum = Math.max(0, Number(form.dailyBudget) || 0);
   const monthlyBudgetNum = dailyBudgetNum * 30;
-  const tierName =
-    dailyBudgetNum < 450
-      ? 'Starter · 1C / 2AS / 6 Ads'
-      : dailyBudgetNum < 1200
-        ? 'Growth · 2C / 3AS / 9 Ads'
-        : 'Scale · 2C / 4AS / 12 Ads';
+  const tierName = 'Focused · 1C / 1AS / 3 Ads';
 
   const howItWorksSteps =
     guideLanguage === 'bn'
@@ -1055,9 +1050,9 @@ export function BusinessIntakeForm({
                   </h2>
                   <p className="mt-1 text-xs text-[#A1A1AA]">
                     {L(
-                      'দৈনিক বাজেটের ওপর ভিত্তি করে প্রো ক্যাম্পেইন স্ট্রাকচার স্বয়ংক্রিয়ভাবে হিসাব হবে।',
-                      'दैनिक बजट के आधार पर प्रो कैंपेन स्ट्रक्चर अपने-आप तय होगा।',
-                      'Your daily spend determines how many campaigns, ad sets, and ads we recommend.'
+                      'সব বাজেট ফোকাসডভাবে ১টি ক্যাম্পেইন, ১টি অ্যাড সেট এবং ৩টি ভিন্ন অ্যাড ক্রিয়েটিভে সাজানো হবে।',
+                      'पूरा बजट फोकस्ड तरीके से 1 कैंपेन, 1 एड सेट और 3 अलग एड क्रिएटिव में सेट होगा।',
+                      'Your daily budget goes into a focused 1 Campaign · 1 Ad Set · 3 Ad Creatives setup.'
                     )}
                   </p>
                 </div>

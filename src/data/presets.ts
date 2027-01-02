@@ -21,6 +21,32 @@ export interface BusinessPreset {
 
 export const BUSINESS_PRESETS: BusinessPreset[] = [
   {
+    id: 'biswaz_modular',
+    labelBn: 'মডুলার কিচেন ডিজাইন ও ইনস্টলেশন (BISWAZ Modular)',
+    labelHi: 'मॉड्यूलर किचन डिज़ाइन और इंस्टॉलेशन (BISWAZ Modular)',
+    labelEn: 'Modular Kitchen Design & Installation (BISWAZ Modular)',
+    subtitleBn: 'কাস্টমাইজড Plywood, Block Board ও Aluminium Kitchen · EMI ও Free Google Meet',
+    subtitleHi: 'कस्टमाइज्ड Plywood, Block Board और Aluminium किचन · EMI व Free Google Meet',
+    subtitleEn: 'Customized Plywood, Block Board & Aluminium Kitchens · Appliances · EMI · Free Google Meet',
+    profile: {
+      companyName: 'BISWAZ Modular',
+      facebookPageName: 'BISWAZ Modular',
+      productOrService:
+        'Customized Modular Kitchens (Standard Plywood, Century Ply, Block Board, STMFR/SMR Plywood, Aluminium, Acrylic Sunmica/Panel), Wardrobes, TV Units & Bespoke Full-Home Interiors, 3D Design & Video Presentation, Chimney, Hob & Water Purifier Complete Packages.',
+      keyOffer:
+        'Free Google Meet Kitchen Design Consultation + EMI Facilities on Eligible Packages (₹5,000 minimum booking token adjusted against advance) · Call/WhatsApp: +91 70015 37834',
+      targetAudience:
+        'Homeowners, new flat buyers, and families aged 26–55 planning a new modular kitchen, wardrobe, TV unit, or home interior renovation',
+      targetLocation: 'Kolkata, West Bengal & Nearby Areas',
+      goal: 'messages',
+      dailyBudget: 500,
+      currency: 'INR',
+      websiteOrPhone: 'https://biswaz-modular.vercel.app/',
+      adCopyLanguage: 'bilingual',
+      guideLanguage: 'bn',
+    },
+  },
+  {
     id: 'jobwala',
     labelBn: 'জব পোর্টাল / রিক্রুটমেন্ট (জবওয়ালা)',
     labelHi: 'जॉब पोर्टल / रिक्रूटमेंट (Jobwala)',

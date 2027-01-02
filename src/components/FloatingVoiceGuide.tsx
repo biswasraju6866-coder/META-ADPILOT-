@@ -108,7 +108,13 @@ export function FloatingVoiceGuide({
   onApplySuggestion,
   liftForBottomBar = false,
 }: FloatingVoiceGuideProps) {
-  const [voiceEnabled, setVoiceEnabled] = useState(true);
+  const [voiceEnabled, setVoiceEnabled] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('adpilot_voice_guide_enabled_v1') === 'true';
+    } catch {
+      return false;
+    }
+  });
   const [followCursor, setFollowCursor] = useState(true);
   const [audioUnlocked, setAudioUnlocked] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
@@ -148,6 +154,14 @@ export function FloatingVoiceGuide({
   useEffect(() => {
     questionInputRef.current = questionInput;
   }, [questionInput]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('adpilot_voice_guide_enabled_v1', voiceEnabled ? 'true' : 'false');
+    } catch {
+      // ignore storage errors
+    }
+  }, [voiceEnabled]);
 
   const voiceTyping = useVoiceTyping();
   const L = (bn: string, hi: string, en: string) => tr(guideLanguage, bn, hi, en);
@@ -198,35 +212,13 @@ export function FloatingVoiceGuide({
   }, []);
 
   const speakWithBrowserFallback = useCallback(
-    (text: string): boolean => {
-      if (typeof window === 'undefined' || !('speechSynthesis' in window)) return false;
-      try {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        const preferred = TTS_LOCALE_MAP[guideLanguage] ?? ['en-IN', 'en-US'];
-        utter.lang = preferred[0];
-        const voices = window.speechSynthesis.getVoices();
-        const match =
-          preferred
-            .map((code) =>
-              voices.find((v) => v.lang.toLowerCase().startsWith(code.toLowerCase()))
-            )
-            .find(Boolean) ?? null;
-        if (match) utter.voice = match;
-        utter.rate = 0.96;
-        utter.pitch = 1.0;
-        utter.onstart = () => setIsSpeaking(true);
-        utter.onend = () => setIsSpeaking(false);
-        utter.onerror = () => setIsSpeaking(false);
-        window.speechSynthesis.speak(utter);
-        setIsSpeaking(true);
-        return true;
-      } catch {
-        setIsSpeaking(false);
-        return false;
-      }
+    (_text: string): boolean => {
+      // Disabled intentionally so the natural female Kore voice NEVER suddenly
+      // switches mid-session into a robotic male OS/browser voice.
+      setIsSpeaking(false);
+      return false;
     },
-    [guideLanguage]
+    []
   );
 
   const speakText = useCallback(
@@ -244,9 +236,8 @@ export function FloatingVoiceGuide({
 
       stopPlayback();
 
-      // Casual generic hover labels use instant zero-cost browser voice to avoid burning API quota
+      // Keep voice strictly consistent (natural female Kore voice only — no robotic browser voice switch)
       if (opts?.browserOnly && !force) {
-        speakWithBrowserFallback(clean);
         return;
       }
 
@@ -257,9 +248,9 @@ export function FloatingVoiceGuide({
         return;
       }
 
-      // If Gemini TTS is currently cooling down after a rate limit, use free browser voice silently
+      // Wait calmly during rate-limit cooldown instead of swapping to a robotic male voice
       if (Date.now() < ttsBackoffUntilRef.current) {
-        speakWithBrowserFallback(clean);
+        setIsSpeaking(false);
         return;
       }
 
@@ -287,13 +278,14 @@ export function FloatingVoiceGuide({
         if (res.status === 429 || parsed.data?.useBrowserVoice) {
           const waitMs = Math.max(15_000, Math.min(parsed.data?.retryAfterMs ?? 90_000, 5 * 60_000));
           ttsBackoffUntilRef.current = Date.now() + waitMs;
-          speakWithBrowserFallback(clean);
+          setIsSpeaking(false);
           return;
         }
 
         if (!parsed.ok || !parsed.data?.audioBase64) {
-          ttsBackoffUntilRef.current = Date.now() + 30_000;
-          throw new Error(parsed.error || 'No audio returned');
+          ttsBackoffUntilRef.current = Date.now() + 20_000;
+          setIsSpeaking(false);
+          return;
         }
 
         void saveBrowserCachedAudio(cacheKey, parsed.data.audioBase64);
@@ -301,8 +293,7 @@ export function FloatingVoiceGuide({
       } catch {
         if (controller.signal.aborted) return;
         setIsLoadingAudio(false);
-        // Always fall back to browser speech synthesis so the guide NEVER goes silent!
-        speakWithBrowserFallback(clean);
+        setIsSpeaking(false);
       }
     },
     [audioUnlocked, guideLanguage, playNaturalWav, speakWithBrowserFallback, stopPlayback, voiceEnabled]
@@ -604,29 +595,29 @@ export function FloatingVoiceGuide({
     };
   }, [audioUnlocked]);
 
-  // Speak pending intro or hovered zone script right after audio unlocks
+  // Only flush queued intro if user explicitly enabled voice
   useEffect(() => {
     if (audioUnlocked && voiceEnabled && pendingIntroRef.current) {
       const queued = pendingIntroRef.current;
       pendingIntroRef.current = null;
       void speakText(queued, true);
+    } else if (!voiceEnabled) {
+      pendingIntroRef.current = null;
     }
   }, [audioUnlocked, voiceEnabled, speakText]);
 
-  // Introduce each new stage automatically
+  // Update stage guidance caption silently — NEVER auto-speak on page/tab click!
   useEffect(() => {
     lastSpokenZoneRef.current = null;
     pendingZoneRef.current = null;
     setActiveZone(null);
     const intro = getStageIntroScript({ stage, guideLanguage, business, plan });
-    const timer = window.setTimeout(() => {
-      void speakText(intro);
-    }, 280);
-    return () => window.clearTimeout(timer);
+    lastSpokenTextRef.current = intro;
+    setCurrentCaption(intro);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage, guideLanguage, plan?.campaignStep.campaignName]);
 
-  // Listen to global adpilot:speak events from Simulator, Upload/Creative Modal & Post-Publish Tracker
+  // Listen to global adpilot:speak events — update caption silently (speak ONLY on manual Play/Ask)
   const lastEventKeyRef = useRef<string | null>(null);
   useEffect(() => {
     const handleCustomSpeak = (e: Event) => {
@@ -636,11 +627,12 @@ export function FloatingVoiceGuide({
         return;
       }
       if (detail.key) lastEventKeyRef.current = detail.key;
-      void speakText(detail.text, Boolean(detail.force));
+      lastSpokenTextRef.current = detail.text.trim();
+      setCurrentCaption(detail.text.trim());
     };
     window.addEventListener(VOICE_GUIDE_EVENT, handleCustomSpeak);
     return () => window.removeEventListener(VOICE_GUIDE_EVENT, handleCustomSpeak);
-  }, [speakText]);
+  }, []);
 
   // Attach ONCE: smooth 60fps cursor follower + universal hover-zone / hint voice trigger
   useEffect(() => {
@@ -758,7 +750,9 @@ export function FloatingVoiceGuide({
 
         lastSpokenZoneRef.current = triggerId;
         if (directScript) {
-          void latest.speakText(directScript, false, { browserOnly: true });
+          // Update caption silently on hover — never trigger robotic auto-talk
+          setCurrentCaption(directScript);
+          lastSpokenTextRef.current = directScript;
           return;
         }
         const rawZone = zoneEl?.getAttribute('data-voice-zone') ?? '';
@@ -769,7 +763,9 @@ export function FloatingVoiceGuide({
           plan: latest.plan,
         });
         if (script) {
-          void latest.speakText(script);
+          // Show caption silently; user presses Play/Replay to listen
+          setCurrentCaption(script);
+          lastSpokenTextRef.current = script;
         }
       }, delayMs);
     };
@@ -836,18 +832,11 @@ export function FloatingVoiceGuide({
     } else {
       setAudioUnlocked(true);
       setVoiceEnabled(true);
-      const script =
-        lastSpokenTextRef.current ||
-        getStageIntroScript({ stage, guideLanguage, business, plan });
-      window.setTimeout(() => {
-        void speakText(script, true);
-      }, 60);
     }
   };
 
   const handleReplay = () => {
     setAudioUnlocked(true);
-    setVoiceEnabled(true);
     const script =
       lastSpokenTextRef.current ||
       getStageIntroScript({ stage, guideLanguage, business, plan });
@@ -1295,46 +1284,45 @@ export function FloatingVoiceGuide({
           )}
         </button>
 
-        {voiceEnabled && (
-          <>
-            <button
-              type="button"
-              onClick={() => setFollowCursor((prev) => !prev)}
-              title={L(
-                'মাউসের সাথে এজেন্ট ঘোরানো চালু/বন্ধ করুন',
-                'माउस के साथ एजेंट फॉलो चालू/बंद करें',
-                'Toggle mouse cursor following'
-              )}
-              className={`hidden items-center gap-1 rounded-lg border px-2 py-1.5 text-xs font-medium transition-colors sm:inline-flex whitespace-nowrap ${
-                followCursor
-                  ? 'border-[#38BDF8]/45 bg-[#0EA5E9]/20 text-[#BAE6FD]'
-                  : 'border-[#38BDF8]/20 bg-[#124899] text-[#94A3B8] hover:text-white'
-              }`}
-            >
-              <MousePointer2 className="h-3.5 w-3.5" />
-            </button>
+        {isSpeaking ? (
+          <button
+            type="button"
+            onClick={stopPlayback}
+            aria-label="Stop speaking"
+            title={L('কথা থামান', 'बोलना रोकें', 'Stop speaking')}
+            className="inline-flex items-center gap-1 rounded-lg border border-[#F87171]/35 bg-[#EF4444]/15 px-2 py-1.5 text-xs font-medium text-[#FCA5A5] hover:bg-[#EF4444]/25"
+          >
+            <Square className="h-3 w-3 fill-current" />
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={handleReplay}
+            aria-label="Play current guidance"
+            title={L('শুধু এই গাইডটা শুনুন', 'सिर्फ यह गाइड सुनें', 'Play current guidance once')}
+            className="inline-flex items-center gap-1 rounded-lg border border-[#38BDF8]/25 bg-[#124899] px-2 py-1.5 text-xs font-medium text-[#E2E8F0] hover:border-[#38BDF8]/50 hover:text-white"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+          </button>
+        )}
 
-            {isSpeaking ? (
-              <button
-                type="button"
-                onClick={stopPlayback}
-                aria-label="Stop speaking"
-                className="inline-flex items-center gap-1 rounded-lg border border-[#F87171]/35 bg-[#EF4444]/15 px-2 py-1.5 text-xs font-medium text-[#FCA5A5] hover:bg-[#EF4444]/25"
-              >
-                <Square className="h-3 w-3 fill-current" />
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={handleReplay}
-                aria-label="Replay current guidance"
-                title={L('আবার শুনুন', 'दोबारा सुनें', 'Replay guidance')}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#38BDF8]/25 bg-[#124899] px-2 py-1.5 text-xs font-medium text-[#E2E8F0] hover:border-[#38BDF8]/50 hover:text-white"
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-              </button>
+        {voiceEnabled && (
+          <button
+            type="button"
+            onClick={() => setFollowCursor((prev) => !prev)}
+            title={L(
+              'মাউসের সাথে এজেন্ট ঘোরানো চালু/বন্ধ করুন',
+              'माउस के साथ एजेंट फॉलो चालू/बंद करें',
+              'Toggle mouse cursor following'
             )}
-          </>
+            className={`hidden items-center gap-1 rounded-lg border px-2 py-1.5 text-xs font-medium transition-colors sm:inline-flex whitespace-nowrap ${
+              followCursor
+                ? 'border-[#38BDF8]/45 bg-[#0EA5E9]/20 text-[#BAE6FD]'
+                : 'border-[#38BDF8]/20 bg-[#124899] text-[#94A3B8] hover:text-white'
+            }`}
+          >
+            <MousePointer2 className="h-3.5 w-3.5" />
+          </button>
         )}
       </div>
     </>

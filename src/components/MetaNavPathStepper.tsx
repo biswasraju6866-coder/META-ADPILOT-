@@ -37,6 +37,7 @@ interface MetaNavPathStepperProps {
   headingEn: string;
   steps: NavPathStep[];
   accent?: 'teal' | 'emerald';
+  defaultCollapsed?: boolean;
   onAllStepsDone?: () => void;
   doneButtonLabelBn?: string;
   doneButtonLabelHi?: string;
@@ -50,6 +51,7 @@ export function MetaNavPathStepper({
   headingEn,
   steps,
   accent = 'teal',
+  defaultCollapsed = false,
   onAllStepsDone,
   doneButtonLabelBn = 'হ্যাঁ, ফর্ম খুলেছি →',
   doneButtonLabelHi = 'हाँ, फॉर्म खुल गया →',
@@ -59,7 +61,7 @@ export function MetaNavPathStepper({
 
   const [stepIdx, setStepIdx] = useState(0);
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(defaultCollapsed);
 
   const current = steps[stepIdx] ?? steps[0];
   const isLast = stepIdx >= steps.length - 1;

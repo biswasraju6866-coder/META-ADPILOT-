@@ -1107,7 +1107,7 @@ export function PostPublishTrackerWorkspace({
                 {L('ডেইলি AI অপ্টিমাইজার', 'डेली AI ऑप्टिमाइज़र', 'Daily AI Optimizer')}
               </h1>
               <p className="text-xs text-[#CBD5E1]">
-                {structure.totalCampaigns} Campaigns · {structure.totalAdSets} Ad Sets · {structure.totalAds} Ads ·{' '}
+                {structure.totalCampaigns} {structure.totalCampaigns === 1 ? 'Campaign' : 'Campaigns'} · {structure.totalAdSets} {structure.totalAdSets === 1 ? 'Ad Set' : 'Ad Sets'} · {structure.totalAds} Ads ·{' '}
                 {business.currency} {business.dailyBudget}/day ·{' '}
                 <button
                   type="button"

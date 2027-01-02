@@ -19,6 +19,7 @@ import {
   Download,
   Edit3,
   ExternalLink,
+  FileText,
   Film,
   Filter,
   Folder,
@@ -220,6 +221,7 @@ export function MetaAdsExactSimulator({
   const [autoRulesOpen, setAutoRulesOpen] = useState(false);
   const [eventsManagerOpen, setEventsManagerOpen] = useState(false);
   const [billingModalOpen, setBillingModalOpen] = useState(false);
+  const [metaSidebarExpanded, setMetaSidebarExpanded] = useState(true);
   const [billingInitialStep, setBillingInitialStep] = useState<'none' | 'method'>('none');
   const [billingPracticed, setBillingPracticed] = useState(false);
   const [flashCopiedIds, setFlashCopiedIds] = useState<Record<string, boolean>>({});
@@ -700,133 +702,346 @@ export function MetaAdsExactSimulator({
     }
   };
 
-  // Shared Slim Dark Meta Left Icon Rail (Exact match to Screenshots 1–4)
-  const renderMetaIconRail = (mode: 'dashboard' | 'editor') => (
-    <aside className="hidden w-[50px] shrink-0 flex-col items-center justify-between bg-[#124899] py-2.5 text-[#D2D7DC] sm:flex">
-      <div className="flex flex-col items-center gap-1.5">
-        {mode === 'editor' ? (
+  // Authentic Meta Ads Manager Sidebar (expandable white labeled menu matching real Ads Manager + Billing & payments!)
+  const renderMetaIconRail = (mode: 'dashboard' | 'editor') => {
+    const navItems: Array<{
+      id: string;
+      label: string;
+      icon: typeof Bell;
+      active?: boolean;
+      highlight?: boolean;
+      badge?: number;
+      onClick: () => void;
+    }> = [
+      {
+        id: 'notifications',
+        label: 'Notifications',
+        icon: Bell,
+        badge: structure.totalAds,
+        onClick: () => {},
+      },
+      {
+        id: 'overview',
+        label: 'Account overview',
+        icon: BarChart3,
+        active: step === 'dashboard',
+        onClick: () => setStep('dashboard'),
+      },
+      {
+        id: 'campaigns',
+        label: 'Campaigns',
+        icon: Layers,
+        active: step !== 'browser' && step !== 'dashboard',
+        onClick: () => setStep('dashboard'),
+      },
+      {
+        id: 'reporting',
+        label: 'Ads Reporting',
+        icon: FileText,
+        onClick: () => onOpenSetupGuides('reporting'),
+      },
+      {
+        id: 'audiences',
+        label: 'Audiences',
+        icon: Users,
+        onClick: onOpenAudienceSim,
+      },
+      {
+        id: 'settings',
+        label: 'Advertising settings',
+        icon: Settings,
+        onClick: () => onOpenSetupGuides('settings'),
+      },
+      {
+        id: 'billing',
+        label: 'Billing and payments',
+        icon: CreditCard,
+        highlight: true,
+        onClick: () => setBillingModalOpen(true),
+      },
+      {
+        id: 'events',
+        label: 'Events Manager',
+        icon: Database,
+        onClick: () => setEventsManagerOpen(true),
+      },
+      {
+        id: 'rules',
+        label: 'Automated rules',
+        icon: SlidersHorizontal,
+        onClick: () => setAutoRulesOpen(true),
+      },
+      {
+        id: 'all_tools',
+        label: 'All tools',
+        icon: Menu,
+        onClick: onSwitchToClassicPlaybook,
+      },
+    ];
+
+    if (metaSidebarExpanded) {
+      return (
+        <aside className="hidden w-[212px] shrink-0 flex-col justify-between border-r border-[#DDDFE2] bg-white px-2.5 py-3 text-[#1C1E21] shadow-2xs md:flex">
+          <div>
+            <div className="mb-3 flex items-center justify-between px-1.5">
+              <div className="flex flex-col">
+                <div className="flex items-center gap-1.5">
+                  {mode === 'editor' ? (
+                    <button
+                      type="button"
+                      title="Back to Campaigns"
+                      onClick={() => setStep('dashboard')}
+                      className="flex h-6 w-6 items-center justify-center rounded-md bg-[#F0F2F5] text-[#1C1E21] hover:bg-[#E4E6EB]"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  ) : (
+                    <svg viewBox="0 0 36 24" className="h-3.5 w-5 fill-[#1877F2]" aria-hidden="true">
+                      <path d="M9.6 3C5.3 3 2 6.8 2 12.2 2 17.6 5 21 8.9 21c3.1 0 5.4-2.3 8.1-6.9l1.3-2.2 1.3 2.2c2.7 4.6 5 6.9 8.1 6.9 3.9 0 6.9-3.4 6.9-8.8C34.6 6.8 31.3 3 27 3c-2.8 0-5.1 1.7-7.4 5.2l-1.3 2.1-1.3-2.1C14.7 4.7 12.4 3 9.6 3zm0 3.5c1.6 0 3 1.2 4.8 4l1.1 1.8-1.1 1.9c-2 3.3-3.5 4.4-5.2 4.4-2 0-3.5-1.9-3.5-5.6 0-3.9 1.6-6.5 3.9-6.5zm17.4 0c2.3 0 3.9 2.6 3.9 6.5 0 3.7-1.5 5.6-3.5 5.6-1.7 0-3.2-1.1-5.2-4.4l-1.1-1.9 1.1-1.8c1.8-2.8 3.2-4 4.8-4z" />
+                    </svg>
+                  )}
+                  <span className="text-[11px] font-semibold text-[#1C1E21]">Meta</span>
+                </div>
+                <span className="mt-0.5 text-[17px] font-extrabold leading-tight tracking-tight text-[#1C1E21]">
+                  Ads Manager
+                </span>
+              </div>
+              <button
+                type="button"
+                title="Collapse sidebar"
+                onClick={() => setMetaSidebarExpanded(false)}
+                className="rounded p-1 text-[#606770] hover:bg-[#F0F2F5]"
+              >
+                <Menu className="h-3.5 w-3.5" />
+              </button>
+            </div>
+
+            <nav className="space-y-0.5">
+              {navItems.map((item, idx) => {
+                const Icon = item.icon;
+                return (
+                  <div key={item.id}>
+                    <button
+                      type="button"
+                      onClick={item.onClick}
+                      className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] transition-colors ${
+                        item.active
+                          ? 'bg-[#E7F3FF] font-semibold text-[#1877F2]'
+                          : item.highlight
+                            ? 'bg-[#F0F2F5] font-semibold text-[#1C1E21] ring-1 ring-[#CBD5E1] hover:bg-[#E7F3FF] hover:text-[#1877F2]'
+                            : 'font-normal text-[#1C1E21] hover:bg-[#F2F4F7]'
+                      }`}
+                    >
+                      <span className="flex min-w-0 items-center gap-2.5">
+                        <Icon
+                          className={`h-[17px] w-[17px] shrink-0 ${
+                            item.active ? 'text-[#1877F2]' : 'text-[#1C1E21]'
+                          }`}
+                        />
+                        <span className="truncate">{item.label}</span>
+                      </span>
+                      {typeof item.badge === 'number' && item.badge > 0 && (
+                        <span className="flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#E41E3F] px-1 text-[9.5px] font-bold text-white">
+                          {item.badge}
+                        </span>
+                      )}
+                    </button>
+                    {idx === 0 && <div className="my-2 border-b border-[#E4E6EB]" />}
+                  </div>
+                );
+              })}
+            </nav>
+          </div>
+
+          <div className="space-y-1.5 border-t border-[#E4E6EB] pt-2.5">
+            <button
+              type="button"
+              onClick={onOpenLeadIntelligence}
+              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12px] font-medium text-[#1C1E21] hover:bg-[#F5F3FF]"
+            >
+              <Sparkles className="h-4 w-4 shrink-0 text-[#7C3AED]" />
+              <span className="truncate">Meta AI business assistant</span>
+            </button>
+            <div className="flex items-center gap-1 px-1.5 text-[#4B4F56]">
+              <button
+                type="button"
+                title="Help"
+                onClick={() => onOpenSetupGuides('reporting')}
+                className="rounded p-1.5 hover:bg-[#F2F4F7]"
+              >
+                <HelpCircle className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                title="Advertising settings"
+                onClick={() => onOpenSetupGuides('settings')}
+                className="rounded p-1.5 hover:bg-[#F2F4F7]"
+              >
+                <Settings className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                title="Search tools"
+                onClick={onSwitchToClassicPlaybook}
+                className="rounded p-1.5 hover:bg-[#F2F4F7]"
+              >
+                <Search className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                title="Report an issue / Troubleshoot"
+                onClick={() => onOpenSetupGuides('reporting')}
+                className="rounded p-1.5 hover:bg-[#F2F4F7]"
+              >
+                <AlertTriangle className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        </aside>
+      );
+    }
+
+    return (
+      <aside className="hidden w-[50px] shrink-0 flex-col items-center justify-between bg-[#124899] py-2.5 text-[#D2D7DC] sm:flex">
+        <div className="flex flex-col items-center gap-1.5">
+          {mode === 'editor' ? (
+            <button
+              type="button"
+              title="Back to Campaigns"
+              onClick={() => setStep('dashboard')}
+              className="flex h-8 w-8 items-center justify-center rounded-md bg-white/10 text-white hover:bg-white/20"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              title="Expand Meta Ads Manager sidebar"
+              onClick={() => setMetaSidebarExpanded(true)}
+              className="flex h-9 w-9 items-center justify-center rounded-md text-[#7DD3FC] hover:bg-white/10"
+            >
+              <svg viewBox="0 0 36 24" className="h-5 w-7 fill-current" aria-hidden="true">
+                <path d="M9.6 3C5.3 3 2 6.8 2 12.2 2 17.6 5 21 8.9 21c3.1 0 5.4-2.3 8.1-6.9l1.3-2.2 1.3 2.2c2.7 4.6 5 6.9 8.1 6.9 3.9 0 6.9-3.4 6.9-8.8C34.6 6.8 31.3 3 27 3c-2.8 0-5.1 1.7-7.4 5.2l-1.3 2.1-1.3-2.1C14.7 4.7 12.4 3 9.6 3zm0 3.5c1.6 0 3 1.2 4.8 4l1.1 1.8-1.1 1.9c-2 3.3-3.5 4.4-5.2 4.4-2 0-3.5-1.9-3.5-5.6 0-3.9 1.6-6.5 3.9-6.5zm17.4 0c2.3 0 3.9 2.6 3.9 6.5 0 3.7-1.5 5.6-3.5 5.6-1.7 0-3.2-1.1-5.2-4.4l-1.1-1.9 1.1-1.8c1.8-2.8 3.2-4 4.8-4z" />
+              </svg>
+            </button>
+          )}
+
           <button
             type="button"
-            title="Back to Campaigns"
-            onClick={() => setStep('dashboard')}
-            className="flex h-8 w-8 items-center justify-center rounded-md bg-white/10 text-white hover:bg-white/20"
+            title="Expand sidebar menu"
+            onClick={() => setMetaSidebarExpanded(true)}
+            className="hidden h-8 w-8 items-center justify-center rounded-md text-[#7DD3FC] hover:bg-white/10 xl:flex"
           >
-            <X className="h-4 w-4" />
+            <Menu className="h-4 w-4" />
           </button>
-        ) : (
-          <div className="flex h-9 w-9 items-center justify-center rounded-md text-[#1877F2]">
-            <svg viewBox="0 0 36 24" className="h-5 w-7 fill-current" aria-hidden="true">
-              <path d="M9.6 3C5.3 3 2 6.8 2 12.2 2 17.6 5 21 8.9 21c3.1 0 5.4-2.3 8.1-6.9l1.3-2.2 1.3 2.2c2.7 4.6 5 6.9 8.1 6.9 3.9 0 6.9-3.4 6.9-8.8C34.6 6.8 31.3 3 27 3c-2.8 0-5.1 1.7-7.4 5.2l-1.3 2.1-1.3-2.1C14.7 4.7 12.4 3 9.6 3zm0 3.5c1.6 0 3 1.2 4.8 4l1.1 1.8-1.1 1.9c-2 3.3-3.5 4.4-5.2 4.4-2 0-3.5-1.9-3.5-5.6 0-3.9 1.6-6.5 3.9-6.5zm17.4 0c2.3 0 3.9 2.6 3.9 6.5 0 3.7-1.5 5.6-3.5 5.6-1.7 0-3.2-1.1-5.2-4.4l-1.1-1.9 1.1-1.8c1.8-2.8 3.2-4 4.8-4z" />
-            </svg>
-          </div>
-        )}
 
-        <button
-          type="button"
-          title="Notifications"
-          className="relative flex h-8 w-8 items-center justify-center rounded-md hover:bg-white/10"
-        >
-          <Bell className="h-4 w-4" />
-          <span className="absolute top-0.5 right-0.5 flex h-3.5 min-w-[14px] items-center justify-center rounded-full bg-[#E41E3F] px-0.5 text-[9px] font-bold text-white">
-            {structure.totalAds}
-          </span>
-        </button>
+          <button
+            type="button"
+            title="Notifications"
+            className="relative flex h-8 w-8 items-center justify-center rounded-md hover:bg-white/10"
+          >
+            <Bell className="h-4 w-4" />
+            <span className="absolute top-0.5 right-0.5 flex h-3.5 min-w-[14px] items-center justify-center rounded-full bg-[#E41E3F] px-0.5 text-[9px] font-bold text-white">
+              {structure.totalAds}
+            </span>
+          </button>
 
-        <button
-          type="button"
-          title="Campaigns"
-          onClick={() => setStep('dashboard')}
-          className={`flex h-8 w-8 items-center justify-center rounded-md transition-colors ${
-            step !== 'browser' ? 'bg-[#1877F2] text-white' : 'hover:bg-white/10'
-          }`}
-        >
-          <BarChart3 className="h-4 w-4" />
-        </button>
+          <button
+            type="button"
+            title="Campaigns"
+            onClick={() => setStep('dashboard')}
+            className={`flex h-8 w-8 items-center justify-center rounded-md transition-colors ${
+              step !== 'browser' ? 'bg-[#1877F2] text-white' : 'hover:bg-white/10'
+            }`}
+          >
+            <BarChart3 className="h-4 w-4" />
+          </button>
 
-        <button
-          type="button"
-          title="Custom & Lookalike Audiences Simulator"
-          onClick={onOpenAudienceSim}
-          className="flex h-8 w-8 items-center justify-center rounded-md hover:bg-white/10"
-        >
-          <Users className="h-4 w-4" />
-        </button>
+          <button
+            type="button"
+            title="Custom & Lookalike Audiences Simulator"
+            onClick={onOpenAudienceSim}
+            className="flex h-8 w-8 items-center justify-center rounded-md hover:bg-white/10"
+          >
+            <Users className="h-4 w-4" />
+          </button>
 
-        <button
-          type="button"
-          title="Ads Reporting Guide"
-          onClick={() => onOpenSetupGuides('reporting')}
-          className="flex h-8 w-8 items-center justify-center rounded-md hover:bg-white/10"
-        >
-          <Layers className="h-4 w-4" />
-        </button>
+          <button
+            type="button"
+            title="Ads Reporting Guide"
+            onClick={() => onOpenSetupGuides('reporting')}
+            className="flex h-8 w-8 items-center justify-center rounded-md hover:bg-white/10"
+          >
+            <Layers className="h-4 w-4" />
+          </button>
 
-        <button
-          type="button"
-          title="Billing & payments (Interactive Simulator)"
-          onClick={() => setBillingModalOpen(true)}
-          className="flex h-8 w-8 items-center justify-center rounded-md text-[#FCD34D] hover:bg-white/10"
-        >
-          <CreditCard className="h-4 w-4" />
-        </button>
+          <button
+            type="button"
+            title="Billing & payments (Interactive Simulator)"
+            onClick={() => setBillingModalOpen(true)}
+            className="flex h-8 w-8 items-center justify-center rounded-md bg-amber-400/20 text-[#FCD34D] ring-1 ring-amber-300/40 hover:bg-amber-400/30"
+          >
+            <CreditCard className="h-4 w-4" />
+          </button>
 
-        <button
-          type="button"
-          title="Advertising Settings Guide"
-          onClick={() => onOpenSetupGuides('settings')}
-          className="flex h-8 w-8 items-center justify-center rounded-md hover:bg-white/10"
-        >
-          <Settings className="h-4 w-4" />
-        </button>
+          <button
+            type="button"
+            title="Advertising Settings Guide"
+            onClick={() => onOpenSetupGuides('settings')}
+            className="flex h-8 w-8 items-center justify-center rounded-md hover:bg-white/10"
+          >
+            <Settings className="h-4 w-4" />
+          </button>
 
-        <button
-          type="button"
-          title="All tools → Automated rules"
-          onClick={() => setAutoRulesOpen(true)}
-          className="flex h-8 w-8 items-center justify-center rounded-md text-[#38BDF8] hover:bg-white/10"
-        >
-          <SlidersHorizontal className="h-4 w-4" />
-        </button>
+          <button
+            type="button"
+            title="All tools → Automated rules"
+            onClick={() => setAutoRulesOpen(true)}
+            className="flex h-8 w-8 items-center justify-center rounded-md text-[#38BDF8] hover:bg-white/10"
+          >
+            <SlidersHorizontal className="h-4 w-4" />
+          </button>
 
-        <button
-          type="button"
-          title="Events Manager · CAPI + Google Sheets"
-          onClick={() => setEventsManagerOpen(true)}
-          className="flex h-8 w-8 items-center justify-center rounded-md text-[#34D399] hover:bg-white/10"
-        >
-          <Database className="h-4 w-4" />
-        </button>
+          <button
+            type="button"
+            title="Events Manager · CAPI + Google Sheets"
+            onClick={() => setEventsManagerOpen(true)}
+            className="flex h-8 w-8 items-center justify-center rounded-md text-[#34D399] hover:bg-white/10"
+          >
+            <Database className="h-4 w-4" />
+          </button>
 
-        <button
-          type="button"
-          title="All Tools / Playbook"
-          onClick={onSwitchToClassicPlaybook}
-          className="flex h-8 w-8 items-center justify-center rounded-md hover:bg-white/10"
-        >
-          <Menu className="h-4 w-4" />
-        </button>
-      </div>
+          <button
+            type="button"
+            title="All Tools / Playbook"
+            onClick={onSwitchToClassicPlaybook}
+            className="flex h-8 w-8 items-center justify-center rounded-md hover:bg-white/10"
+          >
+            <Menu className="h-4 w-4" />
+          </button>
+        </div>
 
-      <div className="flex flex-col items-center gap-1.5">
-        <button
-          type="button"
-          title="Lead Intelligence"
-          onClick={onOpenLeadIntelligence}
-          className="flex h-8 w-8 items-center justify-center rounded-md text-[#34D399] hover:bg-white/10"
-        >
-          <Sparkles className="h-4 w-4" />
-        </button>
-        <button
-          type="button"
-          title="Help & Guides"
-          onClick={() => onOpenSetupGuides('reporting')}
-          className="flex h-8 w-8 items-center justify-center rounded-md hover:bg-white/10"
-        >
-          <HelpCircle className="h-4 w-4" />
-        </button>
-      </div>
-    </aside>
-  );
+        <div className="flex flex-col items-center gap-1.5">
+          <button
+            type="button"
+            title="Lead Intelligence"
+            onClick={onOpenLeadIntelligence}
+            className="flex h-8 w-8 items-center justify-center rounded-md text-[#34D399] hover:bg-white/10"
+          >
+            <Sparkles className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            title="Help & Guides"
+            onClick={() => onOpenSetupGuides('reporting')}
+            className="flex h-8 w-8 items-center justify-center rounded-md hover:bg-white/10"
+          >
+            <HelpCircle className="h-4 w-4" />
+          </button>
+        </div>
+      </aside>
+    );
+  };
 
   // Authentic Chrome-style Top Browser Strip (Always visible so beginners ALWAYS see the exact URL!)
   const renderBrowserAddressBar = () => (
@@ -1112,7 +1327,7 @@ export function MetaAdsExactSimulator({
               <Info className="h-3.5 w-3.5 shrink-0 text-[#4B5563]" />
               <span className="truncate">
                 <strong>{L('প্রফেশনাল স্ট্রাকচার প্রস্তুত:', 'प्रो स्ट्रक्चर तैयार:', 'Pro Setup Ready:')}</strong>{' '}
-                {structure.totalCampaigns} Campaigns · {structure.totalAdSets} Ad Sets · {structure.totalAds} Ads ({currencySymbol}
+                {structure.totalCampaigns} {structure.totalCampaigns === 1 ? 'Campaign' : 'Campaigns'} · {structure.totalAdSets} {structure.totalAdSets === 1 ? 'Ad Set' : 'Ad Sets'} · {structure.totalAds} {structure.totalAds === 1 ? 'Ad' : 'Ads'} ({currencySymbol}
                 {Math.round(structure.dailyBudget)}/day)
               </span>
             </div>
@@ -1349,7 +1564,7 @@ export function MetaAdsExactSimulator({
                             </button>
                             <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[10.5px] text-[#606770]">
                               <span>
-                                {cmp.adSets.length} Ad Sets · {cmp.adSets.reduce((a, b) => a + b.ads.length, 0)} Ads
+                                {cmp.adSets.length} {cmp.adSets.length === 1 ? 'Ad Set' : 'Ad Sets'} · {cmp.adSets.reduce((a, b) => a + b.ads.length, 0)} Ads
                               </span>
                               {onOpenTracker && (
                                 <button
@@ -2288,7 +2503,7 @@ export function MetaAdsExactSimulator({
                 }`}
               >
                 <LayoutGrid className="h-3.5 w-3.5" />
-                <span>{activeCampaign.adSets.length} Ad sets</span>
+                <span>{activeCampaign.adSets.length} {activeCampaign.adSets.length === 1 ? 'Ad set' : 'Ad sets'}</span>
               </button>
               <span className="text-[#8D949E]">&gt;</span>
               <button
@@ -2794,7 +3009,7 @@ export function MetaAdsExactSimulator({
                     <div className="flex items-center justify-between rounded-xl border border-[#DDDFE2] bg-white px-4 py-3 text-xs shadow-2xs">
                       <div>
                         <div className="font-bold text-[#1C1E21]">A/B test</div>
-                        <div className="text-[11px] text-[#606770]">Use our {activeCampaign.adSets.length} Ad Sets × 3 Ads structure instead.</div>
+                        <div className="text-[11px] text-[#606770]">Use our {activeCampaign.adSets.length} {activeCampaign.adSets.length === 1 ? 'Ad Set' : 'Ad Sets'} × 3 Ads structure instead.</div>
                       </div>
                       <span className="font-semibold text-[#606770]">Off</span>
                     </div>

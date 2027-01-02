@@ -2,17 +2,26 @@ import { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
+  BarChart3,
+  Bell,
   Check,
   CheckCircle2,
   CreditCard,
+  Database,
   Download,
   FileText,
   HelpCircle,
   Info,
   Landmark,
+  Layers,
   Lock,
+  Menu,
   Receipt,
+  Search,
+  Settings,
   ShieldCheck,
+  Sparkles,
+  Users,
   Wallet,
   X,
 } from 'lucide-react';
@@ -293,12 +302,13 @@ export function BillingPaymentsSimulatorModal({
         </div>
 
         {/* Scrollable Body */}
-        <div className="left-scrollbar left-scrollbar-thin relative min-h-0 flex-1 overflow-y-auto p-3.5 sm:p-5">
-          <div className="space-y-4">
-            {/* Step-by-step Click-Path Guide */}
+        <div className="left-scrollbar left-scrollbar-thin relative min-h-0 flex-1 overflow-y-auto p-3 sm:p-4">
+          <div className="space-y-3">
+            {/* Step-by-step Click-Path Guide (collapsed by default so Billing & payments is immediately visible!) */}
             <MetaNavPathStepper
               guideLanguage={guideLanguage}
               accent="teal"
+              defaultCollapsed={true}
               headingBn="পাবলিশ করার পর পেমেন্ট মেথড ও Add funds কীভাবে আসবে? (৪টি ধাপ)"
               headingHi="पब्लिश के बाद पेमेंट मेथड व Add funds कैसे आएगा?"
               headingEn="Exact 4-step payment flow right after clicking Publish"
@@ -315,8 +325,73 @@ export function BillingPaymentsSimulatorModal({
               </div>
             )}
 
-            {/* ==================== 1:1 REAL META BILLING HUB REPLICA ==================== */}
-            <div className="overflow-hidden rounded-xl border border-[#DDDFE2] bg-[#F0F2F5] shadow-sm">
+            {/* ==================== 1:1 REAL META ADS MANAGER SIDEBAR + BILLING HUB ==================== */}
+            <div className="flex overflow-hidden rounded-xl border border-[#DDDFE2] bg-[#F0F2F5] shadow-sm">
+              {/* Authentic White Left Meta Ads Manager Sidebar (Matches Screenshot 1 exactly!) */}
+              <aside className="hidden w-[202px] shrink-0 flex-col justify-between border-r border-[#DDDFE2] bg-white px-2.5 py-3 text-[#1C1E21] md:flex">
+                <div>
+                  <div className="mb-3 px-1.5">
+                    <div className="flex items-center gap-1.5">
+                      <svg viewBox="0 0 36 24" className="h-3.5 w-5 fill-[#1877F2]" aria-hidden="true">
+                        <path d="M9.6 3C5.3 3 2 6.8 2 12.2 2 17.6 5 21 8.9 21c3.1 0 5.4-2.3 8.1-6.9l1.3-2.2 1.3 2.2c2.7 4.6 5 6.9 8.1 6.9 3.9 0 6.9-3.4 6.9-8.8C34.6 6.8 31.3 3 27 3c-2.8 0-5.1 1.7-7.4 5.2l-1.3 2.1-1.3-2.1C14.7 4.7 12.4 3 9.6 3zm0 3.5c1.6 0 3 1.2 4.8 4l1.1 1.8-1.1 1.9c-2 3.3-3.5 4.4-5.2 4.4-2 0-3.5-1.9-3.5-5.6 0-3.9 1.6-6.5 3.9-6.5zm17.4 0c2.3 0 3.9 2.6 3.9 6.5 0 3.7-1.5 5.6-3.5 5.6-1.7 0-3.2-1.1-5.2-4.4l-1.1-1.9 1.1-1.8c1.8-2.8 3.2-4 4.8-4z" />
+                      </svg>
+                      <span className="text-[11px] font-semibold text-[#1C1E21]">Meta</span>
+                    </div>
+                    <div className="mt-0.5 text-[16px] font-extrabold leading-tight tracking-tight text-[#1C1E21]">
+                      Ads Manager
+                    </div>
+                  </div>
+                  <div className="space-y-0.5 text-[12px]">
+                    {[
+                      { label: 'Notifications', icon: Bell, dividerAfter: true },
+                      { label: 'Account overview', icon: BarChart3 },
+                      { label: 'Campaigns', icon: Layers },
+                      { label: 'Ads Reporting', icon: FileText },
+                      { label: 'Audiences', icon: Users },
+                      { label: 'Advertising settings', icon: Settings },
+                      { label: 'Billing and payments', icon: CreditCard, active: true },
+                      { label: 'Events Manager', icon: Database },
+                      { label: 'All tools', icon: Menu },
+                    ].map((row) => {
+                      const RowIcon = row.icon;
+                      return (
+                        <div key={row.label}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (!row.active) onClose();
+                            }}
+                            className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors ${
+                              row.active
+                                ? 'bg-[#E7F3FF] font-semibold text-[#1877F2]'
+                                : 'text-[#1C1E21] hover:bg-[#F2F4F7]'
+                            }`}
+                          >
+                            <RowIcon className={`h-4 w-4 shrink-0 ${row.active ? 'text-[#1877F2]' : 'text-[#1C1E21]'}`} />
+                            <span className="truncate">{row.label}</span>
+                          </button>
+                          {row.dividerAfter && <div className="my-2 border-b border-[#E4E6EB]" />}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+                <div className="space-y-1.5 border-t border-[#E4E6EB] pt-2.5">
+                  <div className="flex items-center gap-2 px-2 py-1 text-[11.5px] font-medium text-[#1C1E21]">
+                    <Sparkles className="h-4 w-4 shrink-0 text-[#7C3AED]" />
+                    <span className="truncate">Meta AI business assistant</span>
+                  </div>
+                  <div className="flex items-center gap-2 px-2 text-[#4B4F56]">
+                    <HelpCircle className="h-3.5 w-3.5" />
+                    <Settings className="h-3.5 w-3.5" />
+                    <Search className="h-3.5 w-3.5" />
+                    <AlertTriangle className="h-3.5 w-3.5" />
+                  </div>
+                </div>
+              </aside>
+
+              {/* Right Main Billing Hub Content */}
+              <div className="min-w-0 flex-1">
               {/* Top Meta Header Strip */}
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DDDFE2] bg-white px-4 py-2.5">
                 <div className="flex items-center gap-2.5">
@@ -621,8 +696,34 @@ export function BillingPaymentsSimulatorModal({
                   )}
                 </div>
 
-                {/* Right Column: Payment history + Help Centre (Matches Screenshot 1!) */}
-                <div className="space-y-3 lg:col-span-3">
+                {/* Right Sidebar: Always-visible Payment history, Help Centre, GST Note & Live Status */}
+                <aside className="space-y-3 lg:sticky lg:top-2 lg:col-span-3 lg:self-start">
+                  <div className="rounded-xl border border-[#1877F2]/30 bg-white p-3.5 shadow-2xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-extrabold text-[#1C1E21]">Quick Setup Status</span>
+                      <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${savedMethod ? 'bg-[#DCFCE7] text-[#15803D]' : 'bg-[#FEF3C7] text-[#92400E]'}`}>
+                        {savedMethod ? 'Ready' : 'Pending'}
+                      </span>
+                    </div>
+                    <div className="mt-2 space-y-1.5 text-[11px] text-[#334155]">
+                      <div className="flex items-center justify-between">
+                        <span>Payment method</span>
+                        <span className="font-bold text-[#1C1E21]">{savedMethod ? 'Added ✓' : 'Not added'}</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span>Transactions</span>
+                        <span className="font-mono-num font-bold text-[#1C1E21]">{activities.length}</span>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setPopupStep('method')}
+                      className="mt-2.5 w-full rounded-lg bg-[#0866FF] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#0055D4]"
+                    >
+                      {savedMethod ? '+ Add more funds' : '+ Add payment method'}
+                    </button>
+                  </div>
+
                   <div className="rounded-xl border border-[#CBD5E1] bg-white p-3.5 shadow-2xs">
                     <div className="text-xs font-bold text-[#1C1E21]">Payment history</div>
                     <button
@@ -656,7 +757,8 @@ export function BillingPaymentsSimulatorModal({
                         : 'Ensure online/international transactions are enabled on your payment method.'}
                     </p>
                   </div>
-                </div>
+                </aside>
+              </div>
               </div>
             </div>
           </div>
